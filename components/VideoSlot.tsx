@@ -29,7 +29,7 @@ export function VideoSlot({ video, label, className = "" }: Props) {
             <circle cx="24" cy="24" r="23" strokeWidth="1" />
             <path d="M20 16.5L32 24L20 31.5Z" strokeWidth="1.25" strokeLinejoin="round" />
           </svg>
-          <p className="text-[13px] leading-snug">
+          <p className="text-[13px] leading-snug text-slate">
             {failed ? "This video could not load" : `${label}, ${video.ratio}`}
           </p>
         </div>

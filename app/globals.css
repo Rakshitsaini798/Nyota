@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-@theme {
+/* static: occasion colours are looked up by name, so all must be kept */
+@theme static {
   --color-*: initial;
   --color-white: #ffffff;
   --color-ivory: #fefaf8;
@@ -12,6 +13,20 @@
   --color-logo: #242a36;
   --color-ink: #1e2535;
   --color-slate: #5d6472;
+
+  /* Festive colours: each occasion owns one, with a soft partner */
+  --color-rosewood: #8e3b4e;
+  --color-rosewood-soft: #f6d9da;
+  --color-peacock: #1f5f66;
+  --color-peacock-soft: #d5e7e5;
+  --color-marigold: #e5a53a;
+  --color-marigold-soft: #fce8c4;
+  --color-plum: #5b2e4f;
+  --color-plum-soft: #e8dae8;
+  --color-terracotta: #a94e2e;
+  --color-terracotta-soft: #f8ddcf;
+  --color-leaf: #4f6b4a;
+  --color-leaf-soft: #dfe9d8;
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-newsreader), Georgia, serif;
