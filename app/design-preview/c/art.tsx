@@ -41,6 +41,12 @@ export const merlons = (x: number, y: number, w: number, n: number, h: number) =
   }).join("")}Z`;
 };
 
+/** Shadows on a moon 200 wide each way from 200, 200. */
+export const seas = "M96 120C130 84 190 96 196 132C202 166 150 176 124 164C96 154 78 142 96 120ZM214 214C262 196 322 226 312 268C302 306 238 300 212 274C192 254 188 226 214 214ZM110 236C136 228 158 246 150 268C142 288 112 284 102 266C96 254 98 240 110 236Z";
+
+/** The far side of the lake, standing on 0. */
+export const shore = `M-1600 2V-20Q-1300 -64 -1050 -26Q-880 -74 -700 -24Q-560 -58 -430 -16H-330V-34H-300V-52H-214V-34H-150V-46H-96V-22H-40V-10Q90 -30 200 -12Q380 -52 540 -18Q760 -66 960 -22Q1240 -70 1600 -20V2Z${dome(-292, -51, 70)}${dome(-147, -45, 48)}${dome(-329, -33, 26)}M-10 2V-30H-2V2Z`;
+
 /** A string of round beads: marigolds by day, bulbs by night. */
 export const Beads = ({ d, w = 16, gap = 1.12, c, part, ...rest }: { d: string; w?: number; gap?: number; c: string; part?: string } & Record<`data-${string}`, string | number>) => (
   <path d={d} data-p={part} stroke={c} strokeWidth={w} strokeLinecap="round" strokeDasharray={`0 ${f1(w * gap)}`} {...rest} />
@@ -127,6 +133,9 @@ export function Lights() {
         </radialGradient>
         <symbol id="c-lantern" viewBox="-60 -80 120 160" overflow="visible">
           <circle r="150" fill="url(#c-g-gold)" opacity=".5" />
+          <use href="#c-paper" x="-60" y="-80" width="120" height="160" />
+        </symbol>
+        <symbol id="c-paper" viewBox="-60 -80 120 160" overflow="visible">
           <path d="M-34 -58Q0 -76 34 -58Q56 -10 38 56Q0 68 -38 56Q-56 -10 -34 -58Z" fill="url(#c-l-paper)" />
           <path d="M-12 -65Q-24 0 -14 62M12 -65Q24 0 14 62" stroke="#b0432a" strokeOpacity=".35" strokeWidth="2.5" fill="none" />
           <path d="M-38 56Q0 68 38 56L34 64Q0 75 -34 64Z" fill="#8f2f2c" />

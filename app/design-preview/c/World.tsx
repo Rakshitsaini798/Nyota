@@ -4,7 +4,8 @@ import { videos } from "@/content/videos";
 import { f1 } from "../geom";
 import { Live } from "../Live";
 import { byId, Header, line, Name } from "../shared";
-import { Anniversaries, arch, Birthdays, dome, Engagements, Housewarmings, Lights, merlons, Parties, Stars, Weddings } from "./art";
+import { Story } from "../Story";
+import { Anniversaries, arch, Birthdays, dome, Engagements, Housewarmings, Lights, merlons, Parties, seas, shore, Stars, Weddings } from "./art";
 import { Lantern, Release } from "./Release";
 
 function Hero() {
@@ -27,7 +28,7 @@ function Hero() {
       <svg className="c-moon" viewBox="-200 -200 800 800" fill="none" aria-hidden="true">
         <circle cx="200" cy="200" r="400" fill="url(#c-g-gold)" opacity=".5" />
         <circle cx="200" cy="200" r="200" fill="url(#c-moon)" />
-        <path d="M96 120C130 84 190 96 196 132C202 166 150 176 124 164C96 154 78 142 96 120ZM214 214C262 196 322 226 312 268C302 306 238 300 212 274C192 254 188 226 214 214ZM110 236C136 228 158 246 150 268C142 288 112 284 102 266C96 254 98 240 110 236Z" fill="#e58a55" opacity=".26" />
+        <path d={seas} fill="#e58a55" opacity=".26" />
       </svg>
       <h2 className="display c-title">
         <span>Your</span> <span>invitation,</span> <span>made into</span> <span>a film</span>
@@ -77,7 +78,7 @@ function Wall() {
   const window = (x: number, y: number, w: number, lit = 0) => (
     <g key={`${x}${y}`}>
       <path d={arch(x, y + w * 1.7, w, y + w * 0.7, 3)} fill="#170a20" stroke="#5b2a4c" strokeWidth="2" />
-      {lit > 0 && <path d={arch(x, y + w * 1.7, w, y + w * 0.7, 3)} fill="#ffb84a" opacity={lit} />}
+      <path data-win={y + w} data-lit={lit} d={arch(x, y + w * 1.7, w, y + w * 0.7, 3)} fill="#ffb84a" opacity={lit} />
     </g>
   );
   const band = (y: number, x1 = 0, x2 = 1000) => (
@@ -89,7 +90,7 @@ function Wall() {
   return (
     <svg className="c-wall" viewBox="0 0 1000 1760" fill="none" aria-hidden="true">
       {/* the city behind */}
-      <path d="M380 340V250L420 236V210L450 190L480 210V236H560V200L590 170L620 200V260H720V230L742 206L764 230V262H1000V380H380Z" fill="#5a2340" opacity=".75" />
+      <path data-city="" d="M380 340V250L420 236V210L450 190L480 210V236H560V200L590 170L620 200V260H720V230L742 206L764 230V262H1000V380H380Z" fill="#5a2340" opacity=".75" />
       <path d={dome(16, 4, 44)} fill="#421b38" />
       <path d="M16 2H60V40H16Z" fill="#421b38" />
       <path d={dome(312, -22, 78)} fill="#421b38" />
@@ -108,7 +109,7 @@ function Wall() {
       {[588, 940].map((x) => window(x, 1108, 26, x === 588 ? 0.5 : 0))}
       {[500, 560, 620].map((x, i) => window(x, 1188, 32, i === 1 ? 0.35 : 0))}
       {[24, 954].map((x) => window(x, 1200, 22))}
-      {[930].map((x) => window(x, 1470, 30, 0.3))}
+      {[930].map((x) => window(x, 1560, 30, 0.3))}
       <path d="M560 420V1080M572 420V1080" stroke="#5b2a4c" strokeOpacity=".5" strokeWidth="3" />
       <path d="M0 1712H1000V1760H0Z" fill="#170a20" opacity=".6" />
     </svg>
@@ -155,14 +156,40 @@ function Template({ id, n }: { id: string; n: number }) {
   );
 }
 
+const far = [
+  [45, 12, 2.6],
+  [38, 5, 1.8],
+  [40, 34, 2.2],
+  [52, 62, 2],
+  [73, 78, 1.6],
+  [95, 72, 2.6],
+  [58, 28, 1.7],
+  [77, 6, 1.6],
+] as const;
+/** Lanterns with no names on them, and the same ones again in the water. */
+const Far = ({ className }: { className: string }) =>
+  far.map(([x, y, w]) => (
+    <span key={x} className={className} style={{ "--lx": x, "--ly": y, "--lw": w } as CSSProperties}>
+      <Lantern wet={className === "c-dip"} />
+    </span>
+  ));
+
 export function WorldC() {
   return (
-    <div className="dp dp-c">
+    <Story world="c">
       <Lights />
       <Header />
       <Hero />
       <section className="c-palace">
         <Wall />
+        <div className="c-rope" aria-hidden="true">
+          <i />
+          <div className="c-guide">
+            <svg viewBox="-60 -80 120 160">
+              <use href="#c-lantern" x="-60" y="-80" width="120" height="160" />
+            </svg>
+          </div>
+        </div>
         <h2 className="display c-ask">
           What are you celebrating?
         </h2>
@@ -188,14 +215,25 @@ export function WorldC() {
           </Occ>
         </ul>
       </section>
+      <section className="c-hall">
+        <div className="c-stage">
+          <canvas aria-hidden="true" />
+          <h2 className="display c-way">
+            The films <span>are this way</span>
+          </h2>
+        </div>
+      </section>
       <section className="c-lake">
-        <svg className="c-ripples" viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none" aria-hidden="true">
-          {Array.from({ length: 26 }, (_, i) => {
-            const y = 14 + i * i * 1.45;
-            const x = (i * 283) % 760;
-            return <path key={i} d={`M${x} ${f1(y)}h${120 + ((i * 97) % 220)}M${(x + 520) % 900} ${f1(y + 6)}h${60 + ((i * 53) % 130)}`} stroke="#ffb98a" strokeOpacity={f1(0.34 - i * 0.008)} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />;
-          })}
-        </svg>
+        {[0, 1].map((k) => (
+          <svg key={k} className="c-ripples" viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            {Array.from({ length: 13 }, (_, j) => {
+              const i = j * 2 + k;
+              const y = 14 + i * i * 1.45;
+              const x = (i * 283) % 760;
+              return <path key={i} d={`M${x} ${f1(y)}h${120 + ((i * 97) % 220)}M${(x + 520) % 900} ${f1(y + 6)}h${60 + ((i * 53) % 130)}`} stroke="#ffb98a" strokeOpacity={f1(0.34 - i * 0.008)} strokeWidth="1.6" vectorEffect="non-scaling-stroke" />;
+            })}
+          </svg>
+        ))}
         <h2 className="display">
           Featured templates
         </h2>
@@ -212,27 +250,22 @@ export function WorldC() {
         <svg className="c-stars" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
           <Stars n={150} w={1440} h={1300} seed={9} />
         </svg>
-        {(
-          [
-            [45, 12, 2.6],
-            [27, 6, 1.8],
-            [40, 34, 2.2],
-            [52, 62, 2],
-            [73, 78, 1.6],
-            [95, 72, 2.6],
-            [58, 28, 1.7],
-            [77, 6, 1.6],
-          ] as const
-        ).map(([x, y, w]) => (
-          <span key={x} className="c-far" style={{ "--lx": x, "--ly": y, "--lw": w } as CSSProperties}>
-            <Lantern />
-          </span>
-        ))}
+        <Far className="c-far" />
+        <div className="c-shore" aria-hidden="true">
+          <svg viewBox="-700 -120 1400 120" fill="none">
+            <path d={shore} fill="#2a1238" />
+            <path d="M-262 -42h5v9h-5ZM-242 -40h5v9h-5ZM-128 -38h5v9h-5ZM-316 -36h5v9h-5Z" fill="#ffc777" />
+          </svg>
+          <svg className="c-glints" viewBox="0 0 1000 100" preserveAspectRatio="none">
+            <path d={Array.from({ length: 22 }, (_, i) => `M${(i * 337) % 940} ${f1(4 + (i / 22) ** 1.4 * 88)}h${40 + ((i * 71) % 110)}`).join("")} stroke="#ffb98a" strokeOpacity=".22" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <Far className="c-dip" />
+        </div>
         <h2 className="display">
           Send up a light
         </h2>
         <Release />
       </section>
-    </div>
+    </Story>
   );
 }

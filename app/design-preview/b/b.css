@@ -37,8 +37,7 @@
   left: calc(48 * var(--u));
   top: calc(37.4 * var(--u));
   z-index: 2;
-  width: calc(27 * var(--u));
-  min-width: 260px;
+  width: max(27 * var(--u), 362px);
   color: #2c1027;
   font-size: clamp(16px, calc(1.3 * var(--u)), 22px);
   font-weight: 500;
@@ -47,7 +46,7 @@
 .b-buttons {
   position: absolute;
   left: calc(48 * var(--u));
-  top: calc(44.4 * var(--u));
+  top: max(44.4 * var(--u), 37.4 * var(--u) + 94px);
   z-index: 2;
   display: flex;
   align-items: center;
@@ -129,19 +128,51 @@
   width: calc(27 * var(--u)) !important;
 }
 
+/* The pop-up book. One unit follows both sides of the window, so the scene always fits */
+.b-book {
+  --k: min(1vw, 1.72svh, 25.6px);
+  --o: calc((100svh - 58 * var(--k)) / 2);
+  position: relative;
+  height: 240svh;
+  background: #e0486c;
+}
+.b-lip {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: calc(1.9 * var(--u));
+  background: radial-gradient(circle at 50% 100%, #e0486c calc(1.88 * var(--u)), #0000 calc(1.92 * var(--u))) 50% 0 / calc(3.8 * var(--u)) 100% repeat-x;
+}
+.b-stage { position: sticky; top: 0; height: 100svh; overflow: clip; background: #e0486c radial-gradient(circle, rgb(255 243 218 / 0.13) calc(0.34 * var(--k)), #0000 calc(0.38 * var(--k))) 0 0 / calc(3.4 * var(--k)) calc(3.4 * var(--k)); }
+.b-pages { position: absolute; left: calc(50% - 42 * var(--k)); top: calc(var(--o) + 2 * var(--k)); width: calc(84 * var(--k)); height: calc(53 * var(--k)); transform-origin: 50% 60%; }
+.b-tome { width: 100%; height: 100%; perspective: calc(190 * var(--k)); perspective-origin: 50% 20%; transform-origin: 50% 70%; }
+.b-spread { position: relative; width: 100%; height: 100%; transform-origin: 50% 98%; transform-style: preserve-3d; }
+.b-half { position: absolute; top: 0; right: 0; width: 50%; height: 100%; border-radius: 0 3px 3px 0; background: #fff3da; box-shadow: 0 0 0 calc(0.7 * var(--k)) #0f6a73, calc(1 * var(--k)) calc(1.6 * var(--k)) 0 calc(0.7 * var(--k)) rgb(59 15 36 / 0.3); backface-visibility: hidden; }
+.b-half svg { display: block; width: 100%; height: 100%; }
+.b-leaf { position: absolute; top: 0; left: 0; width: 50%; height: 100%; transform-origin: 100% 50%; transform-style: preserve-3d; }
+.b-leaf .b-half { left: 0; width: 100%; }
+.b-cover { transform: rotateY(180deg); box-shadow: none; }
+.dp-b .b-cover p { position: absolute; left: 21%; top: 9%; color: #fff3da; font-size: calc(4.5 * var(--k)); line-height: 0.9; }
+.b-cover p span { display: block; color: #ffd257; font-size: 1.05em; white-space: normal; }
+.b-stand { position: absolute; transform-origin: 50% 100%; }
+.b-stand svg { display: block; width: 100%; height: auto; }
+.b-door { position: absolute; left: calc(50% - 5.35 * var(--k)); top: calc(var(--o) + 28.8 * var(--k)); width: calc(10.7 * var(--k)); height: calc(16.2 * var(--k)); border-radius: 50% 50% 0 0 / 34% 34% 0 0; background: var(--wall, #fff3da); transform-origin: 50% 62%; transition: background-color 420ms var(--ease-out); }
+.b-festoon { position: absolute; left: 50%; top: -6px; width: 100vw; translate: -50% 0; overflow: visible; }
+.b-scraps { position: absolute; left: 50%; top: 50%; width: max(100vw, 100svh); translate: -50% -50%; overflow: visible; }
+
 /* Occasions: the whole wall changes colour with the one you touch */
 .b-page {
   position: relative;
-  height: calc(194 * var(--u));
-  background: var(--wall, #fff3da);
-  transition: background-color 420ms var(--ease-out);
+  height: calc(200.5 * var(--u));
+  --lap: 56svh;
+  margin-top: calc(var(--lap) * -1);
 }
-.b-page:has(.b-weddings [data-live]) { --wall: #ffc9b0; }
-.b-page:has(.b-engagements [data-live]) { --wall: #a9e2d6; }
-.b-page:has(.b-birthdays [data-live]) { --wall: #ffd257; }
-.b-page:has(.b-parties [data-live]) { --wall: #b487c4; }
-.b-page:has(.b-housewarmings [data-live]) { --wall: #ffb489; }
-.b-page:has(.b-anniversaries [data-live]) { --wall: #d6ebb4; }
+.b-page::before { content: ""; position: absolute; inset: calc(var(--lap) - 2px) 0 0; background: var(--wall, #fff3da); transition: background-color 420ms var(--ease-out); }
+.dp-b:has(.b-weddings [data-live]) { --wall: #ffc9b0; }
+.dp-b:has(.b-engagements [data-live]) { --wall: #a9e2d6; }
+.dp-b:has(.b-birthdays [data-live]) { --wall: #ffd257; }
+.dp-b:has(.b-parties [data-live]) { --wall: #b487c4; }
+.dp-b:has(.b-housewarmings [data-live]) { --wall: #ffb489; }
+.dp-b:has(.b-anniversaries [data-live]) { --wall: #d6ebb4; }
 .b-ask {
   position: absolute;
   left: calc(47 * var(--u));
@@ -231,7 +262,14 @@
 .b-tpl-2 { --r: -5deg; left: calc(9 * var(--u)); top: calc(39 * var(--u)); width: calc(24 * var(--u)); rotate: var(--r); }
 .b-tpl-3 { --r: -3deg; left: calc(50 * var(--u)); top: calc(75 * var(--u)); width: calc(22 * var(--u)); rotate: var(--r); }
 
+.b-sweep { position: absolute; inset: auto 0 100%; height: calc(9 * var(--u)); overflow: clip; pointer-events: none; }
+.b-sweep i { position: absolute; left: -30%; width: 160%; bottom: calc(-3 * var(--u)); height: calc(10 * var(--u)); background: radial-gradient(circle at 50% calc(var(--r) * var(--u)), var(--c) calc((var(--r) - 0.04) * var(--u)), #0000 calc(var(--r) * var(--u))) 0 0 / calc(var(--r) * 2 * var(--u)) calc(var(--r) * var(--u)) repeat-x, linear-gradient(var(--c) 0 0) 0 calc((var(--r) - 0.06) * var(--u)) no-repeat; filter: drop-shadow(0 -4px 0 rgb(59 15 36 / 0.16)); }
+.b-sweep i:nth-child(1) { --r: 3.4; }
+.b-sweep i:nth-child(2) { --r: 2.5; bottom: calc(-5 * var(--u)); }
+.b-sweep i:nth-child(3) { --r: 1.8; bottom: calc(-7 * var(--u)); }
+
 /* Baraat */
+.b-street svg { position: absolute; left: calc(var(--x) * var(--u)); bottom: calc(5.6 * var(--u)); width: calc(var(--w) * var(--u)); overflow: visible; transform-origin: 50% 100%; }
 .b-parade {
   --v: var(--u);
   position: relative;
@@ -268,7 +306,14 @@
 }
 .b-stop:active { transform: translate(3px, 4px); }
 
+@media (width < 700px), (max-aspect-ratio: 1 / 1) {
+  .b-book { --k: min(2.24vw, 1.4svh); --o: calc((100svh - 50 * var(--k)) / 2); }
+  .b-festoon { width: 190vw; }
+}
 @media (width < 700px) {
+  .b-sweep { height: 26vw; }
+  .b-sweep i { --u: 2.1vw; }
+  .b-street svg { --u: 2.1vw; left: calc((var(--x) - 48) * 2.1vw); }
   .b-hero { height: auto; padding: 20px 0 34vw; }
   .b-title span { position: relative; display: block; left: auto !important; top: auto !important; width: max-content; }
   .b-title span:nth-child(1) { margin-left: 18px; font-size: 11.1vw; line-height: 0.9; }
@@ -280,7 +325,8 @@
   .b-link { font-size: 16px; }
   .b-env { position: relative; left: 9vw; top: 0; width: 80vw; margin-top: 12vw; }
   .b-hero-corner { width: 56vw !important; right: -20vw; bottom: -20vw; }
-  .b-page { height: auto; padding: 30vw 0 0; }
+  .b-page { --lap: 62svh; height: auto; padding: 30vw 0 0; }
+  .b-lip { --u: 2.2vw; }
   .b-ask { position: static; margin-left: 20px; font-size: 10vw; }
   .b-occ { position: relative; left: calc(var(--mx) * 1vw); top: 0; width: calc(var(--mw) * 1vw); margin-top: calc(var(--mt) * 1vw); }
   .dp-b .dp-word { font-size: calc(var(--ms) * 1vw); }
@@ -292,7 +338,7 @@
   .b-birthdays { --mx: 10; --mw: 46; --mt: 14; --ms: 12.5; --mnx: 10%; }
   .b-parties { --mx: -52; --mw: 160; --mt: 16; --ms: 25; --mnx: 36%; --mnt: -40vw; }
   .b-housewarmings { --mx: 34; --mw: 60; --mt: 20; --ms: 11.4; --mnx: -46%; }
-  .b-anniversaries .dp-name { padding-bottom: 7vw; }
+  .b-anniversaries .dp-name { padding-bottom: 18vw; }
   .b-anniversaries { --mx: -6; --mw: 116; --mt: 20; --ms: 13; --mnx: 10%; --mnt: -27vw; }
   .b-page:has([data-live]) .live:not([data-live]) { transform: none; }
   .b-templates { height: auto; padding: 16vw 0 20vw; }
@@ -314,6 +360,9 @@
   .b-parade p span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .b-book { height: 100svh; }
+  .b-page { margin-top: 0; }
+  .b-page::before { inset: 0; }
   .b-parade p span { display: none; }
   .b-occ .live, .b-tpl .live { transform: none !important; }
   .b-occ svg, .b-tpl svg { transition: filter 260ms ease; }

@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { scenes as sceneA } from "./a/scenes";
 import { scenes as sceneB } from "./b/scenes";
 import { scenes as sceneC } from "./c/scenes";
-import { Rig, type Setup } from "./engine";
+import { inPhone, Rig, type Setup } from "./engine";
 
 const scenes: Record<string, Setup> = { ...sceneA, ...sceneB, ...sceneC };
 
@@ -34,7 +34,8 @@ export function Live({ scene, href, className = "", style, children, time, intro
     const el = ref.current!;
     const rig = new Rig(el, scenes[scene], time);
     const still = matchMedia("(prefers-reduced-motion: reduce)");
-    const touch = matchMedia("(hover: none)");
+    const phone = inPhone();
+    const touch = matchMedia(phone ? "all" : "(hover: none)");
     let hover = false;
     let focus = false;
     let played = false;
@@ -51,13 +52,13 @@ export function Live({ scene, href, className = "", style, children, time, intro
       rig.set(live || stay, live);
     };
     const enter = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
+      if (phone || e.pointerType === "touch") return;
       hover = true;
       at(e);
       sync();
     };
     const leave = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
+      if (phone || e.pointerType === "touch") return;
       hover = false;
       sync();
     };

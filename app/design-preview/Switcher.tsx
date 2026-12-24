@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { inPhone } from "./engine";
 
 const versions = [
   ["a", "Soft festive"],
@@ -8,6 +10,9 @@ const versions = [
   ["c", "Royal evening"],
 ] as const;
 type Key = (typeof versions)[number][0];
+
+/** Where each version was left. The phone view keeps its own places. */
+const spot = (v: Key) => `dp-place-${v}${inPhone() ? "-phone" : ""}`;
 
 /** Shows one version at a time, full width. The address keeps the choice. */
 export function Switcher(props: Record<Key, ReactNode>) {
@@ -18,10 +23,27 @@ export function Switcher(props: Record<Key, ReactNode>) {
       const h = location.hash.slice(1);
       setV(h === "b" || h === "c" ? h : "a");
     };
+    document.documentElement.toggleAttribute("data-phone", inPhone());
     read();
     addEventListener("hashchange", read);
     return () => removeEventListener("hashchange", read);
   }, []);
+
+  // A version only appears once the page is running, so the browser cannot put a
+  // refreshed page back where it was. This does.
+  const back = useRef(true);
+  useLayoutEffect(() => {
+    if (!v || !back.current) return;
+    back.current = false;
+    const how = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type;
+    const y = sessionStorage.getItem(spot(v));
+    if (y && (how === "reload" || how === "back_forward")) scrollTo({ top: Number(y), behavior: "instant" });
+  }, [v]);
+  useEffect(() => {
+    const keep = () => v && sessionStorage.setItem(spot(v), String(Math.round(scrollY)));
+    addEventListener("pagehide", keep);
+    return () => removeEventListener("pagehide", keep);
+  }, [v]);
 
   const pick = (k: Key) => {
     history.replaceState(null, "", `#${k}`);
@@ -43,6 +65,7 @@ export function Switcher(props: Record<Key, ReactNode>) {
             <span>. {name}</span>
           </button>
         ))}
+        <Link href="/design-preview/phones">Phone view</Link>
       </div>
     </main>
   );

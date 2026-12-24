@@ -16,6 +16,8 @@
 .live svg [fill^="url(#c-g"],
 [class*="tpl-art"] > svg { pointer-events: none; }
 
+.dp-arrow { display: inline-block; margin-left: 4px; vertical-align: 0.02em; transition: transform 320ms var(--ease-out); }
+
 /* The A / B / C switch */
 .dp-switch {
   position: fixed;
@@ -30,7 +32,7 @@
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.28);
   transform: translateX(-50%);
 }
-.dp-switch button {
+.dp-switch :is(button, a) {
   min-width: 44px;
   min-height: 44px;
   border-radius: 999px;
@@ -41,26 +43,28 @@
   white-space: nowrap;
   transition: transform 160ms var(--ease-out);
 }
-.dp-switch button:active { transform: scale(0.96); }
+.dp-switch a { display: inline-flex; align-items: center; border: 1px solid rgb(255 255 255 / 0.4); }
+.dp-switch :is(button, a):active { transform: scale(0.96); }
 .dp-switch button[aria-pressed="true"] { background: #fff; color: var(--color-ink); }
 .dp-switch :focus-visible { outline-color: var(--color-marigold); }
 @media (width < 700px) {
-  .dp-switch span { display: none; }
+  .dp-switch span, .dp-switch a { display: none; }
 }
 
 /* Between phone and laptop the heroes grow a little taller, so the words keep their room */
 @media (700px <= width < 1024px) {
   .dp .dp-line { max-width: calc(34 * var(--u)); }
-  .dp .a-housewarmings .dp-line { max-width: none; }
+  .dp-a .dp-line { max-width: none !important; }
+  .dp-a .a-parties .dp-line { max-width: calc(27 * var(--u)) !important; }
+  .a-reels-head p { width: calc(21 * var(--u)); min-width: 0; }
   .b-hero-corner { bottom: calc(-19 * var(--u)); }
-  .a-hero { height: calc(70 * var(--u)); }
-  .a-buttons { top: calc(53 * var(--u)); }
   .b-hero { height: calc(71 * var(--u)); }
   .b-buttons { top: calc(57 * var(--u)); }
   .b-templates { height: calc(114 * var(--u)); }
   .b-parade { height: calc(80 * var(--u)); }
   .b-stop { left: calc(4.4 * var(--u)); top: calc(33 * var(--u)); }
   .c-hero { height: calc(73 * var(--u)); }
+  .c-lake { height: calc(112 * var(--u)); }
   .c-lead { width: calc(38 * var(--u)); }
   .c-buttons { top: calc(52 * var(--u)); }
   :is(.a-buttons, .b-buttons, .c-buttons) { gap: 18px; }
@@ -70,4 +74,15 @@
 @media (width < 370px) {
   .dp .dp-line { max-width: 74vw; }
   .a-buttons, .b-buttons, .c-buttons { flex-wrap: wrap; }
+  .b-parties { --mnt: -49vw; }
+  .c-link { text-shadow: 0 0 10px #2a1240, 0 0 3px #2a1240; }
 }
+/* The gate needs a tall window's top for its roof, so the words go above it */
+@media (width >= 700px) and (max-aspect-ratio: 1 / 1) {
+  .c-way { top: 4.5svh; font-size: calc(5.6 * var(--u)); }
+}
+
+/* Inside the phone view: no switch, no desktop scrollbar, and the words meant for touch */
+html[data-phone] { scrollbar-width: none; scrollbar-gutter: auto; overscroll-behavior: contain; }
+html[data-phone] .dp-switch, html[data-phone] .a-point, html[data-phone] .b-parade p span { display: none; }
+html[data-phone] .a-reach { display: inline; }

@@ -4,7 +4,9 @@ import { videos } from "@/content/videos";
 import { f1 } from "../geom";
 import { Live } from "../Live";
 import { byId, Header, line, Name } from "../shared";
+import { Story } from "../Story";
 import { Anniversaries, Birthdays, Bloom, burst, Cut, Dhol, Elephant, Engagements, Housewarmings, ink, paper, Parasol, Parties, Prints, scallop, snip, Svg, Trumpet, Weddings, type P } from "./art";
+import { Book, Street, Sweep } from "./Book";
 import { Parade } from "./Parade";
 
 /** Sheet after sheet of scalloped paper, stacked out from behind the envelope. */
@@ -15,7 +17,7 @@ function Layers() {
       {tints.map((c, i) => {
         const d = scallop(96 - i * 13.4, 30 - i * 4, 0.075 + i * 0.012, i + 3);
         return (
-          <g key={c + i} transform={`translate(23 40) rotate(${i * 9})`}>
+          <g key={c + i} data-ray={i * 9} transform={`translate(23 40) rotate(${i * 9})`}>
             <path d={d} fill="#7a2e08" opacity=".16" transform="translate(.5 .8)" />
             <path d={d} fill={c} />
           </g>
@@ -45,6 +47,7 @@ function Hero() {
       <svg className="b-rays" viewBox="0 0 100 58" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <Layers />
       </svg>
+      <i className="b-lip" />
       <h2 className="display b-title">
         <span>Your invitation,</span> <span>made into</span> <span>a film</span>
       </h2>
@@ -188,10 +191,11 @@ const Act = ({ kind, at, w, y = 0, children }: { kind: string; at: number; w: nu
 
 export function WorldB() {
   return (
-    <div className="dp dp-b">
+    <Story world="b">
       <Prints />
       <Header />
       <Hero />
+      <Book />
       <section className="b-page">
         <h2 className="display b-ask">
           What are you <span>celebrating?</span>
@@ -218,6 +222,7 @@ export function WorldB() {
         </ul>
       </section>
       <section className="b-templates">
+        <Sweep />
         <svg className="b-templates-print" aria-hidden="true">
           <rect width="100%" height="100%" fill={ink("bloom", paper.aqua)} />
         </svg>
@@ -240,6 +245,7 @@ export function WorldB() {
         <p>
           And they are bringing your invitation. <span>Move your cursor to the right to hurry them along.</span>
         </p>
+        <Street />
         <Parade loop={190}>
           <Act kind="trumpet" at={76} w={19} y={9}>
             <Trumpet />
@@ -264,6 +270,6 @@ export function WorldB() {
           </Act>
         </Parade>
       </section>
-    </div>
+    </Story>
   );
 }

@@ -437,7 +437,7 @@ export function Anniversaries() {
   return (
     <>
       <Svg box="0 0 960 860">
-        <Cut d="M-20 860C40 560 240 470 470 470C740 470 900 580 990 860Z" c="mint" print="scale" tone="#3d7244" lift={10} op={0.24} />
+        <Cut d="M-20 860C40 560 240 470 470 470C740 470 900 580 990 860V1020H-20Z" c="mint" print="scale" tone="#3d7244" lift={10} op={0.24} />
         {[a, b].map((d, i) => (
           <g key={i}>
             <path data-p="stem" pathLength={1} strokeDasharray="1 1" d={d} stroke="#3b0f24" strokeWidth="26" opacity=".22" transform="translate(6 9)" />

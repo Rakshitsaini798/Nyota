@@ -1,9 +1,26 @@
-import { all, Bits, fade, move, num, one, pick, rand, trace, type Bit, type Setup } from "../engine";
-import { back, clamp, inOut, lerp, out, ring, seg } from "../geom";
-import { garland } from "../kit";
+import { march } from "./march";
+import { all, Bits, fade, move, num, one, pick, rand, trace, type Bit, type El, type Setup } from "../engine";
+import { back, clamp, inOut, lerp, out, ring, rope, seg } from "../geom";
 import { paper } from "./art";
 
 /** World B pops, unfolds and bursts. Paper overshoots, then snaps flat. */
+
+/** Hangs a garland: `open` drops it from gathered to full, `sway` swings it. */
+function garland(el: El) {
+  const [ax, ay, bx, by, sag, rest] = ["ax", "ay", "bx", "by", "sag", "rest"].map((k) => num(el, k));
+  const kids = [...el.children];
+  const n = kids.length - 1;
+  return (open: number, sway: number, t: number, phase = 0) => {
+    kids.forEach((k, i) => {
+      const u = i / n;
+      const m = 4 * u * (1 - u);
+      const [x, y] = rope(ax, ay, bx, by, sag * lerp(rest, 1, open), u);
+      const dx = Math.sin(t * 2.3 + phase + u * 1.3) * sway * m;
+      const dy = Math.cos(t * 1.9 + phase) * sway * 0.22 * m;
+      k.setAttribute("transform", `translate(${(x + dx).toFixed(1)} ${(y + dy).toFixed(1)})`);
+    });
+  };
+}
 
 const scraps = [paper.pink, paper.gold, paper.aqua, paper.lemon, paper.coral, paper.lilac, paper.cream];
 
@@ -280,9 +297,10 @@ const parade: Setup = (root) => {
   return ({ amp, t, x, dt }) => {
     walk += dt * amp * lerp(0.7, 1.7, x);
     const u = root.offsetWidth / 100;
-    const beat = walk * 5.2;
+    const gone = walk + march.at * 7;
+    const beat = gone * 5.2;
     acts.forEach((a, i) => {
-      const at = ((a.at + walk * 7 + 60) % loop) - 60;
+      const at = ((a.at + gone * 7 + 60) % loop) - 60;
       const bob = Math.abs(Math.sin(beat + i * 0.9)) * 1.3;
       a.el.style.transform = `translate(${(at * u).toFixed(1)}px, ${(-bob * u).toFixed(1)}px) rotate(${(Math.sin(beat + i) * (a.kind === "elephant" ? 0.8 : 3)).toFixed(2)}deg)`;
       a.legs.forEach(({ l, k, x: lx, y: ly }) => l.setAttribute("transform", `rotate(${(Math.sin(beat + k * Math.PI * 2) * 15).toFixed(2)} ${lx} ${ly})`));

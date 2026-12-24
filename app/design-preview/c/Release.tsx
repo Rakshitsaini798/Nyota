@@ -21,11 +21,11 @@ const first: Lit[] = [
   { id: -3, name: "Everyone", x: 90, y: 47, w: 7.5 },
 ];
 
-export function Lantern({ children }: { children?: string }) {
+export function Lantern({ children, wet }: { children?: string; wet?: boolean }) {
   return (
     <>
       <svg viewBox="-60 -80 120 160" aria-hidden="true">
-        <use href="#c-lantern" x="-60" y="-80" width="120" height="160" />
+        <use href={wet ? "#c-paper" : "#c-lantern"} x="-60" y="-80" width="120" height="160" />
       </svg>
       {children && <span>{children}</span>}
     </>
@@ -64,6 +64,13 @@ export function Release() {
           </li>
         ))}
       </ul>
+      <div className="c-mirror" aria-hidden="true">
+        {lit.map((l) => (
+          <span key={l.id} className={l.id < 0 ? "c-dip" : "c-dip c-sink"} style={{ "--lx": l.x, "--ly": l.y, "--lw": l.w } as React.CSSProperties}>
+            <Lantern wet />
+          </span>
+        ))}
+      </div>
       <form onSubmit={send} className="c-form">
         <label htmlFor="c-name">Who are you inviting first?</label>
         <div>

@@ -26,19 +26,27 @@ export type Setup = (root: HTMLElement) => (f: Frame) => boolean | void;
 const FORWARD = 0.7;
 const BACK = 0.42;
 
-const active = new Set<Rig>();
+/** Anything that needs drawing: a hover effect or a scroll scene. All share one frame loop. */
+export type Runner = { step(dt: number): boolean };
+const active = new Set<Runner>();
 let raf = 0;
 let last = 0;
 
 function tick(now: number) {
   const dt = last ? Math.min(0.04, (now - last) / 1000) : 1 / 60;
   last = now;
-  for (const rig of active) if (!rig.step(dt)) active.delete(rig);
+  for (const r of active) if (!r.step(dt)) active.delete(r);
   raf = active.size ? requestAnimationFrame(tick) : 0;
   if (!raf) last = 0;
 }
 
-export class Rig {
+export function run(r: Runner) {
+  active.add(r);
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+export const halt = (r: Runner) => active.delete(r);
+
+export class Rig implements Runner {
   private f: Frame = { p: 0, amp: 0, t: 0, dt: 0, x: 0.5, y: 0.5, live: false };
   private draw: (f: Frame) => boolean | void;
   private loop = false;
@@ -80,8 +88,7 @@ export class Rig {
 
   wake() {
     if (!this.seen || this.still) return;
-    active.add(this);
-    if (!raf) raf = requestAnimationFrame(tick);
+    run(this);
   }
 
   stop() {
@@ -103,6 +110,9 @@ export class Rig {
 }
 
 /* Drawing helpers */
+
+/** True inside the phone view, where a mouse stands in for a finger. */
+export const inPhone = () => window.name === "phone";
 
 export type El = SVGElement & HTMLElement;
 export const one = (root: Element, name: string) => root.querySelector<El>(`[data-p="${name}"]`)!;

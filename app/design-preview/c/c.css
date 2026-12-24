@@ -119,6 +119,20 @@
 /* The palace */
 .c-palace { position: relative; z-index: 1; height: calc(219 * var(--u)); background: linear-gradient(#e07f4c -3%, #a5474e 6%, #5a2340 15%, #1d0e25 40%, #17132a); }
 .c-wall { position: absolute; left: 0; top: 0; width: 100%; overflow: visible; }
+/* The moon sets behind the rooftops: over the sky they share, under everything built */
+@media (width >= 700px) {
+  .c-moon { z-index: 1; }
+  .c-palace { z-index: auto; margin-top: -2px; }
+  .dp-c .c-palace > * { z-index: 2; }
+  .c-palace > ul { position: relative; }
+}
+/* A lantern let down past the balconies */
+.c-rope { position: absolute; left: calc(57.2 * var(--u)); top: calc(51 * var(--u)); width: calc(5.4 * var(--u)); height: calc(101 * var(--u)); clip-path: inset(0 -40vw -40vw); pointer-events: none; }
+.c-rope i { position: absolute; left: 0; right: 0; top: 0; height: 6px; background: #5b2a4c; }
+.c-guide { position: sticky; top: 40svh; width: calc(4 * var(--u)); margin-left: auto; padding-top: calc(2 * var(--u)); transform-origin: 50% 0; }
+.c-guide::before { content: ""; position: absolute; left: 50%; bottom: 82%; width: 2px; height: calc(101 * var(--u)); background: linear-gradient(#0000, #c98a4a 60%); }
+.c-guide svg { position: relative; display: block; width: 100%; overflow: visible; }
+
 .c-ask { position: absolute; left: calc(4.4 * var(--u)); top: calc(9 * var(--u)); z-index: 1; width: calc(33 * var(--u)); font-size: calc(3.9 * var(--u)); line-height: 1.04; }
 .c-hint { position: absolute; left: calc(4.6 * var(--u)); top: calc(19.6 * var(--u)); z-index: 1; width: calc(27 * var(--u)); text-wrap: balance; font-size: clamp(16px, calc(1.25 * var(--u)), 21px); }
 .c-occ { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); }
@@ -161,9 +175,16 @@
 .c-housewarmings { --x: 6; --y: 123; --w: 37; --s: 4; --nx: 114%; --ny: 80%; }
 .c-anniversaries { --x: 42; --y: 172; --w: 66; --s: 6.6; --nx: -57%; --ny: 80%; }
 
+/* Through the gate */
+.c-hall { position: relative; height: 235svh; background: #17132a; }
+.c-stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.c-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.c-way { position: absolute; left: calc(4.4 * var(--u)); top: 36svh; width: min-content; font-size: calc(4.8 * var(--u)); line-height: 1.04; transform-origin: 0 0; white-space: nowrap; }
+.c-way span { display: block; margin-left: 0.62em; color: #ffcf86 !important; }
+
 /* The lake */
 .c-lake { position: relative; height: calc(106 * var(--u)); background: linear-gradient(#17132a, #2a1840 22%, #43204a 60%, #1a0d24); }
-.c-ripples { position: absolute; inset: 0; width: 100%; height: 100%; mask: linear-gradient(#0000 20%, #000 30%); }
+.c-ripples { position: absolute; inset: 0 -8%; width: 116%; height: 100%; mask: linear-gradient(#0000 20%, #000 30%); }
 .c-lake h2 { position: absolute; right: calc(4 * var(--u)); top: calc(7 * var(--u)); width: min-content; font-size: calc(4.5 * var(--u)); line-height: 1; text-align: right; }
 .c-all { position: absolute; right: calc(4.4 * var(--u)); top: calc(17.4 * var(--u)); }
 /* Above the garden, so its glow never falls on a video */
@@ -172,6 +193,7 @@
 .c-tpl .live { position: relative; display: block; color: #fbeedd; transition: opacity 420ms ease; }
 .c-lake:has(li [data-live]) .live:not([data-live]) { opacity: 0.45; }
 .c-tpl-art { position: relative; display: block; }
+
 .c-tpl-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .c-tpl-art > div { position: relative; border-radius: 0; }
 .c-water {
@@ -189,7 +211,14 @@
 .c-tpl-3 { left: calc(33 * var(--u)); top: calc(63 * var(--u)); width: calc(15 * var(--u)); }
 
 /* Lanterns */
-.c-sky { position: relative; height: calc(64 * var(--u)); overflow: clip; background: linear-gradient(#1a0d24, #241238 40%, #5d2147 84%, #a5474e); }
+.c-sky { --air: calc(64 * var(--u)); --deep: calc(25 * var(--u)); position: relative; height: calc(var(--air) + var(--deep)); overflow: clip; background: linear-gradient(#1a0d24, #241238 40%, #5d2147 84%, #a5474e) 0 0 / 100% var(--air) no-repeat, #17132a; }
+.c-sky > .c-stars { height: var(--air); }
+.c-shore, .c-mirror { position: absolute; left: 0; right: 0; top: var(--air); height: var(--deep); }
+.c-shore { background: linear-gradient(#b4545a, #6f2a50 10%, #33194a 48%, #17132a); }
+.c-shore > svg { position: absolute; left: 0; bottom: 100%; width: 100%; }
+.c-shore > .c-glints { top: 0; bottom: 0; height: 100%; }
+.c-dip { position: absolute; left: calc(var(--lx) * 1%); top: calc(3% + (100 - var(--ly)) * 0.56%); width: calc(var(--lw) * var(--u)); opacity: 0.66; translate: -50% 0; scale: 0.94 -0.8; mask: repeating-linear-gradient(#000 0 0.3em, rgb(0 0 0 / 0.16) 0.3em 0.46em), linear-gradient(to top, #000 10%, rgb(0 0 0 / 0.3)); mask-composite: intersect; font-size: calc(var(--lw) * 0.32 * var(--u)); }
+.c-dip svg { display: block; width: 100%; overflow: visible; }
 .c-sky h2 { position: absolute; left: calc(4 * var(--u)); top: calc(9 * var(--u)); z-index: 2; width: calc(36 * var(--u)); font-size: calc(6.6 * var(--u)); line-height: 1; }
 .c-form { position: absolute; left: calc(4.2 * var(--u)); top: calc(33 * var(--u)); z-index: 3; width: 430px; max-width: calc(100% - 40px); }
 .c-form label { display: block; font-size: 17px; font-weight: 600; }
@@ -198,7 +227,7 @@
 .c-form input::placeholder { color: #cbb3bd; opacity: 1; }
 .c-form p { margin-top: 12px; font-size: 15px; }
 .c-form p[role="status"] { min-height: 1.5em; color: #ffcf86; font-weight: 600; }
-.c-names li, .c-far { position: absolute; left: calc(var(--lx) * 1%); top: calc(var(--ly) * 1%); width: calc(var(--lw) * var(--u)); translate: -50% 0; }
+.c-names li, .c-far { position: absolute; left: calc(var(--lx) * 1%); top: calc(var(--ly) * var(--air) / 100); width: calc(var(--lw) * var(--u)); translate: -50% 0; }
 .c-names li span {
   position: absolute;
   inset: 0;
@@ -212,6 +241,10 @@
   text-align: center;
 }
 .c-new { animation: c-rise 3.4s var(--ease-out) both; }
+.c-sink { animation: c-sink 3.4s var(--ease-out) both; }
+@keyframes c-sink {
+  from { opacity: 0; transform: translate(calc(-30 * var(--u)), calc(10 * var(--u))); }
+}
 @keyframes c-rise {
   from { opacity: 0; transform: translate(calc(-30 * var(--u)), calc(46 * var(--u))) scale(0.7); }
   12% { opacity: 1; }
@@ -246,6 +279,8 @@
   .c-anniversaries { --mx: -16; --mw: 132; --mt: 24; --ms: 9.6; --mnx: 21vw; --mnt: 2vw; }
   .c-palace:has(.c-occ [data-live]) .live:not([data-live]) { opacity: 1; }
   .c-anniversaries .dp-name { padding-bottom: 12vw; }
+  .c-hall { height: 215svh; }
+  .c-way { left: 20px; top: 8svh; font-size: 9.8vw; }
   .c-lake { height: auto; padding: 16vw 0 20vw; }
   .c-lake h2, .c-all { position: relative; right: auto; top: auto; margin-left: 20px; text-align: left; }
   .c-lake h2 { font-size: 12vw; }
@@ -254,21 +289,29 @@
   .c-tpl-1 { width: 84vw; margin: 16vw 0 0 8vw; }
   .c-tpl-2 { width: 62vw; margin: 34vw 0 0 28vw; }
   .c-tpl-3 { width: 48vw; margin: 34vw 0 0 10vw; }
-  .c-sky { height: auto; min-height: 250vw; padding-top: 16vw; }
+  .c-sky { --air: 250vw; --deep: 62vw; padding-top: 16vw; }
   .c-sky h2, .c-form { position: relative; left: auto; top: auto; margin: 0 20px; width: auto; }
   .c-sky h2 { font-size: 14vw; }
   .c-form { margin-top: 26px; }
   .c-form div { flex-direction: column; }
   .c-form input { flex: none; }
   .c-form .c-btn { justify-content: center; }
-  .c-names { position: absolute; inset: 128vw 0 0; }
+  .c-names { --air: 122vw; position: absolute; inset: 128vw 0 auto; height: 122vw; }
+  .c-shore > svg:first-child { left: -60%; width: 260%; }
+  .c-mirror .c-dip { left: calc((var(--lx) - 34) * 1.45%); width: calc(var(--lw) * 2.7vw); font-size: calc(var(--lw) * 0.8vw); }
+  .c-shore .c-dip { display: none; }
+  .c-rope { left: auto; right: 0; top: 74vw; bottom: 30vw; width: 13vw; height: auto; }
+  .c-rope i { left: 40%; }
+  .c-guide { width: 6.6vw; margin-right: -0.4vw; }
+  .c-guide::before { height: 900vw; }
   .c-names li { left: calc((var(--lx) - 34) * 1.45%); width: calc(var(--lw) * 2.7vw); }
   .c-names li span { font-size: calc(var(--lw) * 2.7vw * var(--fs)); }
   .c-far { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .c-new { animation: none; }
+  .c-hall { height: 100svh; }
+  .c-new, .c-sink { animation: none; }
   .c-room { transition: filter 260ms ease; }
   .c-occ .live:not([data-live]) .c-room { filter: brightness(0.72); }
   .c-tpl .live:not([data-live]) .c-tpl-art > svg { opacity: 0.7; }
