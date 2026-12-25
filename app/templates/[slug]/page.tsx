@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FaqLink } from "@/components/FaqLink";
 import { OwnButton } from "@/components/header/OwnButton";
 import { PageShell } from "@/components/PageShell";
 import { Gallery } from "@/components/templates/Gallery";
@@ -95,6 +96,7 @@ export default async function Page({ params }: Props) {
               </Link>
             </OwnButton>
           </div>
+          <FaqLink />
         </div>
       </section>
 

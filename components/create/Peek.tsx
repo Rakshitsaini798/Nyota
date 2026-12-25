@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import { showDialog } from "@/components/showDialog";
 import { Stage, type StageProps } from "./Stage";
 
 /** Phones and tablets: the large preview in a sheet from the bottom of the screen. */
@@ -8,7 +9,7 @@ export function Peek({ open, onClose, ...stage }: StageProps & { open: boolean; 
   const sheet = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const el = sheet.current!;
-    if (open && !el.open) el.showModal();
+    if (open) showDialog(el);
     // Closed again whenever the page is left
     return () => el.close();
   }, [open]);

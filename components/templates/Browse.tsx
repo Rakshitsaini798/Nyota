@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { showDialog } from "@/components/showDialog";
 import { languageNames, languages, languageOf } from "@/content/languages";
 import { occasionOf, occasions, type OccasionSlug } from "@/content/occasions";
 import { shapeOf, shapes, styles, type Template, templates } from "@/content/templates";
@@ -134,7 +135,7 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
           ))}
         </div>
         {!only && (
-          <button type="button" className="tools-input tools-open press" aria-haspopup="dialog" data-on={on.length ? "" : undefined} onClick={() => drawer.current?.showModal()}>
+          <button type="button" className="tools-input tools-open press" aria-haspopup="dialog" data-on={on.length ? "" : undefined} onClick={() => showDialog(drawer.current)}>
             Filters{on.length > 0 && ` (${on.length})`}
           </button>
         )}

@@ -5,9 +5,6 @@
 .studio-body { flex: 1; padding: 56px var(--side) 0; }
 .studio-wait { min-height: 100svh; }
 .work { min-width: 0; container-type: inline-size; }
-.text-link { position: relative; font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-rose); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: color 200ms ease; }
-/* A comfortable size to tap, without moving the line it stands in */
-.text-link::before { content: ""; position: absolute; inset: -12px -8px; }
 .lead { max-width: 38em; margin-top: 12px; font-size: clamp(16px, calc(1.12 * var(--u)), 19px); line-height: 1.5; text-wrap: pretty; }
 .aside { margin-top: 56px; color: var(--color-slate); font-size: 15px; }
 
@@ -245,7 +242,7 @@
 .slim a { display: flex; min-height: 44px; align-items: center; padding-inline: 9px; transition: color 200ms ease; }
 
 @media (hover: hover) and (pointer: fine) {
-  .text-link:hover, .slim a:hover { color: var(--color-red); }
+  .slim a:hover { color: var(--color-red); }
   .sorts button:hover { background: var(--color-blush); }
   .sorts button[aria-pressed="true"]:hover { background: var(--color-glide); }
   .pick-frame:hover { transform: translateY(-5px); }

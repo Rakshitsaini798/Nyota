@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { occasions } from "@/content/occasions";
 import { Play } from "../art";
 import { Logo } from "../Logo";
+import { showDialog } from "../showDialog";
 import { isCurrent, pages } from "./pages";
 
 /** Phones and touch tablets: a full-screen menu with every page of the header in it. */
@@ -15,7 +16,7 @@ export function PhoneMenu({ path }: { path: string }) {
   const open = () => {
     // On an occasion's page the names are already there
     setSix(path.startsWith("/occasions"));
-    menu.current?.showModal();
+    showDialog(menu.current);
   };
 
   // Closed whenever another page opens, also with the phone's back button

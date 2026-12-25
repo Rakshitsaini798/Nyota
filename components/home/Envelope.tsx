@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Art, c, f1, pen } from "../art";
 
 /** The uneven edge of pressed wax: soft lobes, no two alike, joined in one smooth line. */
@@ -18,8 +19,8 @@ const wax = (() => {
 
 const star = (x: number, y: number, s: number) => <path transform={`translate(${x} ${y}) scale(${s})`} d="M0 -20Q14 0 0 20Q-14 0 0 -20ZM-20 0Q0 -14 20 0Q0 14 -20 0Z" fill={c.gold} />;
 
-/** The hero's invitation, closed. The seal is its own piece, because it lands last. */
-export const Envelope = () => (
+/** The hero's invitation, closed. The seal is its own piece, because it lands last. `children` lie on top of it. */
+export const Envelope = ({ children }: { children?: ReactNode }) => (
   <Art box="0 0 600 420">
     <rect x="2" y="2" width="596" height="416" rx="9" fill={c.deep} {...pen} strokeWidth="2.4" />
     <path d="M16 30V404H584V30" stroke={c.gold} strokeWidth="3" />
@@ -36,5 +37,6 @@ export const Envelope = () => (
         <path d="M-13 -21L23 0L-13 21Z" fill={c.line} stroke={c.line} strokeWidth="5" strokeLinejoin="round" />
       </g>
     </g>
+    {children}
   </Art>
 );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import { showDialog } from "@/components/showDialog";
 import { languageNames } from "@/content/languages";
 import { occasionOf } from "@/content/occasions";
 import { shapeOf, type Template } from "@/content/templates";
@@ -21,11 +22,7 @@ export function Watch({ template: t, open, chosen, onChoose, onContinue, onClose
   const box = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const el = box.current!;
-    if (open && !el.open) {
-      el.showModal();
-      // The browser would start on the first button, which is the video's own
-      el.querySelector<HTMLElement>(".btn")!.focus({ preventScroll: true });
-    }
+    if (open) showDialog(el);
     // Also when the page is left, for example with the back button
     return () => el.close();
   }, [open]);

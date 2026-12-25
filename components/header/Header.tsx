@@ -12,10 +12,9 @@ import { PhoneMenu } from "./PhoneMenu";
 
 /** The header, for the page that is open now. */
 export function HeaderHere() {
-  // Taken from the page itself, not from the address: a page still to be built is served from
-  // app/coming-soon, and a wrong address under /templates belongs to no option at all
+  // Taken from the page itself, not from the address: a wrong address under /templates belongs to no option at all
   const path = useSelectedLayoutSegments()
-    .filter((part) => part !== "coming-soon" && !part.startsWith("("))
+    .filter((part) => !part.startsWith("("))
     .join("/");
   return <Header path={`/${path}`} />;
 }

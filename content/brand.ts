@@ -9,9 +9,14 @@
  * The browser-tab icon (app/icon.svg) and the share image
  * (app/opengraph-image.png) are separate files.
  */
+const { SITE_URL, VERCEL_PROJECT_PRODUCTION_URL } = process.env;
+
 export const brand = {
   name: "Nyota",
   logo: "/brand/logo-new.svg",
-  /** TO CONFIRM: the live address, needed for link previews on WhatsApp. */
-  siteUrl: "http://localhost:3000",
+  /**
+   * The live address, for link previews on WhatsApp and for the sitemap. Set SITE_URL where the website is hosted,
+   * for example https://www.example.com. On Vercel it works without it, with the address Vercel gives.
+   */
+  siteUrl: SITE_URL || (VERCEL_PROJECT_PRODUCTION_URL ? `https://${VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000"),
 };

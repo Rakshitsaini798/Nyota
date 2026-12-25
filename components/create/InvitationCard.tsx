@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Tiro_Devanagari_Hindi, Tiro_Devanagari_Marathi } from "next/font/google";
+import { hindi, marathi } from "@/components/deva";
 import { Scene } from "@/components/Scene";
 import type { FieldId } from "@/content/fields";
 import { and, type Details, withExamples, writeInvitation } from "@/content/invitation";
@@ -8,10 +8,6 @@ import { occasionOf } from "@/content/occasions";
 import type { Template } from "@/content/templates";
 import { lengthOf } from "./draft";
 import { useFit } from "./useFit";
-
-// The Devanagari partners of Newsreader. Each one draws its letters the way its own readers write them.
-const hindi = Tiro_Devanagari_Hindi({ weight: "400", subsets: ["devanagari"], variable: "--font-deva", preload: false });
-const marathi = Tiro_Devanagari_Marathi({ weight: "400", subsets: ["devanagari"], variable: "--font-deva", preload: false });
 
 /**
  * The customer's words on the panel of their occasion. A sample layout, not the video.

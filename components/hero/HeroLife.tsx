@@ -5,12 +5,15 @@ import { useLayoutEffect, useRef } from "react";
 /** Set for the rest of the visit once the opening has started. The script in app/layout.tsx reads it before the page is drawn. */
 const KEY = "nyota-hero";
 
-/** How far the two sheets turn at the edge of the artwork, in degrees, and how far they shift, in pixels. The film is a little closer. */
-const PAPER = { x: 1.3, y: 1, shift: 2 };
-const FILM = { x: 1.6, y: 1.2, shift: 5 };
+/**
+ * How far the two sheets turn at the edge of the artwork, in degrees, and how far they shift, in the hero's own unit (--k),
+ * so that it looks the same in every window. The film is closer, so it shifts further.
+ */
+const PAPER = { x: 1.5, y: 1.1, shift: 0.5 };
+const FILM = { x: 1.6, y: 1.2, shift: 1.2 };
 
-const turn = (d: typeof PAPER, x: number, y: number) =>
-  `translate(${(x * d.shift).toFixed(2)}px, ${(y * d.shift * 0.6).toFixed(2)}px) perspective(1300px) rotateX(${(-y * d.y).toFixed(3)}deg) rotateY(${(x * d.x).toFixed(3)}deg)`;
+const turn = (d: typeof PAPER, x: number, y: number, k: number) =>
+  `translate(${(x * d.shift * k).toFixed(2)}px, ${(y * d.shift * 0.6 * k).toFixed(2)}px) perspective(${(55 * k).toFixed(0)}px) rotateX(${(-y * d.y).toFixed(3)}deg) rotateY(${(x * d.x).toFixed(3)}deg)`;
 
 /**
  * What the movement in hero.css cannot know by itself: whether the opening was already shown on this visit,
@@ -67,7 +70,7 @@ export function HeroLife() {
     const [paper, sheet] = [find(".h-paper"), find(".h-film")];
     const to = { x: 0, y: 0 };
     const at = { x: 0, y: 0 };
-    let [frame, last] = [0, 0];
+    let [frame, last, k] = [0, 0, 0];
     const step = (now: number) => {
       const ease = 1 - Math.exp(-Math.min(now - last, 50) / 170);
       last = now;
@@ -75,8 +78,8 @@ export function HeroLife() {
       at.y += (to.y - at.y) * ease;
       const still = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) < 0.002;
       if (still && !to.x && !to.y) return stop();
-      paper.style.transform = turn(PAPER, at.x, at.y);
-      sheet.style.transform = turn(FILM, at.x, at.y);
+      paper.style.transform = turn(PAPER, at.x, at.y, k);
+      sheet.style.transform = turn(FILM, at.x, at.y, k);
       frame = still ? 0 : requestAnimationFrame(step);
     };
     const stop = () => {
@@ -95,6 +98,7 @@ export function HeroLife() {
       (e) => {
         if (e.pointerType !== "mouse" || calm.matches || !("seen" in root.dataset)) return;
         const box = hero.getBoundingClientRect();
+        k = parseFloat(getComputedStyle(find(".h-disc")).width) / 46;
         // The artwork reaches from the left door to the edge of the film
         const [door, end] = [find(".h-flap-l"), find(".h-frame")].map((el) => el.getBoundingClientRect());
         const x = ((e.clientX - door.left) / (end.right - door.left)) * 2 - 1;

@@ -73,6 +73,10 @@
     outline: 2px solid var(--color-ink);
     outline-offset: 3px;
   }
+  /* An open dialog holds the focus itself (components/showDialog.ts). What is in it still shows its ring */
+  dialog:focus-visible {
+    outline: 0;
+  }
   button:not(:disabled) {
     cursor: pointer;
   }
@@ -269,42 +273,13 @@
 .shell { display: flex; min-height: calc(100svh - var(--head)); flex-direction: column; }
 .shell > main { flex: 1; }
 
-/* "Coming soon" and "not found": one message, and the hero's circle */
-.notice {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  overflow: clip;
-  padding: 80px max(20px, calc(50% - 45.6 * max(var(--k), 0.8vw)));
-}
-.notice::before {
-  content: "";
-  position: absolute;
-  right: -12vw;
-  bottom: -30vw;
-  width: 56vw;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--color-soft);
-}
-.notice > * {
-  position: relative;
-}
-.notice h1 {
-  max-width: 12em;
-  font-size: clamp(42px, calc(5 * max(var(--k), 0.8vw)), 96px);
-  line-height: 1;
-}
-.notice p {
-  margin-top: 22px;
-  font-size: 18px;
-}
-.notice .btn {
-  margin-top: 34px;
-}
+/* The page for wrong addresses. Its styles are here because Next.js sends it along with every page */
+.lost { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 48px 9%; padding: 56px max(80px, calc(50% - 560px)); }
+.lost h1 { font-size: clamp(42px, calc(5 * max(var(--k), 0.8vw)), 84px); line-height: 1; text-wrap: balance; }
+.lost p { max-width: 30em; margin-top: 20px; font-size: 18px; line-height: 1.5; text-wrap: pretty; }
+.lost-links { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+.lost .btn { min-height: 54px; padding-inline: 28px; font-size: 16px; }
+.lost .art { width: 100%; max-width: 400px; justify-self: end; rotate: 4deg; }
 
 .footer { padding: var(--space-out) max(20px, calc(50% - 45.6 * max(var(--k), 0.8vw))) 26px; background: var(--color-ink); color: #fff; font-size: 16px; }
 .footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 36px 48px; }
@@ -325,6 +300,16 @@
   .footer-top { flex-direction: column; }
   .footer nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 }
+@media (width < 1000px) {
+  .lost { padding-inline: 40px; }
+}
+@media (width < 700px) {
+  .lost { grid-template-columns: 1fr; align-content: center; padding: 36px 20px 48px; }
+  .lost .art { order: -1; width: 62%; justify-self: start; rotate: -3deg; }
+  .lost h1 { font-size: min(44px, 12vw); }
+  .lost p { margin-top: 14px; font-size: 17px; }
+  .lost-links { margin-top: 26px; }
+}
 @media (orientation: portrait) {
-  .footer, .notice { padding-inline: 20px; }
+  .footer { padding-inline: 20px; }
 }

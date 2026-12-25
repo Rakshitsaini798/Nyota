@@ -13,4 +13,4 @@ export function proxy(request: NextRequest) {
   return NextResponse.rewrite(new URL("/not-found", request.url));
 }
 
-export const config = { matcher: ["/templates/:slug", "/occasions/:slug", "/coming-soon/:path*"] };
+export const config = { matcher: ["/templates/:slug", "/occasions/:slug"] };

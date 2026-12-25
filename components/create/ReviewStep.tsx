@@ -1,3 +1,4 @@
+import { FaqLink } from "@/components/FaqLink";
 import { writeDate, writeTime } from "@/content/invitation";
 import { type Language, languageOf } from "@/content/languages";
 import { occasionOf } from "@/content/occasions";
@@ -49,6 +50,7 @@ export function ReviewStep({ template, draft, language, go }: { template: Templa
         <p>This is as far as you can go today. No order has been placed, and there is nothing to pay.</p>
         <p>Your details are only in this browser tab. They have not been sent to anyone, and closing the tab clears them.</p>
       </section>
+      <FaqLink />
     </>
   );
 }

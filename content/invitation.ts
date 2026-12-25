@@ -42,7 +42,9 @@ export function writeDate(iso: string, code: LanguageCode) {
   if (!y || !m || !d) return "";
   const parts = new Intl.DateTimeFormat(`${code}-IN`, { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).formatToParts(Date.UTC(y, m - 1, d));
   const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  return `${part("weekday")}, ${part("day")} ${part("month")} ${part("year")}`;
+  // Browsers do not agree on the digits: Safari writes Marathi dates with 0 to 9. So they are always written here
+  const digits = (n: string) => (code === "mr" ? deva(n) : plainDigits(n));
+  return `${part("weekday")}, ${digits(part("day"))} ${part("month")} ${digits(part("year"))}`;
 }
 
 /** "19:00" as "7:00 pm", or with the part of the day in Hindi and Marathi. */

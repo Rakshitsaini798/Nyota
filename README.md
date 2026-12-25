@@ -42,10 +42,45 @@ The names, date and venue shown on the homepage are in `content/sample.ts`.
 Put the image in `public/brand/` and set `logo` in `content/brand.ts`.
 The tab icon (`app/icon.svg`, and `app/favicon.ico` for older browsers), the iPhone home screen icon (`app/apple-icon.png`) and the share image (`app/opengraph-image.png`) are separate files.
 
+## Your own details
+
+`content/details.ts` holds the WhatsApp number, email, support hours, delivery time, free changes, refund rule, business name and city. Change one there and every page follows. While one is `null`, the pages show [TO CONFIRM] in its place, and no button.
+
+The message that is already written when a WhatsApp chat opens is `firstMessage`, in the same file.
+
+## Change the supporting pages
+
+- `content/faq.tsx`: the questions and answers. The `id` of a question is its own address, for example `/faq#preview`, so keep it once people have the link.
+- `app/how-it-works/page.tsx`: the steps. The sample details and the table of what can be personalised are read from `content/fields.ts`, so they always match Create.
+- `app/terms`, `app/privacy` and `app/refunds`: the drafts. They show "Draft, needs review before launch" until `legalReviewed` in `content/details.ts` is `true`.
+- `app/privacy/page.tsx` describes what the code does today. When something new is stored or sent, change that page first. The files to check are listed at its top.
+- `app/not-found.tsx`: the page for every wrong address.
+- `components/help/help.css`: how these pages look.
+
+## What Google may show
+
+`content/ready.ts` decides it. Placeholder templates, drafts and pages with missing details ask Google to leave them out, and join `/sitemap.xml` by themselves once they are finished.
+
+## Put it online
+
+Any host that runs Next.js works. It needs Node.js 20.9 or newer.
+
+- Install: `npm ci`
+- Build: `npm run build`
+- Start: `npm start` (a host made for Next.js, such as Vercel, does this by itself)
+- One setting (environment variable): `SITE_URL`, the live address, for example `https://www.example.com`. Build again after changing it.
+
+There are no passwords or keys to set.
+
 ## Before launch
 
-- `content/brand.ts`: set `siteUrl` to the live address.
-- `content/planned.ts` lists the pages that still say "Coming soon". Delete a line once its real page exists.
+- Set `SITE_URL` to the live address where the website is hosted. The sitemap and the link previews use it.
+- `content/details.ts`: fill in every line, and have the legal pages reviewed.
+- `content/invitation.ts`: have a Hindi and a Marathi reader check the fixed words.
+
+## Open the site on a phone
+
+With `npm run dev` running and the phone on the same Wi-Fi, open `http://` followed by this computer's address and `:3000`. `npm run dev` prints the address as "Network".
 
 ## Change the navbar
 

@@ -14,6 +14,15 @@
 .split-late > :first-child { order: 1; }
 .btn-big { min-height: 58px; padding-inline: 32px; font-size: 17px; }
 .link:disabled { opacity: 0.45; }
+.text-link { position: relative; font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-rose); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: color 200ms ease; }
+/* A comfortable size to tap, without moving the line it stands in */
+.text-link::before { content: ""; position: absolute; inset: -12px -8px; }
+.faq-link { margin-top: 22px; color: var(--color-slate); font-size: 15px; }
+.faq-link a { color: var(--color-ink); }
+.faq-link a::before { inset-block: -13px; }
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover, .faq-link a:hover { color: var(--color-red); }
+}
 .tag { width: max-content; border: 1.5px solid var(--color-rose); border-radius: 99px; padding: 0.35em 0.95em; background: #fff; font-size: 14px; font-weight: 600; line-height: 1.4; }
 
 /* ---- Search and filters ---- */
