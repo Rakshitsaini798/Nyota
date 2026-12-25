@@ -26,8 +26,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     // The header has to know the page it is on. With the boundary out here, every known page is sent complete, with its own
     // header. Closer to the header, larger pages would arrive with a neutral one that is replaced a moment later.
     <Suspense fallback={null}>
-      <html lang="en-IN" className={`${inter.variable} ${newsreader.variable}`}>
+      <html lang="en-IN" className={`${inter.variable} ${newsreader.variable}`} suppressHydrationWarning>
         <body>
+          {/* Before anything is drawn: the hero's opening was already shown on this visit (see HeroLife.tsx) */}
+          <script dangerouslySetInnerHTML={{ __html: 'try{if(sessionStorage.getItem("nyota-hero"))document.documentElement.dataset.seen=""}catch{}' }} />
           <SiteHeader />
           {children}
         </body>

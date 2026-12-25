@@ -19,19 +19,14 @@ export function VideoSlot({ video, label, className = "" }: Props) {
   const empty = !video.src || failed;
 
   return (
-    <div
-      className={`relative w-full overflow-hidden rounded-xl border border-rim bg-blush ${className}`}
-      style={{ aspectRatio: video.ratio.replace(":", " / ") }}
-    >
+    <div className={`relative w-full overflow-hidden rounded-xl border border-rim bg-blush ${className}`} style={{ aspectRatio: video.ratio.replace(":", " / ") }}>
       {empty ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-3 text-center">
           <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="var(--color-wine-deep)" aria-hidden="true">
             <circle cx="24" cy="24" r="23" strokeWidth="1" />
             <path d="M20 16.5L32 24L20 31.5Z" strokeWidth="1.25" strokeLinejoin="round" />
           </svg>
-          <p className="text-[13px] leading-snug text-wine-deep">
-            {failed ? "This video could not load" : `${label}, ${video.ratio}`}
-          </p>
+          <p className="text-[13px] leading-snug text-balance text-wine-deep">{failed ? "This video could not load" : `${label}, ${video.ratio}`}</p>
         </div>
       ) : (
         <Player key={video.src} video={video} onFail={() => setFailed(true)} />

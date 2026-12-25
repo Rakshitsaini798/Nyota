@@ -26,6 +26,13 @@ A template without a video shows a flat colour (`colours.ts`) and a small drawin
 
 What people type is kept in their browser tab only (`components/create/draft.ts`). That file is also the place to send it from, once ordering is connected.
 
+## Change how the hero moves
+
+- `components/hero/hero.css`, from "The hero's movement" down: the opening, and the quiet movement after it. Each part has one line with its time, and its distance is in the `@keyframes` below.
+- `components/hero/HeroLife.tsx`: shows the opening once per visit, pauses everything when the hero is out of sight, stops the floating once a real video plays, and tilts the artwork towards the mouse (`PAPER` and `FILM` at the top).
+
+To see the opening again, open the site in a new browser tab.
+
 ## Change the sample couple
 
 The names, date and venue shown on the homepage are in `content/sample.ts`.
@@ -33,7 +40,7 @@ The names, date and venue shown on the homepage are in `content/sample.ts`.
 ## Change the logo
 
 Put the image in `public/brand/` and set `logo` in `content/brand.ts`.
-The tab icon (`app/icon.svg`) and share image (`app/opengraph-image.png`) are separate files.
+The tab icon (`app/icon.svg`, and `app/favicon.ico` for older browsers), the iPhone home screen icon (`app/apple-icon.png`) and the share image (`app/opengraph-image.png`) are separate files.
 
 ## Before launch
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import type { FieldId } from "@/content/fields";
-import { languageNames } from "@/content/languages";
+import { languageNames, languageOf } from "@/content/languages";
 import { templateOf } from "@/content/templates";
 import { DetailsStep } from "./DetailsStep";
 import { Dock } from "./Dock";
@@ -127,7 +127,12 @@ function Filling({ box, template, step, draft, go }: Pick<StageProps, "template"
           <Stage {...stage} />
         </aside>
       </div>
-      <Dock template={template} note={wrong > 0 ? `${wrong} to check` : "Tap to preview"} look={{ name: "Open the large preview", open: () => setPeek(true) }} next={next} />
+      <Dock
+        template={template}
+        note={wrong > 0 ? `${wrong} to check` : step === "details" ? "Tap to preview" : `In ${languageOf(language).name}`}
+        look={{ name: "Open the large preview", open: () => setPeek(true) }}
+        next={next}
+      />
       <Peek {...stage} open={peek} onClose={() => setPeek(false)} />
     </>
   );

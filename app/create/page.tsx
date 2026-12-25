@@ -21,7 +21,7 @@ export default function Page() {
   return (
     <div className="shell">
       <main id="main" tabIndex={-1} className="page studio outline-none">
-        {/* What is shown depends on the address and on what this tab remembers, so it appears once both are read */}
+        {/* What is shown depends on the address and on what this tab remembers, so the rest appears once both are read */}
         <Suspense fallback={<Wait />}>
           <Create />
         </Suspense>

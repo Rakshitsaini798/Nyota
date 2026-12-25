@@ -251,6 +251,12 @@
   }
 }
 
+/* From one page to the next: the header stays, and the new page fades in under it (see useMoved in Header.tsx) */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-moved] :is(main, .footer, .slim) { animation: page-in 240ms ease; }
+  @keyframes page-in { from { opacity: 0; } }
+}
+
 /* Each occasion's colours: its panel on the homepage, the top of its page and its sample invitation */
 .tone-weddings { --tone: var(--color-wine); --text: #fff; --mark: var(--color-rose); }
 .tone-engagements { --tone: var(--color-soft); --text: var(--color-ink); --mark: var(--color-festive); }
@@ -289,7 +295,7 @@
 }
 .notice h1 {
   max-width: 12em;
-  font-size: clamp(44px, 6.4vw, 110px);
+  font-size: clamp(42px, calc(5 * max(var(--k), 0.8vw)), 96px);
   line-height: 1;
 }
 .notice p {

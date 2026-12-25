@@ -61,6 +61,7 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
         .split(/\s+/)
         .every((w) => words(t).includes(w)),
   );
+  const clearing = on.length ? "Clear filters" : "Clear search";
   const clear = () => {
     clearTimeout(typing.current);
     if (box.current) box.current.value = "";
@@ -140,10 +141,13 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
       </div>
 
       <div className="found">
-        <h2 role="status">{list.length || !all.length ? count(list.length) : "No templates match"}</h2>
+        {/* The status is inside the heading, so that it stays a heading too */}
+        <h2>
+          <span role="status">{list.length || !all.length ? count(list.length) : "No templates match"}</span>
+        </h2>
         {(on.length > 0 || q) && list.length > 0 && (
           <button type="button" className="link" onClick={clear}>
-            Clear filters
+            {clearing}
           </button>
         )}
         {list.some((t) => t.placeholder) && <p>These names are placeholders, and the videos are still to come.</p>}
@@ -168,7 +172,7 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
         <div className="none">
           <p>
             {q
-              ? `Nothing matches “${q}”${on.length ? " with these filters" : ""}. Check the spelling, or try an occasion such as “birthday”.`
+              ? `Check the spelling of “${q}”, ${on.length ? "take a filter away, " : ""}or try an occasion such as “birthday”.`
               : "No template has all of these together yet. Take one away to see more."}
           </p>
           <ul role="list">
@@ -181,7 +185,7 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
             ))}
             <li>
               <button type="button" className="btn btn-line" onClick={clear}>
-                Clear filters
+                {clearing}
               </button>
             </li>
           </ul>

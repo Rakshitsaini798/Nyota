@@ -128,8 +128,16 @@ export function Bride() {
   );
 }
 
-/** The groom, the same height, with his marigold turban. */
-export function Groom() {
+/** The feather on the turban, and the jewel that holds it at 102, 30. */
+export const Feather = () => (
+  <>
+    <path d="M100 26C92 6 98 -14 110 -22C112 -4 112 12 104 26Z" fill={c.teal} {...pen} strokeWidth="1.6" />
+    <circle cx="102" cy="30" r="6" fill={c.deep} stroke={c.line} strokeWidth="1.4" />
+  </>
+);
+
+/** The groom, the same height, with his marigold turban. The hero draws the feather by itself, so that it can move. */
+export function Groom({ feather = true }: { feather?: boolean }) {
   return (
     <g>
       <path d="M72 396L76 478H94L96 396ZM104 396L106 478H124L128 396Z" fill={c.paper} {...pen} />
@@ -151,8 +159,7 @@ export function Groom() {
       <path d="M62 62C56 34 74 8 104 8C132 8 146 32 138 62C116 50 84 50 62 62Z" fill={c.gold} {...pen} />
       <path d="M62 60C80 34 108 22 134 28M66 46C82 26 104 16 126 16M72 58C94 42 120 40 139 48" fill="none" stroke={c.coral} strokeWidth="3" />
       <path d="M136 52C158 62 164 92 158 124C150 118 146 108 146 96C142 82 138 72 130 62Z" fill={c.gold} {...pen} />
-      <path d="M100 26C92 6 98 -14 110 -22C112 -4 112 12 104 26Z" fill={c.teal} {...pen} strokeWidth="1.6" />
-      <circle cx="102" cy="30" r="6" fill={c.deep} stroke={c.line} strokeWidth="1.4" />
+      {feather && <Feather />}
       <path d="M126 146C138 150 142 156 144 170L160 330L130 334L112 158Z" fill={c.teal} {...pen} />
       <path d="M136 312L158 310" stroke={c.gold} strokeWidth="5" />
       <path d="M66 160C48 196 50 220 74 232" fill="none" stroke={c.line} strokeWidth="26" strokeLinecap="round" />

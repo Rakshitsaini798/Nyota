@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSelectedLayoutSegments } from "next/navigation";
-import { type MouseEvent, Suspense, useLayoutEffect, useState } from "react";
+import { type MouseEvent, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { Play } from "../art";
 import { Logo } from "../Logo";
 import { CreateSteps, StepsHere, type StepsState } from "./CreateSteps";
@@ -33,6 +33,14 @@ function useFloat() {
   return float;
 }
 
+/** Every page after the first one fades in. It is marked in the same moment as the page changes, so the very first page never waits for it. */
+function useMoved(path: string) {
+  const first = useRef(path);
+  useLayoutEffect(() => {
+    if (path !== first.current) document.documentElement.dataset.moved = "";
+  }, [path]);
+}
+
 /** After a click with the mouse the option is not left "selected", so the ring for the keyboard never shows up by itself. */
 const letGo = (e: MouseEvent) => {
   if (e.detail > 0) (e.target as HTMLElement).closest<HTMLElement>("a, button")?.blur();
@@ -48,6 +56,7 @@ const letGo = (e: MouseEvent) => {
  */
 export function Header({ path }: { path: string }) {
   const float = useFloat();
+  useMoved(path);
   const [open, setOpen] = useState(false);
   const [steps, setSteps] = useState<StepsState>({ step: "template", reach: 0 });
   const own = useOwnButton();

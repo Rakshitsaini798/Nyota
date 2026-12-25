@@ -3,6 +3,7 @@
 .page.studio { --side: max(80px, calc(50% - 640px)); display: flex; flex-direction: column; }
 .page.studio h1 { font-size: clamp(38px, calc(3.9 * var(--u)), 66px); line-height: 1.04; outline: 0; }
 .studio-body { flex: 1; padding: 56px var(--side) 0; }
+.studio-wait { min-height: 100svh; }
 .work { min-width: 0; container-type: inline-size; }
 .text-link { position: relative; font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-rose); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: color 200ms ease; }
 /* A comfortable size to tap, without moving the line it stands in */
@@ -30,7 +31,7 @@
 .picks ul { display: flex; column-gap: var(--gap); }
 .pick { min-width: 0; max-width: calc(var(--a) * var(--most)); flex: calc(var(--a) * 1000) 1 0; }
 .pick h2 { margin-top: 16px; font-size: 24px; line-height: 1.15; }
-.pick > p { margin-top: 4px; color: var(--color-slate); font-size: 15px; line-height: 1.4; }
+.pick > p { margin-top: 4px; color: var(--color-slate); font-size: 15px; line-height: 1.4; text-wrap: balance; }
 .pick-frame { --round: 44px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr); border-radius: 14px; container-type: inline-size; transition: transform 240ms var(--ease-out); }
 .pick-frame > * { grid-area: 1 / 1; }
 /* The thin outline of the chosen one stands a little away, so it shows on every colour */
@@ -207,7 +208,7 @@
 .aloud dt { padding-top: 5px; font-size: 16px; font-weight: 600; }
 .aloud dd { min-width: 0; font-family: var(--font-newsreader), "Tiro Devanagari Hindi", var(--font-sans); font-size: clamp(20px, 3cqw, 27px); line-height: 1.35; overflow-wrap: anywhere; }
 .aloud dd + dd { padding-top: 3px; font-family: var(--font-sans); font-size: 16px; }
-.aloud p:first-child { font-size: 1.24em; line-height: 1.25; letter-spacing: -0.015em; }
+.aloud p:first-child { font-size: 1.24em; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
 .aloud dd:is(:lang(hi), :lang(mr)) p { letter-spacing: 0; line-height: 1.5; }
 
 /* ---- 4. Review ---- */
@@ -216,10 +217,9 @@
 .sheet dt { font-size: 15.5px; font-weight: 600; }
 .sheet dd { min-width: 0; overflow-wrap: anywhere; }
 .sheet dd > span { color: var(--color-slate); }
-.sheet dd + dd { padding-inline: 8px; }
 .stop { font-size: 15.5px; line-height: 1.5; }
 .page .stop :is(h2, h3).display { font-size: 24px; line-height: 1.1; }
-.stop p { margin-top: 8px; }
+.stop p { max-width: 38em; margin-top: 8px; text-wrap: pretty; }
 .stage-foot .stop { text-align: center; }
 .stage-foot .stop p { margin-top: 5px; font-size: 14.5px; text-wrap: balance; }
 .stop-end { display: none; margin-top: 36px; border-radius: 20px; padding: 24px 24px 26px; background: var(--color-soft); }
@@ -348,13 +348,15 @@
   .aloud dt { padding: 0; color: var(--color-slate); font-size: 14.5px; font-weight: 500; }
   .aloud dd { font-size: 20px; }
   .aloud dd:nth-of-type(1) { grid-area: 2 / 1; }
-  .aloud dd:nth-of-type(2) { grid-area: 1 / 2 / 3 / 3; align-self: center; padding: 0 8px; }
+  .aloud dd:nth-of-type(2) { grid-area: 1 / 2 / 3 / 3; align-self: center; padding: 0; }
   .slim { justify-content: center; padding-inline: 20px; }
   .slim p { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* A new step, and another choice of templates, fade in quickly. Nothing else on this page moves by itself */
   .work > *, .picks > ul { animation: arrive 240ms ease; }
+  /* These were on the page from the start */
+  [data-step="template"] .work > :is(h1, .sorts) { animation: none; }
   @keyframes arrive {
     from { opacity: 0; }
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, type PointerEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { languageNames } from "@/content/languages";
 import { occasions, type OccasionSlug } from "@/content/occasions";
 import { type Template, templates } from "@/content/templates";
@@ -14,6 +14,33 @@ type Props = {
   choose: (slug: string) => void;
   watch: (slug: string) => void;
 };
+
+/** The heading and the occasions to choose from. The page is sent with these already on it, before it knows how wide the gallery is. */
+export const TemplateTop = ({ occasion = "", pick, children }: { occasion?: OccasionSlug | ""; pick?: (to: OccasionSlug | "") => void; children?: ReactNode }) => (
+  <>
+    <h1 className="display" tabIndex={-1}>
+      Choose a <em>template</em>
+    </h1>
+    {children}
+    <div className="sorts" role="group" aria-label="Occasion">
+      {[{ slug: "" as const, name: "All" }, ...occasions].map((o) => (
+        <button
+          key={o.slug}
+          type="button"
+          className="press"
+          aria-pressed={occasion === o.slug}
+          onClick={(e) => {
+            pick?.(o.slug);
+            // On phones the filters are a row that scrolls
+            e.currentTarget.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+          }}
+        >
+          {o.name}
+        </button>
+      ))}
+    </div>
+  </>
+);
 
 /** The first step: every template at the same height, with room around it. */
 export function TemplateStep({ chosen, missing, choose, watch }: Props) {
@@ -36,31 +63,13 @@ export function TemplateStep({ chosen, missing, choose, watch }: Props) {
 
   return (
     <>
-      <h1 className="display" tabIndex={-1}>
-        Choose a <em>template</em>
-      </h1>
-      {missing && (
-        <p className="lead" role="alert">
-          We could not find the template in that link. Choose one here instead.
-        </p>
-      )}
-      <div className="sorts" role="group" aria-label="Occasion">
-        {[{ slug: "" as const, name: "All" }, ...occasions].map((o) => (
-          <button
-            key={o.slug}
-            type="button"
-            className="press"
-            aria-pressed={occasion === o.slug}
-            onClick={(e) => {
-              setOccasion(o.slug);
-              // On phones the filters are a row that scrolls
-              e.currentTarget.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-            }}
-          >
-            {o.name}
-          </button>
-        ))}
-      </div>
+      <TemplateTop occasion={occasion} pick={setOccasion}>
+        {missing && (
+          <p className="lead" role="alert">
+            We could not find the template in that link. Choose one here instead.
+          </p>
+        )}
+      </TemplateTop>
       <div ref={box} className="picks" style={{ "--gap": `${gap}px`, "--most": `${most}px` } as CSSProperties}>
         {rows.map((row) => (
           <ul key={row.map((t) => t.slug).join()} role="list" aria-label="Templates">

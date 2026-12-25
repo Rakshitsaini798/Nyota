@@ -65,12 +65,14 @@
 .card-frame { border: 2px solid var(--color-plum); border-radius: 18px; padding: calc(var(--pad) - 2px); background: #fff; }
 .card .card-frame { transition: transform 220ms var(--ease-out), border-color 220ms ease; }
 .card-frame > div { border-radius: 10px; }
-.card h3 { margin-top: 14px; font-size: clamp(21px, calc(1.75 * var(--u)), 32px); line-height: 1.1; }
-.card-wide h3 { font-size: clamp(24px, calc(2.5 * var(--u)), 44px); }
+/* Two sizes of name stand in one row. The smaller one makes up the difference, so that both names share a line, and so does what is under them */
+.gallery { --name: clamp(21px, calc(1.75 * var(--u)), 32px); --name-wide: clamp(24px, calc(2.5 * var(--u)), 44px); --less: calc(var(--name-wide) - var(--name)); }
+.card h3 { margin-top: calc(14px + 0.78 * var(--less)); padding-bottom: calc(0.32 * var(--less)); font-size: var(--name); line-height: 1.1; }
+.card-wide h3 { margin-top: 14px; padding: 0; font-size: var(--name-wide); }
 .card h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .card h3 a:focus-visible { outline: 0; }
 .card h3 a:focus-visible::after { outline: 2px solid var(--color-ink); outline-offset: 6px; border-radius: 18px; }
-.card > p { margin-top: 5px; font-size: 15px; line-height: 1.4; }
+.card > p { margin-top: 5px; font-size: 15px; line-height: 1.4; text-wrap: balance; }
 .card h3 + p { margin-top: 7px; }
 .card > p + p { margin-top: 1px; color: var(--color-slate); }
 .card:has(a:focus-visible) .card-frame { transform: translateY(-4px); border-color: var(--color-festive); }
@@ -84,7 +86,7 @@
 .gallery-all { container-type: inline-size; display: grid; min-width: 180px; flex: 1 1 0; align-self: stretch; border-radius: 18px; padding: calc(1.7 * var(--u)); background: var(--color-blush); line-height: 1.02; transition: background-color 200ms ease; }
 /* The words are as large as the space allows */
 .gallery-all span { align-self: end; font-size: clamp(27px, 13.5cqw, 7.6 * var(--u)); }
-.gallery-all em { display: block; }
+.gallery-all em { display: block; white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) {
   .gallery-all:hover { background: var(--color-soft); }
 }
@@ -104,11 +106,11 @@
 
 /* The occasions as a list */
 .six { border-top: 1.5px solid var(--color-plum); }
-.six a { display: grid; min-height: 72px; grid-template-columns: max(17.5em, 21.5 * var(--u)) 1fr auto; align-items: center; column-gap: 20px; border-bottom: 1.5px solid var(--color-plum); padding-block: calc(1.2 * var(--u)); font-size: 16px; transition: color 200ms ease; }
+.six a { display: grid; min-height: 72px; grid-template-columns: max(17.5em, 21.5 * var(--u)) 1fr auto; align-content: center; align-items: baseline; column-gap: 20px; border-bottom: 1.5px solid var(--color-plum); padding-block: calc(1.2 * var(--u)); font-size: 16px; transition: color 200ms ease; }
 .six .display { font-size: clamp(28px, calc(2.7 * var(--u)), 50px); line-height: 1; }
-.six svg { transition: transform 220ms var(--ease-out); }
+.six svg { align-self: center; transition: transform 220ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
-  .six a:hover { color: var(--color-red); }
+  .six a:hover, .crumbs a:hover { color: var(--color-red); }
   .six a:hover svg { transform: translateX(6px); }
 }
 
@@ -116,7 +118,7 @@
 .crumbs { grid-area: crumbs; margin-bottom: max(24px, 1.8 * var(--u)); font-size: 15px; font-weight: 500; }
 .crumbs ol { display: flex; margin-block: -11px; }
 .crumbs li + li::before { content: "/"; margin-inline: 9px; color: var(--color-slate); }
-.crumbs a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-decoration-color: var(--color-rose); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.crumbs a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-decoration-color: var(--color-rose); text-decoration-thickness: 2px; text-underline-offset: 5px; transition: color 200ms ease; }
 .film { --h: clamp(400px, 100svh - 210px, 50 * var(--u)); display: grid; grid-template: "crumbs crumbs" auto "video name" auto "video facts" 1fr / auto 1fr; column-gap: calc(5.5 * var(--u)); padding-top: clamp(20px, calc(1.8 * var(--u)), 36px); }
 .film-wide { grid-template-columns: var(--wide) 1fr; column-gap: calc(3 * var(--u)); }
 .film-video { grid-area: video; align-self: start; }
@@ -136,7 +138,7 @@
 .stills { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
 .stills-wide { grid-template-columns: 1fr 1fr; }
 .stills-wide > :first-child { grid-column: 1 / -1; }
-.scene-slot { position: relative; overflow: hidden; border: 2px solid var(--color-plum); border-radius: 14px; background: #fff; }
+.scene-slot { position: relative; overflow: hidden; border: 2px solid var(--color-plum); border-radius: 18px; background: #fff; }
 .scene-slot img { width: 100%; height: 100%; object-fit: cover; }
 .scene-slot p { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--color-wine-deep); font-size: 14px; }
 .alike { display: flex; align-items: flex-start; justify-content: space-between; gap: calc(3 * var(--u)); padding-top: var(--space-out); }
@@ -194,9 +196,11 @@
   .card { max-width: none; }
   .card-wide { grid-column: 1 / -1; }
   .card-frame { border-radius: 15px; }
-  .card h3 { font-size: 21px; }
+  /* The longest name fits beside another one, as it does on Create */
+  .card h3 { margin-top: 14px; padding: 0; font-size: min(21px, 5.2vw); }
   .card-wide h3 { font-size: 27px; }
   .gallery-all { min-width: 0; min-height: 130px; padding: 16px; }
+  .gallery-all span { font-size: clamp(20px, 18cqw, 27px); }
   .gallery[data-paired] .gallery-all { grid-column: 1 / -1; }
 
   .spread { min-height: 0; grid-template-columns: 1fr; padding: 6px; }
@@ -217,10 +221,10 @@
   .film .film-video { width: auto; margin-top: 20px; }
   .film-upright .film-video { justify-self: center; width: min(100%, 58svh * 0.5625 + 2 * var(--pad)); }
   .film .tag { margin-top: 12px; }
-  .film-facts dl > div, .film-wide .film-facts dl > div { grid-template-columns: 7.4em 1fr; gap: 4px 14px; }
+  .film-facts dl > div, .film-wide .film-facts dl > div { grid-template-columns: 7.9em 1fr; gap: 4px 12px; }
   .stills { gap: 10px; }
-  .scene-slot { border-radius: 11px; }
-  .scene-slot p { gap: 6px; font-size: 13px; text-align: center; }
+  .scene-slot { border-radius: 15px; }
+  .scene-slot p { gap: 6px; padding-inline: 12px; font-size: 13px; line-height: 1.35; text-align: center; }
   .scene-slot svg { width: 30px; height: 30px; }
   .alike h2 em { display: inline; }
 
