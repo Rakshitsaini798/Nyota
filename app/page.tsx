@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Hero } from "@/components/hero/Hero";
 import { Closing } from "@/components/home/Closing";
 import { How } from "@/components/home/How";
-import { Occasions } from "@/components/home/Occasions";
+import { Occasions } from "@/components/home/occasions/Occasions";
 import { Personal } from "@/components/home/Personal";
 import { Templates } from "@/components/home/Templates";
 import { SiteFooter } from "@/components/SiteFooter";

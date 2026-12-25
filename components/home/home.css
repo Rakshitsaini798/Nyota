@@ -6,47 +6,6 @@
 }
 :is(.occ, .tpl, .how, .own, .end) h2 { font-size: calc(5.8 * var(--u)); line-height: 0.98; }
 
-/* ---- Occasions ---- */
-.occ { padding-bottom: calc(9 * var(--u)); overflow-x: clip; }
-.occ, .occ ul { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); }
-.occ ul { display: contents; }
-.occ h2 { grid-area: 1 / 1 / 2 / 11; }
-.occ h2 em { display: block; }
-.occ a { display: block; outline-offset: 6px; }
-.occ-art { display: block; }
-.occ-art svg { display: block; width: 100%; }
-.occ-name { display: block; margin-top: 0.42em; font-size: calc(var(--s) * var(--u)); line-height: 1; transition: color 200ms ease; }
-
-/* Weddings is the largest, and runs off the edge of the page */
-.occ-weddings { --s: 7.4; grid-area: 1 / 13 / 3 / 25; margin-right: calc(50vw * -1 + 45.6 * var(--u)); }
-.occ-weddings svg { height: calc(52 * var(--u)); }
-.occ-engagements { --s: 4; grid-area: 2 / 1 / 3 / 7; align-self: end; }
-.occ-birthdays { --s: 3; grid-area: 2 / 8 / 3 / 12; align-self: end; margin-bottom: calc(8 * var(--u)); }
-.occ-housewarmings { --s: 3.2; grid-area: 3 / 1 / 4 / 7; margin-top: calc(8 * var(--u)); }
-.occ-parties { --s: 5; grid-area: 3 / 9 / 4 / 18; margin-top: calc(17 * var(--u)); }
-.occ-anniversaries { --s: 3.2; grid-area: 3 / 20 / 4 / 25; margin-top: calc(8 * var(--u)); }
-
-/* One small movement in each picture. --on is 0 at rest and 1 when pointed at. */
-.occ a { --on: 0; }
-.occ [class$="-move"] { transform-box: view-box; transition: transform 280ms var(--ease-out), opacity 280ms ease; }
-.occ .bride-move, .occ .groom-move { transform-box: fill-box; transform-origin: 50% 100%; }
-.occ .bride-move { transform: rotate(calc(var(--on) * 1.1deg)); }
-.occ .groom-move { transform: rotate(calc(var(--on) * -1.1deg)); }
-.occ .ring-a-move { transform: translateX(calc(var(--on) * 34px)); }
-.occ .ring-b-move { transform: translateX(calc(var(--on) * -34px)); }
-.occ .flame-move { opacity: var(--on); transform: scale(calc(0.7 + var(--on) * 0.3)); transform-origin: 130px 84px; }
-.occ .stick-move { transform: rotate(calc(-16deg + var(--on) * 16deg)); transform-origin: 584px 120px; }
-.occ .door-l-move, .occ .door-r-move { transform: scaleX(calc(1 - var(--on) * 0.26)); }
-.occ .door-l-move { transform-origin: 80px 0; }
-.occ .door-r-move { transform-origin: 240px 0; }
-.occ .swing-move { transform: rotate(calc(var(--on) * 3deg)); transform-origin: 180px -20px; }
-.occ a:focus-visible { --on: 1; }
-.occ a:focus-visible .occ-name { color: var(--color-red); }
-@media (hover: hover) and (pointer: fine) {
-  .occ a:hover { --on: 1; }
-  .occ a:hover .occ-name { color: var(--color-red); }
-}
-
 /* ---- Featured templates ---- */
 .tpl { background: var(--color-blush); }
 .tpl ul { display: grid; grid-template-columns: 49fr 21fr 14fr; gap: calc(3.6 * var(--u)); align-items: start; margin-top: calc(-3 * var(--u)); }
@@ -105,7 +64,6 @@
 /* Upright screens: the hero moves to a 20px margin, so everything else does too */
 @media (orientation: portrait) {
   .occ, .tpl, .how, .own, .end { padding-inline: 20px; }
-  .occ-weddings { margin-right: -20px; }
 }
 
 @media (width < 1000px) {
@@ -118,18 +76,6 @@
 @media (width < 700px) {
   .occ, .tpl, .how, .own, .end { padding: 92px 20px; }
   :is(.occ, .tpl, .how, .own, .end) h2 { font-size: 13.2vw; }
-
-  .occ { grid-template-columns: repeat(12, minmax(0, 1fr)); padding-bottom: 76px; }
-  .occ h2 { grid-area: 1 / 1 / 2 / 13; }
-  .occ-name { font-size: calc(var(--s) * 1vw); }
-  .occ-weddings { --s: 17; grid-area: 2 / 2 / 3 / 13; margin: 44px -20px 0 0; }
-  .occ-weddings svg { height: 92vw; }
-  .occ-engagements { --s: 9; grid-area: 3 / 1 / 4 / 8; align-self: start; margin-top: 64px; }
-  .occ-birthdays { --s: 6.6; grid-area: 3 / 9 / 4 / 13; margin: 0; }
-  .occ-parties { --s: 13; grid-area: 4 / 1 / 5 / 12; margin: 68px 0 0 -20px; }
-  .occ-parties .occ-name { margin-left: 20px; }
-  .occ-housewarmings { --s: 6.2; grid-area: 5 / 1 / 6 / 7; margin-top: 64px; }
-  .occ-anniversaries { --s: 6.2; grid-area: 5 / 8 / 6 / 13; margin-top: 118px; }
 
   .tpl ul { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 44px 0; margin-top: 40px; }
   .tpl li:nth-child(1) { grid-column: 1 / -1; margin: 0; }
@@ -164,13 +110,6 @@
   .end .btn-play { margin-top: 32px; }
 }
 
-/* Touch screens have no hover, so each picture is shown in its finished state.
-   With less motion asked for, it is too, and only colours change. */
-@media (hover: none), (prefers-reduced-motion: reduce) {
-  .occ a { --on: 1; }
-  .occ .swing-move { transform: none; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .occ [class$="-move"] { transition: none; }
   .tpl li .tpl-frame { transform: none !important; }
 }

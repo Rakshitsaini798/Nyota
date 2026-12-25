@@ -1,0 +1,137 @@
+/* One folding invitation with six leaves.
+   Each leaf is a printed sheet: dark edge, a margin in its own colour, a gold line,
+   then the scene. The scene's floor is that same colour and carries on behind the name. */
+.occ h2 { margin-bottom: calc(3.4 * var(--u)); }
+.fold { position: relative; container-type: inline-size; }
+.fold::before { content: ""; position: absolute; inset: 60% 3% -8px; background: rgb(110 30 55 / 0.42); filter: blur(26px); }
+
+.leaf { --on: 1; --text: #fff; --mark: var(--color-rose); position: relative; }
+.leaf-weddings { --tone: var(--color-wine); --f: -8.4%; }
+.leaf-engagements { --tone: var(--color-soft); --text: var(--color-ink); --mark: var(--color-festive); }
+.leaf-birthdays { --tone: var(--color-cream); --text: var(--color-ink); --mark: var(--color-festive); }
+.leaf-parties { --tone: var(--color-plum); }
+.leaf-housewarmings { --tone: var(--color-red); --mark: var(--color-soft); }
+.leaf-anniversaries { --tone: var(--color-blush); --text: var(--color-ink); --mark: var(--color-festive); }
+
+.leaf a { position: absolute; inset: 0; color: var(--text); }
+.leaf a:focus-visible { z-index: 3; }
+.leaf-edge, .leaf-edge::before, .leaf-gold, .leaf-in { position: absolute; }
+.leaf-edge { inset: 0; background: var(--color-plum); }
+.leaf-edge::before { content: ""; inset: 1px; background: var(--tone); }
+.leaf-gold { inset: var(--pad); overflow: hidden; background: var(--color-gold); }
+.leaf-in { inset: 2px; overflow: hidden; background: var(--tone); }
+.leaf-scene { position: absolute; left: 50%; bottom: calc(var(--cap) - 2px); width: auto; height: calc(100% - var(--cap) + 2px); aspect-ratio: 720 / 500; overflow: visible; transform: translateX(-50%); }
+.leaf-words { position: absolute; bottom: 0; left: 0; z-index: 3; display: grid; grid-template-columns: 1fr auto; align-content: center; column-gap: 20px; height: var(--cap); }
+.leaf-words strong { font-weight: 420; line-height: 1; }
+.leaf-line { font-size: 16px; line-height: 1.4; }
+.leaf-link { width: max-content; border-bottom: 2px solid var(--mark); padding-bottom: 3px; font-size: 16px; font-weight: 600; line-height: 1.3; transition: border-color 200ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .leaf a:hover .leaf-link { border-color: currentColor; }
+}
+
+/* ---- Laid flat: phones, tablets and narrow windows ----
+   Every scene is whole and shown in its finished state. One tap opens the page. */
+@media (width < 1000px), (hover: none), (pointer: coarse) {
+  .fold { --pad: 7px; }
+  .fold::before { top: auto; height: 90px; }
+  .leaves { position: relative; display: grid; padding: 1px; background: var(--color-plum); }
+  .leaf { height: calc(var(--sh) + var(--cap) + 18px); --sh: 68cqw; --cap: 88px; }
+  .leaf-weddings { --sh: 88cqw; --cap: 104px; }
+  .leaf-short { display: none; }
+  .leaf-words { right: 0; align-items: baseline; padding-inline: 18px; row-gap: 5px; }
+  .leaf-words strong { font-size: 32px; }
+  .leaf-weddings strong { font-size: 46px; }
+  .leaf-line { grid-area: 2 / 1 / 3 / 3; }
+  .leaf-link { grid-area: 1 / 2; }
+  .do-door { transform: scaleX(0.76); transform-origin: 288px 0; }
+}
+@media (width < 640px) {
+  .occ h2 { margin-bottom: 30px; }
+  .occ h2 em { display: block; }
+  .leaf-words { column-gap: 10px; }
+  .leaf-words strong { font-size: min(30px, 8.5cqw); }
+  .leaf-weddings strong { font-size: min(46px, 13.6cqw); }
+  .leaf-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (640px <= width < 1000px), (hover: none) and (width >= 640px), (pointer: coarse) and (width >= 640px) {
+  .leaves { grid-template-columns: repeat(6, 1fr); }
+  .leaf { --sh: 36cqw; --cap: 112px; grid-column: span 2; }
+  .leaf-engagements, .leaf-birthdays { grid-column: span 3; }
+  .leaf-parties, .leaf-housewarmings, .leaf-anniversaries { --sh: 40cqw; }
+  .leaf-weddings { --sh: 50cqw; --cap: 124px; grid-column: 1 / -1; }
+  .leaf-words { padding-inline: 16px; row-gap: 12px; }
+  .leaf-engagements strong, .leaf-birthdays strong { font-size: min(4.8cqw, 48px); }
+  .leaf:not(.leaf-weddings) .leaf-line { display: none; }
+  .leaf:not(.leaf-weddings) .leaf-link { grid-area: 2 / 1; }
+  .leaf-words strong { font-size: min(3.8cqw, 40px); }
+  :is(.leaf-parties, .leaf-housewarmings) .far { display: none; }
+  .leaf-weddings .leaf-words { padding-inline: 28px; }
+  .leaf-weddings strong { grid-area: 1 / 1 / 2 / 3; font-size: 56px; }
+  .leaf-weddings .leaf-line { grid-area: 2 / 1; font-size: 17px; }
+  .leaf-weddings .leaf-link { grid-area: 2 / 2; }
+}
+
+/* ---- With a mouse: folded, one leaf open ---- */
+@media (hover: hover) and (pointer: fine) and (width >= 1000px) {
+  .fold { --open: 42cqw; --wide: 42fr; --slim: 11.6cqw; --narrow: 11.6fr; --pad: 8px; --cap: max(124px, 7.4 * var(--u)); --d: 13px; --t: 450ms var(--ease-out); }
+  /* One transition on one property moves all six leaves, so they can never drift apart */
+  .leaves { position: relative; display: grid; grid-template-columns: var(--cols); height: max(580px, 37 * var(--u)); transition: grid-template-columns var(--t); }
+  .leaf { --on: 0; min-width: 0; }
+  .leaf[data-open] { --on: 1; }
+
+  /* The top and bottom of each leaf slope towards the folds that lie further away */
+  .leaf-edge, .leaf-edge::before, .leaf-gold, .leaf-in {
+    clip-path: polygon(0 calc(var(--l) * var(--d)), 100% calc(var(--r) * var(--d)), 100% calc(100% - var(--r) * var(--d)), 0 calc(100% - var(--l) * var(--d)));
+    transition: clip-path var(--t);
+  }
+  .leaf-edge::before { inset: 2px 1px; }
+  .leaf:first-child .leaf-edge::before { left: 2px; }
+  .leaf:last-child .leaf-edge::before { right: 2px; }
+  .leaf-edge::after, .leaf-gold::after { content: ""; position: absolute; inset: 0; pointer-events: none; transition: opacity var(--t); }
+  .leaf-gold::after { background: linear-gradient(90deg, rgb(74 36 56 / 0.28), transparent 75%); opacity: var(--l); }
+  .leaf-in::after { content: ""; position: absolute; inset: 0; background: linear-gradient(-90deg, rgb(74 36 56 / 0.28), transparent 75%); opacity: var(--r); transition: opacity var(--t); }
+
+  /* The picture keeps its size. A folded leaf shows the middle of it, or the bride */
+  .leaf-scene { transform: translateX(calc(-50% - (1 - var(--on)) * var(--f, 0%))); transition: transform var(--t); will-change: transform; }
+
+  .leaf-short { position: absolute; right: 0; bottom: 0; left: 0; z-index: 3; display: grid; place-content: center; height: var(--cap); font-size: calc((var(--slim) - 34px) / 7.4); font-weight: 500; letter-spacing: -0.02em; opacity: calc(1 - var(--on)); transition: opacity 200ms ease 190ms; }
+  .leaf[data-open] .leaf-short { transition: opacity 90ms ease; }
+  .leaf-words { width: calc(var(--open) - 2 * var(--pad)); padding-inline: calc(1.8 * var(--u)); opacity: var(--on); transform: translateY(calc((1 - var(--on)) * 8px)); transition: opacity 90ms ease, transform 0ms 90ms; }
+  .leaf[data-open] .leaf-words { transition: opacity 260ms ease 130ms, transform 320ms var(--ease-out) 130ms; }
+  .leaf-words strong { grid-column: 1 / -1; margin-bottom: 10px; font-size: max(42px, calc(3.3 * var(--u))); }
+  .leaf-line { align-self: end; padding-bottom: 5px; }
+  .leaf-link { align-self: end; }
+
+  /* Then one small thing happens in the picture */
+  [class^="do-"] { transform-box: view-box; transition: transform 200ms ease, opacity 200ms ease; }
+  .leaf[data-open] [class^="do-"] { transition: transform 380ms var(--ease-out) 200ms, opacity 300ms ease 200ms; }
+  .do-settle { transform: translateY(calc((1 - var(--on)) * -15px)); }
+  .do-glint { opacity: var(--on); transform: scale(calc(0.4 + var(--on) * 0.6)); transform-origin: 366px 218px; }
+  .do-light { opacity: var(--on); transform: scale(calc(0.5 + var(--on) * 0.5)); }
+  .do-lamp { opacity: var(--on); }
+  .do-door { transform: scaleX(calc(1 - var(--on) * 0.24)); transform-origin: 288px 0; }
+  .do-swing { transform: rotate(calc(var(--on) * 0.1deg)); transform-origin: 360px 60px; }
+  /* One sway and still again. The steps are multiples of the resting tenth of a degree */
+  .leaf[data-open] .do-swing { transition: transform 640ms linear(0, 6.0, 9.9, 11.6, 11.2, 9.3, 6.5, 3.4, 0.5, -1.8, -3.2, -3.7, -3.5, -2.7, -1.5, -0.2, 1) 200ms; }
+}
+@media (hover: hover) and (pointer: fine) and (1000px <= width < 1400px) {
+  .fold { --open: 38cqw; --wide: 38fr; --slim: 12.4cqw; --narrow: 12.4fr; --cap: 160px; }
+  .leaf-words { grid-template-columns: 1fr; padding-inline: 20px; }
+  .leaf-words strong { margin-bottom: 6px; font-size: 40px; }
+  .leaf-link { margin-top: 6px; }
+}
+@media (hover: hover) and (pointer: fine) and (1000px <= width < 1240px) {
+  .fold { --open: 33cqw; --wide: 33fr; --slim: 13.4cqw; --narrow: 13.4fr; --pad: 5px; --d: 10px; }
+  .leaf-short { font-size: calc((var(--slim) - 24px) / 7.2); font-weight: 560; letter-spacing: -0.03em; }
+  .leaf-words strong { font-size: 38px; }
+  .far { display: none; }
+}
+
+/* Less motion: the leaves change at once, with a soft fade */
+@media (prefers-reduced-motion: reduce) {
+  .fold :is(.leaves, span, svg, g, circle), .fold ::before, .fold ::after { transition: none !important; }
+  .leaf[data-open] .leaf-gold { animation: leaf-fade 260ms ease; }
+}
+@keyframes leaf-fade {
+  from { opacity: 0.35; }
+}
