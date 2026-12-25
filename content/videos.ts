@@ -9,16 +9,7 @@
  * A template is any entry with an `occasion`; add an entry to add a template.
  * Delete `placeholder: true` once a template has its real name.
  */
-export const occasions = [
-  "Weddings",
-  "Engagements",
-  "Birthdays",
-  "Parties",
-  "Housewarmings",
-  "Anniversaries",
-] as const;
-
-export type Occasion = (typeof occasions)[number];
+export type Occasion = "Weddings" | "Engagements" | "Birthdays" | "Parties" | "Housewarmings" | "Anniversaries";
 
 export type Video = {
   id: string;
@@ -98,3 +89,6 @@ export const templates: (Video & { occasion: Occasion })[] = [
     placeholder: true,
   },
 ];
+
+/** The three on the homepage. The first is the largest, so it should be a wide one. */
+export const featured = ["template-4", "template-1", "template-2"].map((id) => templates.find((t) => t.id === id)!);

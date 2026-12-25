@@ -1,31 +1,26 @@
-import { OccasionFilterProvider } from "@/components/OccasionFilter";
+import type { Metadata } from "next";
+import { Hero } from "@/components/hero/Hero";
+import { Closing } from "@/components/home/Closing";
+import { How } from "@/components/home/How";
+import { Occasions } from "@/components/home/Occasions";
+import { Personal } from "@/components/home/Personal";
+import { Templates } from "@/components/home/Templates";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { Closing, SiteFooter } from "@/components/sections/Closing";
-import { Faq } from "@/components/sections/Faq";
-import { Hero } from "@/components/sections/Hero";
-import { HowItWorks } from "@/components/sections/HowItWorks";
-import { Occasions } from "@/components/sections/Occasions";
-import { Personalise } from "@/components/sections/Personalise";
-import { Templates } from "@/components/sections/Templates";
-import { Why } from "@/components/sections/Why";
+import "@/components/home/home.css";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Page() {
   return (
     <>
-      <a href="#main" className="skip-link btn btn-primary">
-        Skip to content
-      </a>
-      <SiteHeader />
+      <SiteHeader current="/" />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
-        <OccasionFilterProvider>
-          <Occasions />
-          <Templates />
-        </OccasionFilterProvider>
-        <HowItWorks />
-        <Personalise />
-        <Why />
-        <Faq />
+        <Occasions />
+        <Templates />
+        <How />
+        <Personal />
         <Closing />
       </main>
       <SiteFooter />

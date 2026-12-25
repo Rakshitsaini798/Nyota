@@ -20,16 +20,16 @@ export function VideoSlot({ video, label, className = "" }: Props) {
 
   return (
     <div
-      className={`relative w-full overflow-hidden rounded-xl border border-line bg-sand ${className}`}
+      className={`relative w-full overflow-hidden rounded-xl border border-rim bg-blush ${className}`}
       style={{ aspectRatio: video.ratio.replace(":", " / ") }}
     >
       {empty ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-3 text-center">
-          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="var(--color-slate)" aria-hidden="true">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="var(--color-wine-deep)" aria-hidden="true">
             <circle cx="24" cy="24" r="23" strokeWidth="1" />
             <path d="M20 16.5L32 24L20 31.5Z" strokeWidth="1.25" strokeLinejoin="round" />
           </svg>
-          <p className="text-[13px] leading-snug text-slate">
+          <p className="text-[13px] leading-snug text-wine-deep">
             {failed ? "This video could not load" : `${label}, ${video.ratio}`}
           </p>
         </div>
@@ -92,7 +92,7 @@ function Player({ video, onFail }: { video: Video; onFail: () => void }) {
       />
       <button
         type="button"
-        className="press absolute right-3 bottom-3 flex size-11 items-center justify-center rounded-full border border-line bg-white text-ink"
+        className="press absolute right-3 bottom-3 z-2 flex size-11 items-center justify-center rounded-full border border-rim bg-white text-ink"
         aria-label={`${playing ? "Pause" : "Play"} ${video.title}`}
         onClick={toggle}
       >

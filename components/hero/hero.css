@@ -1,0 +1,101 @@
+/* The hero. One unit (--k) follows both sides of the window, so the scene always fits.
+   Every piece is placed by its centre: --x from the middle of the page, --y from the top. */
+.hero {
+  position: relative;
+  height: min(100svh, 62 * var(--k));
+  overflow: clip;
+}
+.h-disc {
+  position: absolute;
+  left: calc(50% + var(--x) * var(--k));
+  top: calc(var(--y) * var(--k));
+  width: calc(46 * var(--k));
+  height: calc(46 * var(--k));
+  border-radius: 50%;
+  background: var(--color-soft);
+  transform: translate(-50%, -50%);
+}
+.h-l {
+  position: absolute;
+  left: calc(50% + var(--x) * var(--k));
+  top: calc(var(--y) * var(--k));
+  --t: 19deg;
+  transform: translate(-50%, -50%) scale(var(--s)) perspective(1300px) rotateY(var(--t));
+}
+
+.h-disc { --x: 35.4; --y: 26.6; }
+.h-card { --x: 13.75; --y: 28.36; --t: 18.6deg; --s: 0.9591; z-index: 2; width: calc(24 * var(--k)); }
+.h-arch { --x: 17; --y: 33.52; --s: 0.4182; z-index: 3; width: calc(43 * var(--k)); }
+.h-garland { --x: 18; --y: 26.26; --s: 0.2219; z-index: 4; width: calc(92 * var(--k)); }
+.h-couple { --x: 17.3; --y: 37.63; --s: 0.5577; z-index: 6; width: calc(24 * var(--k)); }
+.h-names { --x: 13.65; --y: 14.05; --s: 0.4786; }
+.h-date { --x: 13.65; --y: 17.28; --s: 0.5093; }
+.h-venue { --x: 13.62; --y: 18.98; --s: 0.5027; }
+.h-label { --x: 13.65; --y: 50.92; --s: 0.9444; }
+.h-frame { --x: 34.97; --y: 27.46; --s: 0.8406; z-index: 8; width: calc(25 * var(--k)); }
+
+/* Words */
+.h-words { position: absolute; left: calc(50% - 45.6 * var(--k)); top: calc(7.6 * var(--k)); z-index: 9; }
+.h-title { font-size: calc(6 * var(--k)); line-height: 0.98; }
+.h-title span, .h-title em { display: block; width: max-content; }
+.h-lead { width: calc(29 * var(--k)); min-width: 290px; margin-top: calc(3 * var(--k)); font-size: clamp(16px, calc(1.28 * var(--k)), 22px); line-height: 1.6; }
+.h-buttons { display: flex; align-items: center; gap: 26px; margin-top: calc(2.8 * var(--k)); }
+
+/* The card and its two doors */
+.h-flap { position: absolute; top: 0; width: 50%; }
+.h-flap-l { left: 0; transform: perspective(900px) rotateY(-118deg); transform-origin: 0 50%; }
+.h-flap-r { right: 0; transform: perspective(900px) rotateY(150deg); transform-origin: 100% 50%; }
+.h-flap-r .art { transform: scaleX(-1); }
+.h-names, .h-date, .h-venue, .h-label { z-index: 5; width: max-content; color: var(--color-plum); line-height: 1.1; }
+.h-names { font-size: calc(5 * var(--k)); font-style: italic; }
+.h-names i { color: #c23a56; }
+.h-date, .h-venue { font-family: var(--font-display); font-size: calc(2.1 * var(--k)); }
+.h-label { border-radius: 99px; padding: 0.35em 0.9em; background: #fff; box-shadow: 0 0 0 1.5px var(--color-rose); font-size: calc(1.05 * var(--k)); font-weight: 600; }
+
+/* The film */
+.h-slot { padding: calc(0.8 * var(--k)); border-radius: calc(1.9 * var(--k)); background: #fff; box-shadow: 0 0 0 2px var(--color-plum), 0 calc(1.6 * var(--k)) calc(3.4 * var(--k)) rgb(110 30 55 / 0.28); }
+.h-slot > div { border-radius: calc(1.2 * var(--k)); }
+.h-slot svg { width: calc(8.6 * var(--k)); height: auto; }
+.h-slot p { font-size: calc(1.15 * var(--k)); }
+.h-player { position: absolute; left: 4%; right: 4%; top: calc(100% + 1.1 * var(--k)); display: flex; align-items: center; gap: calc(1.1 * var(--k)); }
+.h-player .play { width: calc(3.8 * var(--k)); flex: none; }
+.h-player span { --run: 17.5%; position: relative; flex: 1; height: calc(0.62 * var(--k)); border-radius: 9px; background: #fff; box-shadow: 0 0 0 1.5px var(--color-plum); }
+.h-player i:first-child { position: absolute; inset: 0; border-radius: 9px; background: var(--color-festive); transform: scaleX(var(--run)); transform-origin: 0 50%; }
+.h-player i:last-child, .h-player b { position: absolute; top: 50%; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px var(--color-plum); translate: -50% -50%; }
+.h-player i:last-child { left: var(--run); width: calc(1.7 * var(--k)); height: calc(1.7 * var(--k)); background: var(--color-gold); }
+.h-player b { width: calc(0.9 * var(--k)); height: calc(0.9 * var(--k)); }
+
+/* Phones and upright tablets: words first, the scene below them */
+@media (width < 700px), (max-aspect-ratio: 1 / 1) {
+  .hero { --k: min(2.55vw, 1.2svh); height: 100svh; }
+  .h-words { left: 20px; right: 20px; top: 24px; }
+  .h-title { font-size: min(12.4vw, 6.2svh); }
+  .h-lead { width: auto; min-width: 0; max-width: 32em; margin-top: 16px; font-size: 16px; line-height: 1.5; }
+  .h-buttons { gap: 13px; margin-top: 18px; }
+  .h-buttons .btn-play { min-height: 52px; gap: 8px; padding: 0 15px 0 7px; font-size: 15px; }
+  .h-buttons .btn-play .play { width: 38px; }
+  .h-buttons .link { font-size: 15px; }
+
+  .h-l { --t: 20deg; }
+  .h-disc { --x: 9; --y: 55.6; }
+  .h-card { --x: -7; --y: 57; --s: 1; width: calc(17 * var(--k)); }
+  .h-arch { --x: -5; --y: 60.6; --s: 0.335; width: calc(40 * var(--k)); }
+  .h-garland { --x: -4.6; --y: 55.2; --s: 0.2415; width: calc(62 * var(--k)); }
+  .h-couple { --x: -3.4; --y: 63.4; --s: 0.588; width: calc(17 * var(--k)); }
+  .h-names { --x: -7; --y: 46.3; --s: 0.4045; font-size: calc(4.4 * var(--k)); }
+  .h-date { --x: -7; --y: 48.6; --s: 0.441; }
+  .h-venue { --x: -7; --y: 49.9; --s: 0.436; }
+  .h-date, .h-venue { font-size: calc(1.9 * var(--k)); }
+  .h-label { --x: -7; --y: 74.6; --s: 0.9184; font-size: calc(1.106 * var(--k)); }
+  .h-frame { --x: 9; --y: 55.6; --s: 0.7685; width: calc(20 * var(--k)); }
+  .h-slot p { font-size: 11px; }
+  .h-player span { --run: 6%; }
+}
+@media (width >= 700px) and (max-aspect-ratio: 1 / 1) {
+  .h-buttons { gap: 18px; }
+  .h-buttons .btn-play { padding: 0 22px; font-size: 16px; }
+  .h-buttons .link { font-size: 16px; }
+}
+@media (width < 370px) {
+  .h-buttons { flex-wrap: wrap; }
+}
