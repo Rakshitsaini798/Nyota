@@ -40,7 +40,7 @@ export function Fold({ leaves }: { leaves: Leaf[] }) {
   return (
     <ul className="leaves" style={{ "--cols": leaves.map((_, i) => `var(--${i === open ? "wide" : "narrow"})`).join(" ") } as CSSProperties} onPointerMove={point} onPointerLeave={leave}>
       {leaves.map(({ slug, name, line, scene }, i) => (
-        <li key={slug} className={`leaf leaf-${slug}`} data-open={i === open || undefined} style={{ "--l": far(i), "--r": far(i + 1) } as CSSProperties}>
+        <li key={slug} className={`leaf leaf-${slug} tone-${slug}`} data-open={i === open || undefined} style={{ "--l": far(i), "--r": far(i + 1) } as CSSProperties}>
           <Link
             href={`/occasions/${slug}`}
             onFocus={() => {

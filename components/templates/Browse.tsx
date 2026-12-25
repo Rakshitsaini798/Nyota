@@ -1,0 +1,236 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { languageNames, languages, languageOf } from "@/content/languages";
+import { occasionOf, occasions, type OccasionSlug } from "@/content/occasions";
+import { shapeOf, shapes, styles, type Template, templates } from "@/content/templates";
+import { Gallery } from "./Gallery";
+
+type Key = "occasion" | "language" | "style" | "shape";
+type Filter = { key: Key; name: string; any: string; options: [value: string, name: string][]; has: (t: Template, value: string) => boolean };
+
+const filters: Filter[] = [
+  { key: "occasion", name: "Occasion", any: "Any occasion", options: occasions.map((o) => [o.slug, o.name]), has: (t, v) => t.occasion === v },
+  { key: "language", name: "Language", any: "Any language", options: languages.map((l) => [l.slug, l.name]), has: (t, v) => (t.languages as string[]).includes(v) },
+  { key: "style", name: "Style", any: "Any style", options: styles.map((s) => [s.toLowerCase(), s]), has: (t, v) => t.style.toLowerCase() === v },
+  { key: "shape", name: "Video shape", any: "Any shape", options: shapes.map((s) => [s.slug, `${s.name}, ${s.ratio}`]), has: (t, v) => shapeOf(t).slug === v },
+];
+
+const words = (t: Template) => {
+  const o = occasionOf(t.occasion);
+  return [t.name, o.name, o.one, o.line, languageNames(t.languages), ...t.languages.map((l) => languageOf(l).own), t.style, shapeOf(t).name].join(" ").toLowerCase();
+};
+
+/** The web address holds the filters, so the back button, a refresh and a shared link all bring them back. */
+function go(changes: Partial<Record<Key | "q", string>>, how: "pushState" | "replaceState" = "pushState") {
+  const params = new URLSearchParams(location.search);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) params.set(key, value);
+    else params.delete(key);
+  }
+  const next = params.size ? `?${params}` : "";
+  if (next !== location.search) history[how](null, "", next || location.pathname);
+}
+
+const count = (n: number) => `${n} ${n === 1 ? "template" : "templates"}`;
+
+/** The templates of one occasion (`only`), or all of them with search and every filter. */
+export function Browse({ only }: { only?: OccasionSlug }) {
+  return <List only={only} search={useSearchParams().toString()} />;
+}
+
+/** `search` is the part of the address after "?". The page is made in advance without one. */
+export function List({ only, search }: { only?: OccasionSlug; search: string }) {
+  const [first] = useState(search);
+  const box = useRef<HTMLInputElement>(null);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const typing = useRef(0);
+
+  const all = only ? templates.filter((t) => t.occasion === only) : templates;
+  const params = new URLSearchParams(search);
+  const q = only ? "" : (params.get("q") ?? "").trim();
+  const shown = filters.filter((f) => !only || f.key === "language" || f.key === "style").map((f) => ({ ...f, value: f.options.find(([v]) => v === params.get(f.key))?.[0] ?? "" }));
+  const on = shown.filter((f) => f.value);
+  const list = all.filter(
+    (t) =>
+      on.every((f) => f.has(t, f.value)) &&
+      q
+        .toLowerCase()
+        .split(/\s+/)
+        .every((w) => words(t).includes(w)),
+  );
+  const clear = () => {
+    clearTimeout(typing.current);
+    if (box.current) box.current.value = "";
+    go({ q: "", occasion: "", language: "", style: "", shape: "" });
+  };
+
+  // The search box follows the address, except while someone is typing in it
+  useEffect(() => {
+    if (box.current && box.current !== document.activeElement) box.current.value = q;
+  }, [q]);
+  useEffect(() => {
+    const back = () => {
+      if (box.current) box.current.value = new URLSearchParams(location.search).get("q") ?? "";
+    };
+    addEventListener("popstate", back);
+    return () => removeEventListener("popstate", back);
+  }, []);
+  useLayoutEffect(() => {
+    const el = drawer.current;
+    return () => {
+      clearTimeout(typing.current);
+      el?.close();
+    };
+  }, []);
+
+  const type = (value: string) => {
+    clearTimeout(typing.current);
+    typing.current = window.setTimeout(go, 160, { q: value.trim() }, "replaceState");
+  };
+
+  return (
+    <>
+      <div className={`tools ${only ? "tools-few" : ""}`}>
+        {!only && (
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              box.current?.blur();
+            }}
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <circle cx="8.6" cy="8.6" r="5.6" />
+              <path d="M13 13L17.4 17.4" />
+            </svg>
+            <input
+              ref={box}
+              type="search"
+              name="q"
+              className="tools-input"
+              defaultValue={q}
+              placeholder="Search templates"
+              aria-label="Search templates"
+              autoComplete="off"
+              enterKeyHint="search"
+              onChange={(e) => type(e.target.value)}
+            />
+          </form>
+        )}
+        <div className="tools-selects">
+          {shown.map((f) => (
+            <select key={f.key} className="tools-input" aria-label={f.name} value={f.value} data-on={f.value ? "" : undefined} onChange={(e) => go({ [f.key]: e.target.value })}>
+              <option value="">{f.any}</option>
+              {f.options.map(([value, name]) => (
+                <option key={value} value={value}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          ))}
+        </div>
+        {!only && (
+          <button type="button" className="tools-input tools-open press" aria-haspopup="dialog" data-on={on.length ? "" : undefined} onClick={() => drawer.current?.showModal()}>
+            Filters{on.length > 0 && ` (${on.length})`}
+          </button>
+        )}
+      </div>
+
+      <div className="found">
+        <h2 role="status">{list.length || !all.length ? count(list.length) : "No templates match"}</h2>
+        {(on.length > 0 || q) && list.length > 0 && (
+          <button type="button" className="link" onClick={clear}>
+            Clear filters
+          </button>
+        )}
+        {list.some((t) => t.placeholder) && <p>These names are placeholders, and the videos are still to come.</p>}
+      </div>
+
+      {list.length ? (
+        <Gallery
+          list={list}
+          // Only the first set comes up as the page is scrolled. After that, changes are at once
+          rise={search === first}
+          end={
+            only && (
+              <Link href="/templates" className="gallery-all display">
+                <span>
+                  See all <em>{templates.length} templates</em>
+                </span>
+              </Link>
+            )
+          }
+        />
+      ) : (
+        <div className="none">
+          <p>
+            {q
+              ? `Nothing matches “${q}”${on.length ? " with these filters" : ""}. Check the spelling, or try an occasion such as “birthday”.`
+              : "No template has all of these together yet. Take one away to see more."}
+          </p>
+          <ul role="list">
+            {on.map((f) => (
+              <li key={f.key}>
+                <button type="button" className="chip press" onClick={() => go({ [f.key]: "" })}>
+                  Remove {f.options.find(([v]) => v === f.value)![1]}
+                </button>
+              </li>
+            ))}
+            <li>
+              <button type="button" className="btn btn-line" onClick={clear}>
+                Clear filters
+              </button>
+            </li>
+          </ul>
+        </div>
+      )}
+
+      {!only && (
+        <dialog
+          ref={drawer}
+          className="drawer"
+          aria-label="Filters"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) e.currentTarget.close();
+          }}
+        >
+          <div className="drawer-in">
+            <div className="drawer-top">
+              <p className="display">Filters</p>
+              <button type="button" className="menu-button press" aria-label="Close the filters" onClick={() => drawer.current?.close()}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M5 5L19 19M19 5L5 19" />
+                </svg>
+              </button>
+            </div>
+            <div className="drawer-groups">
+              {shown.map((f) => (
+                <div key={f.key} role="group" aria-label={f.name}>
+                  <p>{f.name}</p>
+                  <div className="chips">
+                    {f.options.map(([value, name]) => (
+                      <button key={value} type="button" className="chip press" aria-pressed={f.value === value} onClick={() => go({ [f.key]: f.value === value ? "" : value })}>
+                        {name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="drawer-end">
+              <button type="button" className="link" disabled={!on.length} onClick={clear}>
+                Clear filters
+              </button>
+              <button type="button" className="btn btn-big" onClick={() => drawer.current?.close()}>
+                {list.length ? `Show ${count(list.length)}` : "No templates match"}
+              </button>
+            </div>
+          </div>
+        </dialog>
+      )}
+    </>
+  );
+}

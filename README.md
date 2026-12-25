@@ -2,15 +2,25 @@
 
 Run it: `npm run dev`, then open http://localhost:3000
 
-## Add a video
+## Add or change a template
 
-1. Put the file in `public/videos/`.
-2. In `content/videos.ts`, set that entry's `src`, for example `src: "/videos/hero.mp4"`.
+All templates are in `content/templates.ts`. One entry there appears in the gallery, on its occasion's page, on its own page and in Create.
 
-`poster` (a still image) is optional. Change `ratio` if the video is `"16:9"` or `"9:16"`.
-Add an entry to `templates` to add a template, and delete `placeholder: true` once its name is final.
+1. Copy an entry and change its `slug` (the web address), `name`, `occasion`, `languages`, `style` and `shape`.
+2. Put the video in `public/videos/` and set `video`, for example `video: "/videos/marigold-morning.mp4"`. Do the same for `poster` (a still image, optional) and `scenes`.
+3. Set `price` in rupees. While it is `null`, no price is shown.
+4. Delete `placeholder: true` once the name and video are final. The "Placeholder" notes on the site then disappear.
 
-The three on the homepage are the ids in `featured`, at the bottom of the same file. The first is the largest.
+The three on the homepage are listed in `featured`, near the bottom of the same file. The first is the largest.
+The homepage's own two videos are in `content/videos.ts`.
+
+## Change what Create asks for
+
+- `content/fields.ts`: the questions for each occasion, with their examples and character limits.
+- `content/invitation.ts`: the fixed words on the preview card, in English, Hindi and Marathi.
+- `content/occasions.ts`: the introduction on each occasion's page.
+
+What people type is kept in their browser tab only (`components/create/draft.ts`). That file is also the place to send it from, once ordering is connected.
 
 ## Change the sample couple
 

@@ -5,13 +5,8 @@
 .fold { position: relative; container-type: inline-size; }
 .fold::before { content: ""; position: absolute; inset: 60% 3% -8px; background: rgb(110 30 55 / 0.42); filter: blur(26px); }
 
-.leaf { --on: 1; --text: #fff; --mark: var(--color-rose); position: relative; }
-.leaf-weddings { --tone: var(--color-wine); --f: -8.4%; }
-.leaf-engagements { --tone: var(--color-soft); --text: var(--color-ink); --mark: var(--color-festive); }
-.leaf-birthdays { --tone: var(--color-cream); --text: var(--color-ink); --mark: var(--color-festive); }
-.leaf-parties { --tone: var(--color-plum); }
-.leaf-housewarmings { --tone: var(--color-red); --mark: var(--color-soft); }
-.leaf-anniversaries { --tone: var(--color-blush); --text: var(--color-ink); --mark: var(--color-festive); }
+.leaf { --on: 1; position: relative; }
+.leaf-weddings { --f: -8.4%; }
 
 .leaf a { position: absolute; inset: 0; color: var(--text); }
 .leaf a:focus-visible { z-index: 3; }

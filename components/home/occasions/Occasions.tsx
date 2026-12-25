@@ -1,4 +1,4 @@
-import { occasionPages } from "@/content/occasions";
+import { occasions } from "@/content/occasions";
 import { Fold } from "./Fold";
 import * as scenes from "./scenes";
 import "./occasions.css";
@@ -12,7 +12,7 @@ export function Occasions() {
       </h2>
       <div className="fold" data-rise="">
         <Fold
-          leaves={occasionPages.map((o) => {
+          leaves={occasions.map((o) => {
             const Scene = scenes[o.name];
             return { ...o, scene: <Scene /> };
           })}

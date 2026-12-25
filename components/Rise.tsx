@@ -11,13 +11,15 @@ const STEP = 110;
  *
  * The page arrives with all of it visible. Only pieces still below the window are
  * hidden, and only here, so without JavaScript or with reduced motion nothing is.
- * The movement itself is in home.css.
+ * The movement itself is in home.css and, for the other pages, in pages.css.
  */
 export function Rise() {
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let waiting = [...document.querySelectorAll<HTMLElement>("[data-rise]")].filter((el) => el.getBoundingClientRect().top > innerHeight);
-    for (const el of waiting) el.dataset.rise = "wait";
+    // Coming back to a page: what has already played stays as it is
+    const pieces = [...document.querySelectorAll<HTMLElement>('[data-rise=""], [data-rise="wait"]')].filter((el) => el.getClientRects().length);
+    for (const el of pieces) el.dataset.rise = el.getBoundingClientRect().top > innerHeight ? "wait" : "now";
+    let waiting = pieces.filter((el) => el.dataset.rise === "wait");
     let [y, t] = [scrollY, performance.now()];
     let rest: ReturnType<typeof setTimeout>;
     /** When the last piece of each section started, so the next one follows it. */
@@ -31,6 +33,8 @@ export function Rise() {
       [y, t] = [scrollY, time];
 
       const held = new Set<Element>();
+      // A filtered list may have taken some pieces away
+      waiting = waiting.filter((el) => el.dataset.rise === "wait" && el.isConnected);
       const pieces = waiting.map((el) => ({ el, box: el.getBoundingClientRect() }));
       // Reading order: from the top, then from the left
       pieces.sort(({ box: a }, { box: b }) => (Math.abs(a.top - b.top) > 40 ? a.top - b.top : a.left - b.left));

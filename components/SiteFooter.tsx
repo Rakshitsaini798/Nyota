@@ -7,7 +7,7 @@ const groups = [
     "Explore",
     [
       ["Templates", "/templates"],
-      ["Occasions", "/#occasions"],
+      ["Occasions", "/occasions"],
       ["How it works", "/how-it-works"],
     ],
   ],
@@ -18,6 +18,12 @@ const groups = [
       ["Contact", "/contact"],
     ],
   ],
+] as const;
+
+const small = [
+  ["Terms", "/terms"],
+  ["Privacy", "/privacy"],
+  ["Refunds", "/refunds"],
 ] as const;
 
 export function SiteFooter() {
@@ -45,7 +51,18 @@ export function SiteFooter() {
           ))}
         </nav>
       </div>
-      <p className="footer-end">© 2026 {brand.name}</p>
+      <div className="footer-end">
+        <p>© 2026 {brand.name}</p>
+        <ul role="list">
+          {small.map(([label, href]) => (
+            <li key={href}>
+              <Link href={href} className="press">
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </footer>
   );
 }
