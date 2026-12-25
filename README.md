@@ -20,7 +20,9 @@ The homepage's own two videos are in `content/videos.ts`.
 - `content/invitation.ts`: the fixed words on the preview card, in English, Hindi and Marathi.
 - `content/occasions.ts`: the introduction on each occasion's page.
 
-Create itself is in `components/create/`. It arranges upright and wide videos by itself (`arrange.ts`), so any number of templates fills the page.
+Create itself is in `components/create/`. It puts upright and wide videos in rows of equal height by itself (`arrange.ts`), whatever the number of templates. The space between them and the height of a row are at the top of that file. The page margins are at the top of `create.css`.
+
+A template without a video shows a flat colour (`colours.ts`) and a small drawing for its occasion (`Drawing.tsx`).
 
 What people type is kept in their browser tab only (`components/create/draft.ts`). That file is also the place to send it from, once ordering is connected.
 
@@ -41,5 +43,7 @@ The tab icon (`app/icon.svg`) and share image (`app/opengraph-image.png`) are se
 ## Change the navbar
 
 - `components/header/pages.ts`: the options in the menu.
+- `components/header/Header.tsx`: what the navbar shows on each page: the quiet link, the full button, "Use this template", or the steps of Create.
+- `components/header/OwnButton.tsx`: goes around a page's own main button. The navbar shows its full button once that one is out of view.
 - `components/header/useGlide.ts`: the sliding highlight. `TIME` at the top is how long it takes.
-- `public/occasion-crops/`: the six small pictures in the Occasions panel, cut from the homepage artwork.
+- `public/occasion-crops/`: the picture beside each name in the Occasions menu, cut from the homepage artwork.

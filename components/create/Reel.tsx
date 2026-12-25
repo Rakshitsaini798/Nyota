@@ -1,23 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { foil } from "@/components/art";
 import { type Template, videoOf } from "@/content/templates";
+import { colourOf } from "./colours";
+import { Drawing } from "./Drawing";
 
 /** The sound stays as the customer left it when they look at another template. */
 let loud = false;
 
 /**
- * A template's video in the studio. Until there is one, its frame is a blank invitation in the
- * colours of its occasion, in the real shape of the video.
+ * A template's video on the Create page. Until there is one, its frame is a flat colour with a small
+ * drawing for the occasion, in the real shape of the video.
  *
  * "card" plays silently while `play` is on, "stage" has play, pause and sound, and "thumb" is a still.
  */
 export function Reel({ template, kind, play = false }: { template: Template; kind: "card" | "stage" | "thumb"; play?: boolean }) {
   const video = videoOf(template);
   const [failed, setFailed] = useState(false);
+  const { back, line } = colourOf(template);
   return (
-    <div className={`reel tone-${template.occasion}`} data-shape={template.shape}>
+    <div className="reel" data-shape={template.shape} data-kind={kind} style={{ background: back, color: line }}>
       {video.src && !failed ? (
         kind === "stage" ? (
           <Player key={video.src} {...video} play={play} onFail={() => setFailed(true)} />
@@ -26,25 +28,13 @@ export function Reel({ template, kind, play = false }: { template: Template; kin
         )
       ) : (
         <>
-          <Blank wide={template.shape === "16:9"} />
-          {kind !== "thumb" && <p>{failed ? "This video could not load" : kind === "stage" ? `Template video, ${template.shape}` : template.shape}</p>}
+          <Drawing of={template.occasion} />
+          {failed && kind !== "thumb" && <p>This video could not load</p>}
         </>
       )}
     </div>
   );
 }
-
-const Blank = ({ wide }: { wide: boolean }) => (
-  <svg viewBox={wide ? "0 0 320 180" : "0 0 180 320"} fill="none" aria-hidden="true">
-    <path d={wide ? `${foil(66, 26, 188, 146, 11)}Z` : `${foil(28, 60, 124, 252, 9)}Z`} fill="var(--mark)" opacity="0.2" />
-    <path d={wide ? foil(66, 26, 188, 146, 11) : foil(28, 60, 124, 252, 9)} stroke="var(--color-gold)" strokeWidth="1.4" />
-    <path d={wide ? "M8 8H312V172H8Z" : "M8 8H172V312H8Z"} stroke="var(--color-gold)" strokeWidth="1.4" />
-    <g transform={wide ? "translate(160 100)" : "translate(90 166)"} stroke="var(--text)" strokeWidth="1.3" strokeLinejoin="round">
-      <circle r="17" />
-      <path d="M-4.5 -7.5L7.5 0L-4.5 7.5Z" fill="var(--text)" />
-    </g>
-  </svg>
-);
 
 type Part = { title: string; src: string; poster: string; play: boolean; onFail: () => void };
 

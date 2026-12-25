@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Newsreader } from "next/font/google";
+import { Suspense } from "react";
 import { SiteHeader } from "@/components/header/SiteHeader";
 import { brand } from "@/content/brand";
 import "./globals.css";
@@ -22,11 +23,15 @@ export const viewport: Viewport = { themeColor: "#fffdfb" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${inter.variable} ${newsreader.variable}`}>
-      <body>
-        <SiteHeader />
-        {children}
-      </body>
-    </html>
+    // The header has to know the page it is on. With the boundary out here, every known page is sent complete, with its own
+    // header. Closer to the header, larger pages would arrive with a neutral one that is replaced a moment later.
+    <Suspense fallback={null}>
+      <html lang="en-IN" className={`${inter.variable} ${newsreader.variable}`}>
+        <body>
+          <SiteHeader />
+          {children}
+        </body>
+      </html>
+    </Suspense>
   );
 }

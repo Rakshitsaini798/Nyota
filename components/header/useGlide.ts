@@ -23,6 +23,17 @@ function path(a: number, b: number, speed: number) {
   };
 }
 
+type Path = ReturnType<typeof path>;
+/** Hands a movement to the browser, so it stays smooth even while a new page is being put together. */
+const run = (el: HTMLElement, start: number, at: (t: number) => string) => {
+  const moving = el.animate(
+    Array.from({ length: 35 }, (_, n) => ({ transform: at((n / 34) * TIME) })),
+    TIME,
+  );
+  moving.startTime = start;
+  return moving;
+};
+
 /**
  * One shape that glides behind the options of a menu.
  *
@@ -31,70 +42,104 @@ function path(a: number, b: number, speed: number) {
  * the shape carries on from where it is, at the speed it has, so it turns instead of jumping.
  * Without an active option it fades out, and it fades in again on the next one.
  *
- * `draw` turns a position into a transform for each part of the shape, so the browser can
- * move it smoothly even while a new page is being put together.
+ * `draw` turns a position into a transform for each part of the shape. `words` is anything that
+ * changes how wide the options are: when it does, they make room for each other in the same movement.
  */
-export function useGlide(active: string | null, draw: (box: Box) => string[]) {
+export function useGlide(active: string | null, draw: (box: Box) => string[], words = "") {
   const box = useRef<HTMLDivElement>(null);
   const shape = useRef<HTMLSpanElement>(null);
-  const now = useRef({ start: -TIME, to: "", paths: null as ReturnType<typeof path>[] | null, runs: [] as Animation[] });
+  const now = useRef({
+    start: -TIME,
+    to: "",
+    paths: null as Path[] | null,
+    runs: [] as Animation[],
+    /** Where the menu begins in the window. */
+    left: null as number | null,
+    options: new Map<HTMLElement, { x: number; way: Path; start: number; run?: Animation }>(),
+  });
 
   useLayoutEffect(() => {
     const host = box.current!;
     const parts = [...shape.current!.children] as HTMLElement[];
+    const options = [...host.querySelectorAll<HTMLElement>("[data-option]")];
     const g = now.current;
+    const time = Number(document.timeline.currentTime);
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const live = host.dataset.live !== undefined;
 
     const find = (name: string): Box | null => {
-      const el = host.querySelector<HTMLElement>(`[data-option="${name}"]`);
-      if (!el?.offsetWidth) return null;
-      const [a, b] = [host.getBoundingClientRect(), el.getBoundingClientRect()];
-      return [b.left - a.left, b.top - a.top, b.right - a.left, b.bottom - a.top];
+      const el = options.find((o) => o.dataset.option === name);
+      // Without the movement an option may be in the middle of
+      return el?.offsetWidth ? [el.offsetLeft, el.offsetTop, el.offsetLeft + el.offsetWidth, el.offsetTop + el.offsetHeight] : null;
     };
-    const show = (at: Box) => draw(at).forEach((transform, i) => (parts[i].style.transform = transform));
 
-    const move = (name: string, glide: boolean) => {
+    const move = (name: string, glide: boolean, shift = 0) => {
       const to = find(name);
       if (!to) return;
-      const time = Number(document.timeline.currentTime);
       const gone = time - g.start;
-      const from = g.paths?.map((p) => p.at(gone)) as Box | undefined;
+      const from = g.paths?.map((p, i) => p.at(gone) + (i % 2 ? 0 : shift)) as Box | undefined;
       const speeds = g.paths?.map((p) => p.speed(gone));
       const resting = !speeds || speeds.every((v) => Math.abs(v) < 0.001);
-      g.runs.forEach((run) => run.cancel());
+      g.runs.forEach((r) => r.cancel());
       g.paths = to.map((b, i) => (from && glide ? path(from[i], b, resting ? PUSH * PULL * (b - from[i]) : speeds![i]) : path(b, b, 0)));
       g.start = glide ? time : -TIME;
       g.to = name;
-      show(to);
-      if (!glide) return void (g.runs = []);
-      const frames = Array.from({ length: 35 }, (_, n) => draw(g.paths!.map((p) => p.at((n / 34) * TIME)) as Box));
-      g.runs = parts.map((part, i) => {
-        const run = part.animate(
-          frames.map((f) => ({ transform: f[i] })),
-          TIME,
-        );
-        run.startTime = time;
-        return run;
-      });
+      draw(to).forEach((transform, i) => (parts[i].style.transform = transform));
+      const paths = g.paths;
+      g.runs = glide ? parts.map((part, i) => run(part, time, (t) => draw(paths.map((p) => p.at(t)) as Box)[i])) : [];
     };
 
-    if (active && active !== g.to) {
+    /** Where every option stands now. If that has changed, it glides there from where it was seen last. */
+    const place = (glide: boolean) => {
+      g.left = host.getBoundingClientRect().left;
+      for (const el of options) {
+        const x = g.left + el.offsetLeft;
+        const was = g.options.get(el);
+        if (was && glide && Math.abs(was.x - x) < 0.5) continue;
+        was?.run?.cancel();
+        const gone = was ? time - was.start : 0;
+        const d = was && glide ? was.x + was.way.at(gone) - x : 0;
+        const way = path(d, 0, was?.way.speed(gone) || -PUSH * PULL * d);
+        g.options.set(el, { x, way, start: time, run: d ? run(el, time, (t) => `translateX(${way.at(t)}px)`) : undefined });
+      }
+    };
+
+    const before = g.left;
+    place(live && !calm);
+    const shift = before === null ? 0 : before - g.left!;
+    const to = active ? find(active) : null;
+    if (active && to && (active !== g.to || Math.abs(shift) > 0.5 || to.some((v, i) => Math.abs(v - g.paths![i].at(TIME)) > 0.5))) {
       // Nothing to glide from while it cannot be seen
-      const seen = host.dataset.live !== undefined && Number(getComputedStyle(shape.current!).opacity) > 0.03;
-      move(active, seen && !matchMedia("(prefers-reduced-motion: reduce)").matches);
+      move(active, live && !calm && Number(getComputedStyle(shape.current!).opacity) > 0.03, shift);
+    } else if (!active && g.paths && Math.abs(shift) > 0.5) {
+      // On its way out it stays where it was seen
+      const at = g.paths.map((p, i) => p.at(time - g.start) + (i % 2 ? 0 : shift)) as Box;
+      g.runs.forEach((r) => r.cancel());
+      draw(at).forEach((transform, i) => (parts[i].style.transform = transform));
+      g.paths = at.map((v) => path(v, v, 0));
+      g.to = "";
     }
     // From here on the shape marks the current page, and the plain CSS mark steps back
     host.dataset.live = "";
 
     // A new font or window size moves the options, and the shape with them
+    const settle = () => {
+      place(false);
+      if (g.to) move(g.to, false);
+    };
     let first = true;
     const watch = new ResizeObserver(() => {
       if (first) first = false;
-      else if (g.to) move(g.to, false);
+      else settle();
     });
     watch.observe(host);
-    host.querySelectorAll("[data-option]").forEach((el) => watch.observe(el));
-    return () => watch.disconnect();
-  }, [active, draw]);
+    options.forEach((el) => watch.observe(el));
+    addEventListener("resize", settle);
+    return () => {
+      watch.disconnect();
+      removeEventListener("resize", settle);
+    };
+  }, [active, draw, words]);
 
   return { box, shape };
 }

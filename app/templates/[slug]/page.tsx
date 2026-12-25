@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { OwnButton } from "@/components/header/OwnButton";
 import { PageShell } from "@/components/PageShell";
 import { Gallery } from "@/components/templates/Gallery";
 import { SceneSlot } from "@/components/templates/SceneSlot";
@@ -88,9 +89,11 @@ export default async function Page({ params }: Props) {
             )}
           </dl>
           <div className="film-use">
-            <Link href={`/create?template=${t.slug}`} className="btn btn-big">
-              Use this template
-            </Link>
+            <OwnButton>
+              <Link href={`/create?template=${t.slug}`} className="btn btn-big">
+                Use this template
+              </Link>
+            </OwnButton>
           </div>
         </div>
       </section>
