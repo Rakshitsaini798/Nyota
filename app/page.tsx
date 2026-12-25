@@ -4,6 +4,7 @@ import { Closing } from "@/components/home/Closing";
 import { How } from "@/components/home/How";
 import { Occasions } from "@/components/home/occasions/Occasions";
 import { Personal } from "@/components/home/Personal";
+import { Rise } from "@/components/home/Rise";
 import { Templates } from "@/components/home/Templates";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -23,7 +24,8 @@ export default function Page() {
         <Personal />
         <Closing />
       </main>
-      <SiteFooter />
+      <SiteFooter soft />
+      <Rise />
     </>
   );
 }

@@ -281,6 +281,11 @@
 @media (hover: hover) and (pointer: fine) {
   .footer a:hover { color: var(--color-soft); }
 }
+.footer-soft { padding-block: calc(4.4 * max(var(--k), 0.8vw)) 28px; background: var(--color-soft); color: var(--color-ink); }
+.footer-soft :focus-visible { outline-color: var(--color-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .footer-soft a:hover { color: var(--color-wine); }
+}
 @media (orientation: portrait) {
   .footer, .notice { padding-inline: 20px; }
 }

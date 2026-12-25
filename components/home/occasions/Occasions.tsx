@@ -10,7 +10,7 @@ export function Occasions() {
       <h2 id="occ-h" className="display">
         What are you <em>celebrating?</em>
       </h2>
-      <div className="fold">
+      <div className="fold" data-rise="">
         <Fold
           leaves={occasionPages.map((o) => {
             const Scene = scenes[o.name];

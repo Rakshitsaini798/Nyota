@@ -8,9 +8,10 @@ const pages = [
   ["Contact", "/contact"],
 ] as const;
 
-export function SiteFooter() {
+/** `soft` is the homepage: the footer shares the pink of the last section. */
+export function SiteFooter({ soft }: { soft?: boolean }) {
   return (
-    <footer className="footer">
+    <footer className={soft ? "footer footer-soft" : "footer"}>
       <nav aria-label="Footer">
         {pages.map(([name, href]) => (
           <Link key={href} href={href} className="press">
