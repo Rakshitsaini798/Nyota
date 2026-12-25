@@ -39,6 +39,15 @@
   body {
     /* One unit for sizes and margins, shared by the hero and every section below it */
     --k: min(1vw, 1.72svh, 25.6px);
+
+    /* One spacing system for every section, on every page.
+       A coloured band keeps --space-in clear at its top and bottom, and warm white keeps
+       --space-out, so the content of two neighbours is always the sum of the two apart.
+       Where two coloured bands touch, each keeps --space-meet instead, for the same sum. */
+    --space-in: 141px;
+    --space-out: 73px;
+    --space-meet: 106px;
+    --space-head: 62px;
     overflow-x: clip;
     background: var(--color-paper);
     color: var(--color-ink);
@@ -55,6 +64,22 @@
   }
   button:not(:disabled) {
     cursor: pointer;
+  }
+  @media (width < 1000px) {
+    body {
+      --space-in: 110px;
+      --space-out: 40px;
+      --space-meet: 76px;
+      --space-head: 48px;
+    }
+  }
+  @media (width < 700px) {
+    body {
+      --space-in: 82px;
+      --space-out: 34px;
+      --space-meet: 57px;
+      --space-head: 36px;
+    }
   }
 }
 
@@ -274,17 +299,23 @@
   margin-top: 34px;
 }
 
-.footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; padding: 36px max(20px, calc(50% - 45.6 * max(var(--k), 0.8vw))); background: var(--color-ink); color: #fff; font-size: 15px; }
-.footer nav { display: flex; flex-wrap: wrap; gap: 0 clamp(12px, 2vw, 28px); margin-left: -4px; }
-.footer a { display: flex; min-width: 44px; min-height: 44px; align-items: center; padding-inline: 4px; font-weight: 600; }
+.footer { padding: var(--space-out) max(20px, calc(50% - 45.6 * max(var(--k), 0.8vw))) 26px; background: var(--color-ink); color: #fff; font-size: 16px; }
+.footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 36px 48px; }
+/* Any logo image turns white here, so the picture can still be swapped in content/brand.ts */
+.footer .logo-bird { filter: brightness(0) invert(1); }
+.footer .logo-name { color: #fff; }
+.footer-about p { margin-top: 14px; color: rgb(255 255 255 / 0.76); line-height: 1.5; text-wrap: balance; }
+.footer nav { display: flex; gap: clamp(48px, 7vw, 120px); }
+.footer nav p { margin-bottom: 4px; font-family: var(--font-display); font-size: 20px; line-height: 34px; }
+.footer a { display: flex; width: max-content; min-width: 44px; min-height: 44px; align-items: center; color: rgb(255 255 255 / 0.86); }
 .footer :focus-visible { outline-color: #fff; }
+.footer-end { margin-top: 32px; border-top: 1px solid rgb(255 255 255 / 0.2); padding-top: 22px; color: rgb(255 255 255 / 0.76); font-size: 15px; }
 @media (hover: hover) and (pointer: fine) {
   .footer a:hover { color: var(--color-soft); }
 }
-.footer-soft { padding-block: calc(4.4 * max(var(--k), 0.8vw)) 28px; background: var(--color-soft); color: var(--color-ink); }
-.footer-soft :focus-visible { outline-color: var(--color-ink); }
-@media (hover: hover) and (pointer: fine) {
-  .footer-soft a:hover { color: var(--color-wine); }
+@media (width < 700px) {
+  .footer-top { flex-direction: column; }
+  .footer nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 }
 @media (orientation: portrait) {
   .footer, .notice { padding-inline: 20px; }

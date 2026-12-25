@@ -1,17 +1,16 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { VideoSlot } from "@/components/VideoSlot";
 import { featured } from "@/content/videos";
 
 export function Templates() {
   return (
     <section className="tpl" aria-labelledby="tpl-h">
-      <h2 id="tpl-h" className="display">
+      <h2 id="tpl-h" className="display" data-rise="">
         Featured <em>templates</em>
       </h2>
       <ul role="list">
-        {featured.map((t, i) => (
-          <li key={t.id} data-rise="" style={{ "--i": i } as CSSProperties}>
+        {featured.map((t) => (
+          <li key={t.id} data-rise="">
             <div className="tpl-frame">
               <VideoSlot video={t} label="Template video" />
             </div>

@@ -1,25 +1,26 @@
 /* Everything below the hero. --u is the hero's unit, so margins and type line up with it.
-   Four bands: Occasions on the hero's paper, Templates and How it works on blush,
-   Made personal on wine, and the end and the footer on pink. */
+   Each section is its own band: Occasions on the hero's warm white, Templates on blush,
+   How it works on warm white, Made personal on wine, the end on pink, the footer near-black.
+   The space above, below and under a heading comes from --space-* in globals.css. */
 .occ, .tpl, .how, .own, .end {
   --u: max(var(--k), 0.8vw);
-  --edge: calc(5.2 * var(--u));
   --wide: calc(58.3 * var(--u));
   --gap: calc(1.7 * var(--u));
   position: relative;
-  padding: var(--edge) calc(50% - 45.6 * var(--u));
+  padding: var(--space-in) calc(50% - 45.6 * var(--u));
 }
 :is(.occ, .tpl, .how, .own, .end) h2 { font-size: calc(5.8 * var(--u)); line-height: 0.98; }
-/* The hero already ends in empty paper, so little is added to it */
-.occ { padding-top: calc(1 * var(--u)); scroll-margin-top: 36px; }
+/* The hero ends in some empty paper of its own: its height, less the foot of its drawing.
+   That much is taken off here, so the first gap matches the others in any window. */
+.occ { --foot: calc(min(100svh, 62 * var(--k)) - 62.5 * var(--k) + 104px); padding-block: max(0px, calc(var(--space-in) + var(--space-out) - var(--foot))) var(--space-out); scroll-margin-top: -40px; }
 
 /* ---- Featured templates ----
    The main video on the left; the heading and the two upright ones fill the space beside it */
-.tpl { display: grid; grid-template-columns: var(--wide) 1fr 1fr; grid-template-rows: auto 1fr auto; column-gap: var(--gap); padding-bottom: calc(3.4 * var(--u)); background: var(--color-blush); }
+.tpl { display: grid; grid-template-columns: var(--wide) 1fr 1fr; grid-template-rows: auto 1fr auto; column-gap: var(--gap); background: var(--color-blush); }
 .tpl ul { display: contents; }
 .tpl h2 { grid-area: 1 / 2 / 2 / 4; margin-top: 0.02em; }
 .tpl h2 em { display: block; }
-.tpl li { position: relative; grid-row: 2 / 4; align-self: end; margin-top: 28px; }
+.tpl li { position: relative; grid-row: 2 / 4; align-self: end; margin-top: var(--space-head); }
 .tpl li:nth-child(1) { grid-area: 1 / 1 / 3 / 2; align-self: start; margin-top: 0; }
 .tpl-frame { border: 2px solid var(--color-plum); border-radius: 18px; padding: 8px; background: #fff; transition: transform 220ms var(--ease-out), border-color 220ms ease; }
 .tpl-frame > div { border-radius: 10px; }
@@ -35,16 +36,24 @@
   .tpl li:hover .tpl-frame { transform: translateY(-4px); border-color: var(--color-festive); }
 }
 
-/* ---- How it works ---- */
-.how { display: grid; grid-template-columns: 1fr var(--wide); column-gap: var(--gap); align-items: baseline; padding-top: calc(3.4 * var(--u)); background: var(--color-blush); }
-.how h2 em { display: block; }
-.how li { display: grid; grid-template-columns: calc(40.6 * var(--u)) 1fr; align-items: center; }
-.how li + li { margin-top: calc(1.1 * var(--u)); }
-.how h3 { font-size: calc(5 * var(--u)); line-height: 1.12; }
-.how li p { text-wrap: balance; font-size: clamp(16px, calc(1.28 * var(--u)), 22px); line-height: 1.45; }
+/* ---- How it works ----
+   Three drawings stand on one gold timeline, each over its number, title and line */
+.how { padding-block: var(--space-out); }
+.how-lead { margin-top: calc(0.9 * var(--u)); font-size: clamp(16px, calc(1.28 * var(--u)), 22px); line-height: 1.6; }
+.how ol { --col: calc(4.6 * var(--u)); display: grid; grid-template-columns: repeat(3, 1fr); column-gap: var(--col); margin-top: var(--space-head); }
+.how li { position: relative; display: grid; grid-template: auto 38px auto auto / 1fr; align-content: start; }
+.how li > * { grid-column: 1; }
+.how .art { grid-row: 1; margin-bottom: 26px; }
+.how-num { position: relative; z-index: 1; grid-row: 2; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--color-gold); box-shadow: 0 0 0 2px var(--color-plum); color: var(--color-plum); font-size: 16px; line-height: 1; }
+.how li::before { content: ""; grid-area: 2 / 1; align-self: center; width: calc(100% + var(--col)); height: 3px; background: var(--color-gold); transform-origin: 0 0; }
+.how li:last-child::before { width: 100%; }
+.how li:last-child::after { content: ""; grid-area: 2 / 1; place-self: center end; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--color-plum); }
+.how h3 { grid-row: 3; margin-top: 22px; font-size: max(25px, calc(2.4 * var(--u))); line-height: 1.12; }
+.how li p { grid-row: 4; margin-top: 9px; font-size: clamp(16px, calc(1.28 * var(--u)), 22px); line-height: 1.5; text-wrap: pretty; }
+.how-couple path[stroke-width="2"] { stroke-width: 3px; }
 
 /* ---- Made personal ---- */
-.own { display: grid; grid-template-columns: 1fr var(--wide); column-gap: var(--gap); align-items: center; background: var(--color-wine); color: #fff; }
+.own { display: grid; grid-template-columns: 1fr var(--wide); column-gap: var(--gap); align-items: center; padding-bottom: var(--space-meet); background: var(--color-wine); color: #fff; }
 .own h2 em { display: block; color: var(--color-soft); }
 .own-words > p:not(.own-label) { max-width: 22em; margin-top: calc(2 * var(--u)); font-size: clamp(16px, calc(1.28 * var(--u)), 22px); line-height: 1.6; }
 .own-label { width: max-content; margin-top: calc(2 * var(--u)); border: 1.5px solid var(--color-rose); border-radius: 99px; padding: 0.4em 1em; font-size: 15px; font-weight: 600; }
@@ -68,63 +77,74 @@
 .own-film .own-details { margin-top: calc(1.8 * var(--u)); }
 .own-film .own-details .display { margin-bottom: 0.18em; }
 
-/* ---- The end, which the footer finishes ---- */
-.end { padding-bottom: 0; background: var(--color-soft); }
-.end h2 { font-size: calc(9.8 * var(--u)); line-height: 0.96; }
-.end .btn-play { margin-top: calc(2.8 * var(--u)); }
+/* ---- The end ---- */
+.end { display: grid; grid-template-columns: 1fr calc(44 * var(--u)); column-gap: calc(4 * var(--u)); align-items: center; padding-top: var(--space-meet); background: var(--color-soft); }
+.end h2 { font-size: calc(6.6 * var(--u)); line-height: 1.06; }
+.end h2 em { display: block; }
+.end-words p { max-width: 23em; margin-top: calc(2.2 * var(--u)); font-size: clamp(16px, calc(1.28 * var(--u)), 22px); line-height: 1.6; }
+.end .btn-play { margin-top: calc(2.4 * var(--u)); }
+.end-envelope { position: relative; }
+.end-envelope::before { content: ""; position: absolute; inset: 55% 4% -10px; background: rgb(110 30 55 / 0.4); filter: blur(24px); }
+.end-envelope .art { position: relative; }
 
 /* Upright screens: the hero moves to a 20px margin, so everything else does too */
 @media (orientation: portrait) {
   .occ, .tpl, .how, .own, .end { padding-inline: 20px; }
 }
+@media (width < 700px), (max-aspect-ratio: 1 / 1) {
+  .occ { --foot: calc(100svh - 78.5 * min(2.55vw, 1.2svh)); }
+}
 
 /* Tablets and small windows: the three videos in one row of equal height */
 @media (width < 1100px) {
   .tpl { --f: calc((100% - 92px) * 0.19378 + 20px); grid-template-columns: 1fr var(--f) var(--f); grid-template-rows: none; column-gap: 16px; }
-  .tpl h2 { grid-area: 1 / 1 / 2 / 4; margin-bottom: 30px; }
+  .tpl h2 { grid-area: 1 / 1 / 2 / 4; margin-bottom: var(--space-head); }
   .tpl h2 em { display: inline; }
   .tpl li, .tpl li:nth-child(1) { grid-area: 2 / auto; align-self: start; margin-top: 0; }
   .tpl-more { grid-area: 3 / 1 / 4 / 4; margin-top: 28px; }
 }
 @media (width < 1000px) {
-  .occ, .tpl, .how, .own, .end { --edge: 60px; }
-  .how { grid-template-columns: 34fr 60fr; }
-  .how li { display: block; }
-  .how li + li { margin-top: 18px; }
+  .how ol { --col: 28px; }
+  .how .art { margin-bottom: 20px; }
   .own { display: block; }
   .own-words { display: grid; grid-template-columns: 34fr 60fr; column-gap: var(--gap); align-items: end; }
   .own-words h2 { grid-row: 1 / 3; }
   .own-words > p:not(.own-label) { margin-top: 0; }
   .own-label { margin-top: 14px; }
-  .own-pair { grid-template-columns: 1fr 40%; gap: 14px; margin-top: 36px; }
+  .own-pair { grid-template-columns: 1fr 40%; gap: 14px; margin-top: var(--space-head); }
   .own-paper .own-details { font-size: 18px; }
   .own-paper .own-details .display { font-size: calc(8.4 * var(--u)); }
 }
 
 @media (width < 700px) {
-  .occ, .tpl, .how, .own, .end { --edge: 54px; padding-inline: 20px; }
+  .occ, .tpl, .how, .own, .end { padding-inline: 20px; }
   :is(.occ, .tpl, .how, .own, .end) h2 { font-size: 13.2vw; }
-  .occ { padding-top: 12px; }
 
-  .tpl { grid-template-columns: 1fr 1fr; gap: 28px 14px; padding-bottom: 34px; }
-  .tpl h2 { grid-area: 1 / 1 / 2 / 3; margin-bottom: 0; }
+  .tpl { grid-template-columns: 1fr 1fr; gap: 28px 14px; }
+  .tpl h2 { grid-area: 1 / 1 / 2 / 3; margin-bottom: calc(var(--space-head) - 28px); }
   .tpl h2 em { display: block; }
   .tpl li { grid-area: 3 / auto; }
   .tpl li:nth-child(1) { grid-area: 2 / 1 / 3 / 3; }
   .tpl h3 { margin-top: 14px; font-size: 21px; }
   .tpl-more { grid-area: 4 / 1 / 5 / 3; margin-top: 0; }
 
-  .how { display: block; padding-top: 34px; }
-  .how h2 em { display: inline; }
-  .how ol { margin-top: 24px; }
-  .how h3 { font-size: 11.4vw; }
-  .how li + li { margin-top: 20px; }
-  .how li p { margin-top: 4px; font-size: 16px; }
+  /* The timeline turns and runs down the left side */
+  .how-lead { margin-top: 10px; }
+  .how ol { display: block; }
+  .how li { grid-template: auto auto auto / 34px 1fr; column-gap: 18px; padding-bottom: 44px; }
+  .how li:last-child { padding-bottom: 0; }
+  .how li > .art { grid-area: 3 / 2; margin: 22px 0 0; max-width: 340px; }
+  .how li > .how-num { grid-area: 1 / 1; width: 34px; height: 34px; font-size: 15px; }
+  .how li::before, .how li:last-child::before { position: absolute; grid-area: auto; place-self: stretch; top: 17px; bottom: -17px; left: 15.5px; width: 3px; height: auto; }
+  .how li:last-child::before { bottom: 0; }
+  .how li:last-child::after { position: absolute; grid-area: auto; bottom: 0; left: 10.5px; }
+  .how li > h3 { grid-area: 1 / 2; align-self: center; margin-top: 0; font-size: 27px; }
+  .how li > p { grid-area: 2 / 2; margin-top: 6px; font-size: 16px; }
 
   .own-words { display: block; }
   .own-words > p:not(.own-label) { margin-top: 16px; font-size: 16px; }
   .own-label { margin-top: 18px; }
-  .own-pair { grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 28px; }
+  .own-pair { grid-template-columns: 1fr 1fr; gap: 10px; margin-top: var(--space-head); }
   .own-paper { --in: 6px; }
   /* Too narrow for the date inside the arch, so the arch stands above it */
   .own-arch { inset: 16px 14px 112px; width: calc(100% - 28px); height: calc(100% - 128px); border-bottom: 2px solid var(--color-plum); }
@@ -137,20 +157,45 @@
   .own-details .display { font-size: 5.8vw; }
   .own-details p + p span { display: block; }
 
-  .end h2 { font-size: 16.4vw; }
-  .end .btn-play { margin-top: 26px; }
+  .end { display: block; }
+  .end h2 { font-size: 13.8vw; }
+  .end-words p { margin-top: 16px; }
+  .end .btn-play { margin-top: 24px; }
+  .end-envelope { margin-top: 44px; }
 }
 
 /* ---- Coming into view ----
-   Rise.tsx marks what is still below the window "wait", then "go" as it comes in.
-   Each piece plays once. "now" is for jumps: shown at once, with no movement. */
+   Rise.tsx marks what is still below the window "wait", then "go" once about a fifth of
+   it is on screen, so the movement happens where it can be seen. --wait keeps the pieces
+   of one section in order. Each plays once. "now" is for jumps: shown with no movement. */
 @media screen and (prefers-reduced-motion: no-preference) {
-  [data-rise="wait"] { opacity: 0; transform: translateY(14px); }
-  [data-rise="go"] { transition: opacity 450ms var(--ease-out), transform 450ms var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
-  /* The one special touch: the invitation's gold line draws itself */
+  .occ, .tpl, .how, .own, .end { --arrive: 750ms cubic-bezier(0.215, 0.61, 0.355, 1); }
+  [data-rise="wait"], .how li[data-rise="wait"] > :not(.how-num) { opacity: 0; transform: translateY(40px); }
+  [data-rise="go"], .how li[data-rise="go"] > :not(.how-num) { transition: opacity var(--arrive) var(--wait, 0ms), transform var(--arrive) var(--wait, 0ms); }
+
+  /* How it works: the line runs at the even speed of a video, and each step comes up as it is reached */
+  .how li[data-rise] { opacity: 1; transform: none; }
+  .how li[data-rise="wait"]::before { transform: scaleX(0); }
+  .how li[data-rise="go"]::before { transition: transform 300ms linear var(--wait, 0ms); }
+  .how li[data-rise="wait"] > .how-num { opacity: 0; transform: scale(0.8); }
+  .how li[data-rise="go"] > .how-num { transition: opacity 200ms ease-out var(--wait, 0ms), transform 300ms var(--ease-out) var(--wait, 0ms); }
+  .how li[data-rise="wait"]::after { opacity: 0; }
+  .how li[data-rise="go"]::after { transition: opacity 200ms ease-out calc(var(--wait, 0ms) + 260ms); }
+
+  /* Made personal: the invitation's gold border draws itself */
   .own-line rect { stroke-dasharray: 1; }
   [data-rise="wait"] .own-line rect { stroke-dashoffset: 1; }
-  [data-rise="go"] .own-line rect { transition: stroke-dashoffset 1100ms cubic-bezier(0.77, 0, 0.175, 1) 200ms; }
+  [data-rise="go"] .own-line rect { transition: stroke-dashoffset 1200ms cubic-bezier(0.77, 0, 0.175, 1) calc(var(--wait, 0ms) + 250ms); }
+
+  /* The end: the seal comes down onto the envelope once it has arrived */
+  .seal { transform-box: fill-box; transform-origin: 50% 50%; }
+  [data-rise="wait"] .seal { opacity: 0; transform: translateY(-26px) rotate(-16deg) scale(1.12); }
+  [data-rise="go"] .seal { transition: opacity 260ms ease-out calc(var(--wait, 0ms) + 420ms), transform 620ms cubic-bezier(0.215, 0.61, 0.355, 1) calc(var(--wait, 0ms) + 420ms); }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (width < 700px) {
+  .how li[data-rise="wait"]::before { transform: scaleY(0); }
+  .how li[data-rise="go"]::before { transition-duration: 700ms; }
+  .how li[data-rise="go"]::after { transition-delay: calc(var(--wait, 0ms) + 640ms); }
 }
 @media (prefers-reduced-motion: reduce) {
   .tpl li .tpl-frame { transform: none !important; }

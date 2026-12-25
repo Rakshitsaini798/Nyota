@@ -24,7 +24,7 @@ export default function Page() {
         <Personal />
         <Closing />
       </main>
-      <SiteFooter soft />
+      <SiteFooter />
       <Rise />
     </>
   );

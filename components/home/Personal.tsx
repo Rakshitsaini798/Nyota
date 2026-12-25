@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { c, foil, hang, Marigolds, pen } from "@/components/art";
 import { VideoSlot } from "@/components/VideoSlot";
 import { sample } from "@/content/sample";
@@ -22,7 +21,7 @@ const Details = () => (
 export function Personal() {
   return (
     <section className="own" aria-labelledby="own-h">
-      <div className="own-words">
+      <div className="own-words" data-rise="">
         <h2 id="own-h" className="display">
           Your details, <em>in your film</em>
         </h2>
@@ -43,7 +42,7 @@ export function Personal() {
           </svg>
           <Details />
         </div>
-        <div className="own-film" data-rise="" style={{ "--i": 1 } as CSSProperties}>
+        <div className="own-film" data-rise="">
           <VideoSlot video={videos.personalise} label="Personalised video" />
           <Details />
         </div>

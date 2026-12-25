@@ -7,7 +7,7 @@ import "./occasions.css";
 export function Occasions() {
   return (
     <section id="occasions" className="occ" aria-labelledby="occ-h">
-      <h2 id="occ-h" className="display">
+      <h2 id="occ-h" className="display" data-rise="">
         What are you <em>celebrating?</em>
       </h2>
       <div className="fold" data-rise="">

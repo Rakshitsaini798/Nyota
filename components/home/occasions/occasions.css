@@ -1,7 +1,7 @@
 /* One folding invitation with six leaves.
    Each leaf is a printed sheet: dark edge, a margin in its own colour, a gold line,
    then the scene. The scene's floor is that same colour and carries on behind the name. */
-.occ h2 { margin-bottom: calc(2.8 * var(--u)); }
+.occ h2 { margin-bottom: var(--space-head); }
 .fold { position: relative; container-type: inline-size; }
 .fold::before { content: ""; position: absolute; inset: 60% 3% -8px; background: rgb(110 30 55 / 0.42); filter: blur(26px); }
 
@@ -46,7 +46,6 @@
   .do-door { transform: scaleX(0.76); transform-origin: 288px 0; }
 }
 @media (width < 640px) {
-  .occ h2 { margin-bottom: 26px; }
   .occ h2 em { display: block; }
   .leaf-words { column-gap: 10px; }
   .leaf-words strong { font-size: min(30px, 8.5cqw); }
