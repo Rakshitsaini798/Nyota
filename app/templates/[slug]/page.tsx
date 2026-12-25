@@ -34,7 +34,7 @@ export default async function Page({ params }: Props) {
   const occasion = occasionOf(t.occasion);
   const shape = shapeOf(t);
   return (
-    <PageShell current={`/templates/${t.slug}`} className="detail">
+    <PageShell className="detail">
       <section className={`band band-top band-end film film-${shape.slug}`}>
         <nav aria-label="Breadcrumb" className="crumbs">
           <ol role="list">

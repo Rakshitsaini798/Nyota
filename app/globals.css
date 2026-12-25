@@ -22,16 +22,27 @@
   /* The header */
   --color-logo: #242a36;
   --color-slate: #5d6472;
-  --color-sand: #f5f1ed;
+  --color-glide: #f1c6c4;
   --color-line: #e9e2dd;
 
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-newsreader), Georgia, serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* How tall the header is, with its line */
+  --head: 65px;
 }
 
 @layer base {
+  @media (width >= 40rem) {
+    :root {
+      --head: 77px;
+    }
+  }
   html {
+    /* The header stays at the top, so anything scrolled to stops below it */
+    scroll-padding-top: calc(var(--head) + 20px);
     scrollbar-gutter: stable;
     -webkit-tap-highlight-color: transparent;
     -webkit-text-size-adjust: 100%;
@@ -109,18 +120,6 @@
     font-variation-settings: "opsz" 72;
     letter-spacing: -0.03em;
     line-height: 1;
-  }
-
-  .wrap {
-    width: 100%;
-    max-width: 1344px;
-    margin-inline: auto;
-    padding-inline: 20px;
-  }
-  @media (width >= 40rem) {
-    .wrap {
-      padding-inline: 32px;
-    }
   }
 
   .display {
@@ -232,19 +231,6 @@
     }
   }
 
-  .nav-link[aria-current] {
-    background: var(--color-sand);
-    color: var(--color-ink);
-  }
-  .btn[aria-current] {
-    background: var(--color-plum);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .nav-link:hover {
-      color: var(--color-red);
-    }
-  }
-
   .skip-link {
     position: fixed;
     top: 8px;
@@ -265,46 +251,6 @@
   }
 }
 
-/* The list under "Occasions" in the header. The arrow sits in the space the word already had */
-.nav-more svg { position: absolute; top: 15px; right: 4.5px; }
-.nav-list { position: absolute; top: calc(100% + 13px); left: 0; width: 204px; border: 1.5px solid var(--color-plum); border-radius: 14px; padding: 7px; background: #fff; color: var(--color-ink); font-size: 15px; visibility: hidden; opacity: 0; transform: translateY(-6px); transition: opacity 130ms ease, transform 130ms ease, visibility 0ms 130ms; }
-.nav-list[data-open] { visibility: visible; opacity: 1; transform: none; transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
-.nav-list a { display: flex; min-height: 44px; align-items: center; border-radius: 8px; padding-inline: 13px; transition: background-color 150ms ease; }
-.nav-list a[aria-current] { background: var(--color-blush); color: var(--color-red); }
-@media (hover: hover) and (pointer: fine) {
-  .nav-list a:hover { background: var(--color-blush); }
-}
-
-/* The full-screen menu on phones and tablets */
-.menu-button { display: grid; width: 44px; height: 44px; flex: none; margin: 0 -10px 0 6px; place-items: center; color: var(--color-ink); }
-@media (width >= 1024px) {
-  .menu-button { display: none; }
-}
-@media (width < 360px) {
-  .menu-button { margin-left: auto; }
-}
-.menu { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 24px; background: var(--color-paper); color: var(--color-ink); }
-.menu[open] { display: flex; flex-direction: column; opacity: 1; transition: opacity 200ms ease; }
-.menu::backdrop { background: var(--color-paper); }
-.menu-top { display: flex; height: 64px; flex: none; align-items: center; justify-content: space-between; }
-.menu nav { margin-block: auto; }
-.menu nav a { display: flex; width: max-content; min-height: 54px; align-items: center; font-size: 38px; line-height: 1.1; }
-.menu nav a[aria-current] { color: var(--color-red); font-style: italic; }
-.menu nav p { margin-top: 20px; border-top: 1px solid var(--color-rim); padding-top: 20px; font-size: 24px; }
-.menu .menu-six { display: grid; max-width: 460px; grid-template-columns: 1fr 1fr; margin-top: 4px; }
-.menu nav .menu-six a { min-height: 46px; font-size: 21px; letter-spacing: -0.02em; }
-.menu-create { min-height: 56px; flex: none; margin-top: 20px; font-size: 17px; }
-html:has(.menu[open], .drawer[open]) { overflow: hidden; }
-@media (width >= 40rem) {
-  .menu { padding-inline: 32px; }
-  .menu-top { height: 76px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  @starting-style {
-    .menu[open] { opacity: 0; }
-  }
-}
-
 /* Each occasion's colours: its panel on the homepage, the top of its page and its sample invitation */
 .tone-weddings { --tone: var(--color-wine); --text: #fff; --mark: var(--color-rose); }
 .tone-engagements { --tone: var(--color-soft); --text: var(--color-ink); --mark: var(--color-festive); }
@@ -312,6 +258,10 @@ html:has(.menu[open], .drawer[open]) { overflow: hidden; }
 .tone-parties { --tone: var(--color-plum); --text: #fff; --mark: var(--color-rose); }
 .tone-housewarmings { --tone: var(--color-red); --text: #fff; --mark: var(--color-soft); }
 .tone-anniversaries { --tone: var(--color-blush); --text: var(--color-ink); --mark: var(--color-festive); }
+
+/* A page is never shorter than the window: its footer always ends at the bottom */
+.shell { display: flex; min-height: calc(100svh - var(--head)); flex-direction: column; }
+.shell > main { flex: 1; }
 
 /* "Coming soon" and "not found": one message, and the hero's circle */
 .notice {

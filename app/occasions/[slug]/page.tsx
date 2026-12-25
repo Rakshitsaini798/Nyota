@@ -26,7 +26,7 @@ export default async function Page({ params }: Props) {
   const o = await find(params);
   if (!o) notFound();
   return (
-    <PageShell current={`/occasions/${o.slug}`}>
+    <PageShell>
       <section className="band band-end occasion">
         {/* The homepage invitation, opened at this page */}
         <div className={`spread tone-${o.slug}`}>

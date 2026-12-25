@@ -1,29 +1,41 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Create } from "@/components/create/Create";
-import { Progress } from "@/components/create/Progress";
+import { Wait } from "@/components/create/Wait";
+import "@/components/pages.css";
 import "@/components/create/create.css";
-import { PageShell } from "@/components/PageShell";
+import { brand } from "@/content/brand";
 import { meta } from "@/content/meta";
 
 export const metadata = meta("/create", "Create your invitation video", "Choose a template, add your names, date and venue in English, Hindi or Marathi, and see them on a sample invitation.");
 
+const links = [
+  ["FAQ", "/faq"],
+  ["Contact", "/contact"],
+  ["Terms", "/terms"],
+  ["Privacy", "/privacy"],
+  ["Refunds", "/refunds"],
+] as const;
+
 export default function Page() {
   return (
-    <PageShell current="/create" className="create">
-      <section className="band band-end">
-        <h1 className="display">Create your video</h1>
+    <div className="shell">
+      <main id="main" tabIndex={-1} className="page studio outline-none">
         {/* What is shown depends on the address and on what this tab remembers, so it appears once both are read */}
-        <Suspense
-          fallback={
-            <>
-              <Progress step="template" chosen={false} ready={false} />
-              <div className="step-wait" />
-            </>
-          }
-        >
+        <Suspense fallback={<Wait />}>
           <Create />
         </Suspense>
-      </section>
-    </PageShell>
+      </main>
+      <footer className="slim">
+        <p>© 2026 {brand.name}</p>
+        <ul role="list">
+          {links.map(([name, href]) => (
+            <li key={href}>
+              <Link href={href}>{name}</Link>
+            </li>
+          ))}
+        </ul>
+      </footer>
+    </div>
   );
 }

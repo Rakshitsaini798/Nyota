@@ -7,7 +7,6 @@ import { Personal } from "@/components/home/Personal";
 import { Templates } from "@/components/home/Templates";
 import { Rise } from "@/components/Rise";
 import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import "@/components/home/home.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -15,7 +14,6 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Page() {
   return (
     <>
-      <SiteHeader current="/" />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <Occasions />

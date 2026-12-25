@@ -1,44 +1,49 @@
 "use client";
 
-import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import { VideoSlot } from "@/components/VideoSlot";
 import type { Field, FieldId } from "@/content/fields";
 import { type Language, languageOf, languages } from "@/content/languages";
-import { occasionOf } from "@/content/occasions";
-import { shapeOf, type Template, videoOf } from "@/content/templates";
+import type { Template } from "@/content/templates";
 import { type Draft, lengthOf, problemsIn, problemWith, saveDetail, saveDraft } from "./draft";
-import type { Step } from "./steps";
+import type { Go } from "./steps";
 
-export function DetailsStep({ template, draft, language, go }: { template: Template; draft: Draft; language: Language; go: (step: Step) => void }) {
-  /** Fields the customer has finished with, and whether they have pressed the button yet. */
+type Props = { id: string; template: Template; draft: Draft; language: Language; tried: boolean; setTried: (tried: boolean) => void; go: Go };
+
+/** The form. The button that sends it stands in the preview, and on phones in the bar at the bottom. */
+export function DetailsStep({ id, template, draft, language, tried, setTried, go }: Props) {
+  /** Fields the customer has finished with. */
   const [left, setLeft] = useState<FieldId[]>([]);
-  const [tried, setTried] = useState(false);
   const form = useRef<HTMLFormElement>(null);
-  const occasion = occasionOf(template.occasion);
   const wrong = problemsIn(template, draft.details);
   const groups = [...new Set(template.fields.map((f) => f.group))];
 
   return (
     <>
-      <h2 className="display" tabIndex={-1}>
+      <h1 className="display" tabIndex={-1}>
         Add your <em>details</em>
-      </h2>
-      <p className="lead">Type them the way your guests should read them. Everything stays in this browser tab, and nothing is sent.</p>
-      <div className="desk">
-        <form
-          ref={form}
-          noValidate
-          autoComplete="off"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setTried(true);
-            if (wrong.length) form.current?.querySelector<HTMLElement>(`[name="${wrong[0].id}"]`)?.focus();
-            else go("preview");
-          }}
-        >
-          <fieldset>
-            <legend className="display">Language</legend>
+      </h1>
+      <p className="lead">
+        For {template.name}.{" "}
+        <button type="button" className="text-link" onClick={() => go("template")}>
+          Change template
+        </button>
+      </p>
+      <form
+        ref={form}
+        id={id}
+        className="form"
+        noValidate
+        autoComplete="off"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setTried(true);
+          if (wrong.length) form.current?.querySelector<HTMLElement>(`[name="${wrong[0].id}"]`)?.focus();
+          else go("preview");
+        }}
+      >
+        <fieldset>
+          <legend className="display">Language</legend>
+          <div>
             <div className="tongues">
               {languages.map((l) => {
                 const can = template.languages.includes(l.slug);
@@ -54,52 +59,24 @@ export function DetailsStep({ template, draft, language, go }: { template: Templ
               })}
             </div>
             {language !== "english" && <p className="hint">Names and places appear as you type them, so write them in {languageOf(language).name} if you want them read that way.</p>}
+          </div>
+        </fieldset>
+        {groups.map((group) => (
+          <fieldset key={group}>
+            <legend className="display">{group}</legend>
+            <div className="pairs">
+              {template.fields
+                .filter((f) => f.group === group)
+                .map((f) => {
+                  const value = draft.details[f.id] ?? "";
+                  const problem = problemWith(f, value);
+                  return <Entry key={f.id} f={f} value={value} language={language} problem={tried || (left.includes(f.id) && value.trim()) ? problem : ""} onLeave={() => setLeft([...left, f.id])} />;
+                })}
+            </div>
           </fieldset>
-          {groups.map((group) => (
-            <fieldset key={group}>
-              <legend className="display">{group}</legend>
-              <div className="pairs">
-                {template.fields
-                  .filter((f) => f.group === group)
-                  .map((f) => {
-                    const value = draft.details[f.id] ?? "";
-                    const problem = problemWith(f, value);
-                    return (
-                      <Entry key={f.id} f={f} value={value} language={language} problem={tried || (left.includes(f.id) && value.trim()) ? problem : ""} onLeave={() => setLeft([...left, f.id])} />
-                    );
-                  })}
-              </div>
-            </fieldset>
-          ))}
-          <div className="moves">
-            <button type="submit" className="btn btn-big">
-              See the preview
-            </button>
-            <button type="button" className="link" onClick={() => go("template")}>
-              Back to templates
-            </button>
-            {tried && wrong.length > 0 && (
-              <p role="status" className="problem">
-                {wrong.length === 1 ? "One detail needs" : `${wrong.length} details need`} another look above.
-              </p>
-            )}
-          </div>
-        </form>
-        <aside aria-label="Your template" className="yours">
-          <div className="card-frame" data-shape={template.shape}>
-            <VideoSlot video={videoOf(template)} label="Template video" />
-          </div>
-          <div>
-            <p className="display">{template.name}</p>
-            <p>
-              {occasion.one} video, {shapeOf(template).name.toLowerCase()}
-            </p>
-            <p>
-              <Link href={`/templates/${template.slug}`}>See this template</Link>
-            </p>
-          </div>
-        </aside>
-      </div>
+        ))}
+        <p className="aside">Everything you type stays in this browser tab. Nothing is sent.</p>
+      </form>
     </>
   );
 }
@@ -131,7 +108,7 @@ function Entry({ f, value, language, problem, onLeave }: { f: Field; value: stri
         </p>
       )}
       <p id={`${id}-hint`} className="hint">
-        Example: {f.example ? <span lang={code}>{f.example[code]}</span> : f.kind === "date" ? "20 February 2027" : "7:00 pm"}
+        Example: {f.example ? <span lang={code}>{f.example[code]}</span> : f.kind === "date" ? "20 Feb 2027" : "7:00 pm"}
       </p>
       {f.kind === "long" ? (
         <textarea {...shared} rows={2} onChange={(e) => saveDetail(f.id, e.target.value)} />

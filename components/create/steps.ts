@@ -1,3 +1,5 @@
+import type { FieldId } from "@/content/fields";
+
 export const steps = [
   { slug: "template", name: "Template" },
   { slug: "details", name: "Details" },
@@ -14,3 +16,6 @@ export const addressOf = (template: string | undefined, step: Step) => {
   if (template && step !== "details") params.set("step", step);
   return `/create${params.size ? `?${params}` : ""}`;
 };
+
+/** Opens a step, with a template, and with the field to go straight to after "Edit". */
+export type Go = (step: Step, template?: string, field?: FieldId | "language") => void;

@@ -20,6 +20,8 @@ The homepage's own two videos are in `content/videos.ts`.
 - `content/invitation.ts`: the fixed words on the preview card, in English, Hindi and Marathi.
 - `content/occasions.ts`: the introduction on each occasion's page.
 
+Create itself is in `components/create/`. It arranges upright and wide videos by itself (`arrange.ts`), so any number of templates fills the page.
+
 What people type is kept in their browser tab only (`components/create/draft.ts`). That file is also the place to send it from, once ordering is connected.
 
 ## Change the sample couple
@@ -35,3 +37,9 @@ The tab icon (`app/icon.svg`) and share image (`app/opengraph-image.png`) are se
 
 - `content/brand.ts`: set `siteUrl` to the live address.
 - `content/planned.ts` lists the pages that still say "Coming soon". Delete a line once its real page exists.
+
+## Change the navbar
+
+- `components/header/pages.ts`: the options in the menu.
+- `components/header/useGlide.ts`: the sliding highlight. `TIME` at the top is how long it takes.
+- `public/occasion-crops/`: the six small pictures in the Occasions panel, cut from the homepage artwork.

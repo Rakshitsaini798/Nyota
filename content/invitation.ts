@@ -78,3 +78,9 @@ export function writeInvitation({ occasion, fields }: { occasion: OccasionSlug; 
     note: get("note"),
   };
 }
+
+/** The customer's details, with an example in every place that has to be filled in and is still empty. For the card beside the form. */
+export function withExamples(fields: Field[], d: Details, code: LanguageCode): Details {
+  const examples = fields.filter((f) => !f.optional && !d[f.id]?.trim()).map((f) => [f.id, f.kind === "date" ? "2027-02-20" : f.kind === "time" ? "19:00" : (f.example?.[code] ?? "")]);
+  return { ...d, ...Object.fromEntries(examples) };
+}

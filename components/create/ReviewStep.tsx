@@ -1,12 +1,9 @@
-import type { FieldId } from "@/content/fields";
 import { writeDate, writeTime } from "@/content/invitation";
 import { type Language, languageOf } from "@/content/languages";
 import { occasionOf } from "@/content/occasions";
 import { priceOf, shapeOf, type Template } from "@/content/templates";
 import type { Draft } from "./draft";
-import type { Step } from "./steps";
-
-type Go = (step: Step, slug?: string, field?: FieldId | "language") => void;
+import type { Go } from "./steps";
 
 export function ReviewStep({ template, draft, language, go }: { template: Template; draft: Draft; language: Language; go: Go }) {
   const rows: { name: string; value: string; edit: () => void }[] = [
@@ -24,40 +21,34 @@ export function ReviewStep({ template, draft, language, go }: { template: Templa
   ];
   return (
     <>
-      <h2 className="display" tabIndex={-1}>
+      <h1 className="display" tabIndex={-1}>
         Review <em>everything</em>
-      </h2>
-      <div className="desk">
-        <dl className="sheet">
-          {rows.map((r) => (
-            <div key={r.name}>
-              <dt>{r.name}</dt>
-              <dd>{r.value || <span>Left empty</span>}</dd>
-              <dd>
-                <button type="button" onClick={r.edit}>
-                  Edit<span className="sr-only"> {r.name.toLowerCase()}</span>
-                </button>
-              </dd>
-            </div>
-          ))}
-          {priceOf(template) && (
-            <div>
-              <dt>Price</dt>
-              <dd>{priceOf(template)}</dd>
-            </div>
-          )}
-        </dl>
-        <section className="stop" aria-labelledby="stop">
-          <h3 id="stop" className="display">
-            Ordering is not connected yet
-          </h3>
-          <p>This is as far as you can go today. No order has been placed, and there is nothing to pay.</p>
-          <p>Your details are only in this browser tab. They have not been sent to anyone, and closing the tab clears them.</p>
-          <button type="button" className="btn btn-line" onClick={() => go("preview")}>
-            Back to the preview
-          </button>
-        </section>
-      </div>
+      </h1>
+      <dl className="sheet">
+        {rows.map((r) => (
+          <div key={r.name}>
+            <dt>{r.name}</dt>
+            <dd>{r.value || <span>Left empty</span>}</dd>
+            <dd>
+              <button type="button" className="text-link" onClick={r.edit}>
+                Edit<span className="sr-only"> {r.name.toLowerCase()}</span>
+              </button>
+            </dd>
+          </div>
+        ))}
+        {priceOf(template) && (
+          <div>
+            <dt>Price</dt>
+            <dd>{priceOf(template)}</dd>
+          </div>
+        )}
+      </dl>
+      {/* On a computer this stands in the preview, where the button of the other steps is */}
+      <section className="stop stop-end">
+        <h2 className="display">Ordering is not connected yet</h2>
+        <p>This is as far as you can go today. No order has been placed, and there is nothing to pay.</p>
+        <p>Your details are only in this browser tab. They have not been sent to anyone, and closing the tab clears them.</p>
+      </section>
     </>
   );
 }

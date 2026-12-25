@@ -50,6 +50,14 @@ const subscribe = (tell: () => void) => {
 };
 export const useDraft = () => useSyncExternalStore(subscribe, read, () => empty);
 
+/** False until what this tab remembers has been read. Nothing may be decided from the details before that. */
+export const useDraftRead = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+
 /** The chosen language, if this template is made in it. */
 export const languageFor = (t: Template, draft: Draft): Language => (t.languages.includes(draft.language) ? draft.language : t.languages[0]);
 

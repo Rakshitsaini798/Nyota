@@ -22,7 +22,6 @@ export default async function Page({ params }: Props) {
   if (!name) notFound();
   return (
     <Notice
-      current={`/${path}`}
       title={
         <>
           {name}, <em>coming soon</em>

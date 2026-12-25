@@ -10,7 +10,7 @@ export const metadata = meta(
 
 export default function Page() {
   return (
-    <PageShell current="/templates">
+    <PageShell>
       <section className="band band-top band-end">
         <div className="top">
           <h1 className="display">
