@@ -11,9 +11,9 @@ export function useKeeping() {
     const look = async () => {
       if (document.hidden) return;
       await forgetOldPhotos();
-      const gone = await goneOf(draftNow().photos.flatMap((p) => p?.id ?? []));
+      const gone = await goneOf(Object.values(draftNow().photos).map((p) => p.id));
       if (!here || !gone.length) return;
-      saveDraft({ photos: draftNow().photos.map((p) => (p && gone.includes(p.id) ? null : p)) });
+      saveDraft({ photos: Object.fromEntries(Object.entries(draftNow().photos).filter(([, p]) => !gone.includes(p.id))) });
       setLost(true);
     };
     look();

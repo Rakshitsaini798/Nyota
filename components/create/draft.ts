@@ -3,6 +3,7 @@ import type { ChapterId } from "@/content/chapters";
 import type { Field, FieldId } from "@/content/fields";
 import { type Details, plainDigits } from "@/content/invitation";
 import type { Language } from "@/content/languages";
+import { oneSeat, type Seat, type Way } from "@/content/photos";
 import type { Template } from "@/content/templates";
 
 /**
@@ -12,21 +13,26 @@ import type { Template } from "@/content/templates";
  * The photos themselves are too large for that. They are in photos/store.ts, and here are only
  * their numbers and how each one stands in its frame.
  *
- * Details are kept by field, not by template, so changing the template or the occasion
- * and coming back loses nothing.
+ * Details are kept by field and photos by person, not by template, so changing the template or the occasion
+ * and coming back loses nothing, and nothing ends up with the wrong person.
  */
 export type Draft = {
   template: string;
   language: Language;
   details: Details;
-  /** One place for each frame. */
-  photos: (Placed | null)[];
+  photos: Partial<Record<Seat, Placed>>;
+  /** Two portraits or one photo together, once the customer has used one of them. */
+  way: Way | "";
+  /** Who invites. That side comes first. */
+  from: "first" | "second" | "both";
+  /** The second person comes first. */
+  turned: boolean;
+  /** What the customer calls the two, instead of "Bride" and "Groom". */
+  roles: { first?: string; second?: string };
   /** The chapter of "Details" that is open. Empty until one has been, "none" when all are folded. */
   open: ChapterId | "none" | "";
   /** Chapters the customer has gone through. */
   seen: ChapterId[];
-  /** The two fields for the families are shown. */
-  families: boolean;
 };
 
 /**
@@ -36,7 +42,7 @@ export type Draft = {
 export type Placed = { id: string; w: number; h: number; x: number; y: number; zoom: number };
 
 const KEY = "nyota-create";
-const empty: Draft = { template: "", language: "english", details: {}, photos: [], open: "", seen: [], families: false };
+const empty: Draft = { template: "", language: "english", details: {}, photos: {}, way: "", from: "both", turned: false, roles: {}, open: "", seen: [] };
 
 let draft: Draft | undefined;
 const listeners = new Set<() => void>();
@@ -46,6 +52,9 @@ const read = (): Draft => {
   try {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "{}");
     draft = { ...empty, ...saved, details: { ...saved.details } };
+    // Written down by the page as it was before photos belonged to a person
+    if (Array.isArray(saved.photos)) draft!.photos = {};
+    if (saved.open === "photos") draft!.open = "names";
   } catch {
     // Storage is switched off, or holds something unreadable: start fresh
     draft = empty;
@@ -82,7 +91,7 @@ export const draftNow = () => read();
 export const clearDraft = () => saveDraft({ ...empty, template: read().template });
 
 /** The customer has typed something or added a photo, so there is an invitation to go on with. */
-export const begun = (d: Draft) => Object.values(d.details).some((v) => v?.trim()) || d.photos.some(Boolean);
+export const begun = (d: Draft) => Object.values(d.details).some((v) => v?.trim()) || Object.keys(d.photos).length > 0;
 
 const subscribe = (tell: () => void) => {
   listeners.add(tell);
@@ -101,13 +110,29 @@ export const useDraftRead = () =>
 /** The chosen language, if this template is made in it. */
 export const languageFor = (t: Template, draft: Draft): Language => (t.languages.includes(draft.language) ? draft.language : t.languages[0]);
 
-/** The photos in the frames of this template. Where it has fewer frames, they move up to the first ones. */
-export function photosIn(t: Template, draft: Draft): (Placed | null)[] {
-  const room = t.photos?.frames.length ?? 0;
-  const list = draft.photos.slice(room).some(Boolean) ? draft.photos.filter((p) => p !== null) : draft.photos;
-  return Array.from({ length: room }, (_, i) => list[i] ?? null);
+/** How this template uses photos now: as the customer chose, if it can. Null when it is made without photos. */
+export const wayOf = (t: Template, d: Draft): Way | null => (d.way && t.photos.includes(d.way) ? d.way : (t.photos[0] ?? null));
+
+export type Person = "first" | "second";
+/** The two people in the order in which they stand on the invitation. */
+export const orderOf = (d: Draft): [Person, Person] => (d.turned ? ["second", "first"] : ["first", "second"]);
+
+/** The places for photos on this invitation, in order. */
+export function seatsOf(t: Template, d: Draft): Seat[] {
+  const way = wayOf(t, d);
+  return way === "each" ? orderOf(d) : way === "one" ? [oneSeat[t.occasion]] : [];
 }
-export const countPhotos = (list: (Placed | null)[]) => list.filter(Boolean).length;
+export const photosIn = (t: Template, d: Draft) => seatsOf(t, d).flatMap((seat) => (d.photos[seat] ? [{ seat, photo: d.photos[seat] }] : []));
+
+/** What stands above a person's name. */
+export const roleOf = (t: Template, d: Draft, who: Person) => d.roles[who]?.trim() || t.fields.find((f) => f.id === who)?.label || "";
+/** "Bride’s family", or with the name where both are called the same. */
+export function familyOf(t: Template, d: Draft, who: Person) {
+  const [a, b] = [roleOf(t, d, "first"), roleOf(t, d, "second")];
+  const same = a.toLowerCase() === b.toLowerCase();
+  const name = d.details[who]?.trim().split(/\s+/)[0];
+  return `${same ? name || (who === "first" ? "First" : "Second") : roleOf(t, d, who)}${same && !name ? "" : "’s"} family`;
+}
 
 /** Letters as people count them: "मी" is one. */
 export const lengthOf = (text: string) => (typeof Intl.Segmenter === "function" ? [...new Intl.Segmenter().segment(text)].length : [...text].length);
@@ -136,9 +161,3 @@ export function problemWith(f: Field, value = ""): string {
 }
 
 export const problemsIn = (t: Template, details: Details) => t.fields.filter((f) => problemWith(f, details[f.id]));
-
-/** Only for a template that cannot be made without photos. */
-export function photoProblem(t: Template, draft: Draft) {
-  const short = (t.photos?.min ?? 0) - countPhotos(photosIn(t, draft));
-  return short > 0 ? `Please add ${short === 1 ? "one more photo" : `${short} more photos`}. This template is made with them.` : "";
-}

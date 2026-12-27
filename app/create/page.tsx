@@ -5,6 +5,7 @@ import { Wait } from "@/components/create/Wait";
 import "@/components/pages.css";
 import "@/components/create/create.css";
 import "@/components/create/details.css";
+import "@/components/create/portraits.css";
 import { brand } from "@/content/brand";
 import { meta } from "@/content/meta";
 

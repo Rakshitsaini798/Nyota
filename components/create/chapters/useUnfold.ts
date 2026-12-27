@@ -21,7 +21,7 @@ export function useUnfold(list: RefObject<HTMLElement | null>, open: string | un
 
     if (chapter) {
       const field = target?.field && chapter.querySelector<HTMLElement>(`[name="${target.field}"]`);
-      const first = matchMedia(TOUCH).matches ? null : chapter.querySelector<HTMLElement>("input.fill, textarea.fill");
+      const first = matchMedia(TOUCH).matches ? null : chapter.querySelector<HTMLElement>("input.fill, textarea.fill, .scribe-in");
       (field || first || chapter.querySelector<HTMLElement>(".chapter-page h2"))?.focus({ preventScroll: true });
     }
     if (matchMedia(PHONE).matches) {

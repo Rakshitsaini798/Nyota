@@ -26,14 +26,15 @@ Create itself is in `components/create/`. It has three steps: Details, Preview a
 
 What people type is kept in their browser tab only (`components/create/draft.ts`). That file is also the place to send it from, once ordering is connected.
 
-## Change the Details step and the photos
+## Change the Details step, the names and the photos
 
 - `content/chapters.ts`: the chapters, with their titles and friendly lines for each occasion.
 - `content/fields.ts`: the questions in them.
 - `content/notes.ts`: the three suggested notes for each occasion and language. Set `hi` and `mr` to `true` in `notesChecked` once a native reader has checked them, and the yellow mark goes away.
-- `content/photos.ts`: how many photos a template takes, and the frame for each one. **To confirm:** every template takes 0 to 4 photos for now. In `content/templates.ts`, `photos: null` leaves the chapter out of a template.
-- `components/create/photos/`: reading a photo (`read.ts`, and `heic.ts` for iPhone photos), keeping it on the device for 24 hours (`store.ts`), and arranging the frames (`album.ts`). Photos are never uploaded.
-- `components/create/details.css`: how the step looks.
+- `components/create/portraits/`: the first chapter, where names and photos are one scene. `Couple.tsx` is for two people, `Lone.tsx` for birthdays, new homes and parties, `Portrait.tsx` is one frame with its editor, and `portraits.css` is how it all looks.
+- `content/templates.ts`, `photos`: how a template uses the customer's photos. `["each", "one"]` starts with two portraits and offers one photo together, `["one"]` is one photo, and `[]` is a design with names only. **To confirm:** the settings are examples for now.
+- `components/create/photos/`: the shape of each frame (`frames.ts`), the figures in the empty ones (`figures.tsx`), reading a photo (`read.ts`, and `heic.ts` for iPhone photos), finding the face in it (`face.ts`), and keeping it on the device for 24 hours (`store.ts`). Photos are never uploaded.
+- `components/create/details.css`: how the other chapters look.
 
 ## Change how the hero moves
 

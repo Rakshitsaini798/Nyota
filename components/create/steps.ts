@@ -27,6 +27,6 @@ export const choosing = {
 } as const;
 
 /** What "Edit" can go straight to. */
-export type Spot = FieldId | "photos" | "language";
+export type Spot = FieldId | "photos" | "language" | "from";
 /** Opens a step, and the field to go straight to after "Edit". */
 export type Go = (step: Step, field?: Spot) => void;

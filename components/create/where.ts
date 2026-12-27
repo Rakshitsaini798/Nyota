@@ -1,6 +1,6 @@
 import { useSearchParams } from "next/navigation";
 import { templateOf } from "@/content/templates";
-import { begun, photoProblem, problemsIn, useDraft } from "./draft";
+import { begun, problemsIn, useDraft } from "./draft";
 import { addressOf, type Step, steps } from "./steps";
 
 /**
@@ -16,7 +16,7 @@ export function useWhere() {
   const named = templateOf(asked);
   // Without one, the invitation that was begun earlier in this tab can go on
   const template = named ?? (begun(draft) ? templateOf(draft.template) : undefined);
-  const ready = !!template && !problemsIn(template, draft.details).length && !photoProblem(template, draft);
+  const ready = !!template && !problemsIn(template, draft.details).length;
   const wanted = steps.find((s) => s.slug === params.get("step"))?.slug;
   const step: Step = (ready && named && wanted) || "details";
   return {

@@ -66,32 +66,6 @@ textarea.fill { field-sizing: content; min-height: 88px; resize: vertical; }
 .entry-under { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; }
 .count { margin-left: auto; color: var(--color-slate); font-size: 14.5px; font-variant-numeric: tabular-nums; line-height: 1.45; white-space: nowrap; }
 
-/* The names, as large as on the invitation */
-.stars { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-.entry[data-star] .fill { min-height: 74px; border-radius: 14px; padding: 15px 20px 9px; font-family: var(--font-newsreader), "Tiro Devanagari Hindi", serif; font-size: 33px; letter-spacing: -0.015em; line-height: 1.45; }
-.entry[data-star] .fill[data-long="1"] { font-size: 25px; }
-.entry[data-star] .fill[data-long="2"] { font-size: 20px; }
-.entry[data-star] .fill:is(:lang(hi), :lang(mr)) { padding-block: 12px; letter-spacing: 0; }
-.stars-and { display: flex; align-items: center; justify-content: center; gap: 14px; }
-.stars-and i { color: var(--color-red); font-family: var(--font-newsreader), "Tiro Devanagari Hindi", serif; font-size: 38px; line-height: 1; }
-.stars-and i:is(:lang(hi), :lang(mr)) { font-size: 24px; font-style: normal; }
-.swap, .more { position: relative; display: inline-flex; min-height: 44px; align-items: center; gap: 8px; border-radius: 99px; color: var(--color-wine); font-size: 15.5px; font-weight: 600; }
-.swap { padding-inline: 10px; }
-.more { gap: 10px; margin: 12px 0 0 -4px; padding-inline: 4px 12px; }
-.stars ~ .entries { margin-top: 24px; }
-@container (width >= 640px) {
-  .stars[data-two] { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 22px 16px; }
-  /* The word between the two stands on the line of the names, and its button under it */
-  .stars-and { position: relative; min-width: 62px; align-self: start; margin-top: 29px; height: 74px; }
-  .swap { position: absolute; top: 100%; margin-top: 2px; font-size: 15px; }
-  /* The families, each one under its name */
-  .stars > [data-field="family1"] { grid-area: 2 / 1; }
-  .stars[data-two] > .stars-and { grid-area: 1 / 2; }
-  .stars > [data-field="second"] { grid-area: 1 / 3; }
-  .stars > [data-field="family2"] { grid-area: 2 / 3; }
-  .stars:has(> :nth-child(4)) { row-gap: 40px; }
-}
-
 /* ---- The day ---- */
 .day { display: grid; gap: 28px; }
 .day-side { display: grid; align-content: start; gap: 24px; }
@@ -149,91 +123,6 @@ textarea.fill { field-sizing: content; min-height: 88px; resize: vertical; }
 .starts li button[aria-pressed="true"] { background: var(--color-glide); color: var(--color-ink); text-decoration: none; }
 .starts .draft-tag { width: fit-content; margin-top: 12px; border-radius: 8px; padding: 5px 11px; background: #fdebc4; color: #5c3d06; font-size: 14px; font-weight: 500; }
 
-/* ---- The photos ---- */
-.framed-ground { transition: fill 180ms ease; }
-.photos .framed-ground { fill: var(--color-blush); }
-.photos[data-drop] [data-over] .framed-ground, .spot[data-over] .framed-ground { fill: var(--color-soft); }
-.album { position: relative; width: min(100%, 25em * var(--ratio)); margin-inline: auto; }
-.spot { position: absolute; }
-.spot > .framed { position: absolute; inset: 0; }
-.spot > button { position: relative; display: block; width: 100%; height: 100%; border-radius: 6px; transition: transform 180ms var(--ease-out); touch-action: pan-y; user-select: none; -webkit-touch-callout: none; }
-.spot > button[data-up] { z-index: 3; filter: drop-shadow(0 16px 18px rgb(74 36 56 / 0.3)); cursor: grabbing; transition: none; touch-action: none; }
-.spot:has([data-up]) { z-index: 3; }
-.spot-plus, .spot-word { position: absolute; inset: 0; display: grid; place-items: center; color: var(--color-wine); }
-.spot-plus svg { box-sizing: content-box; border-radius: 50%; padding: 13px; background: #fff; box-shadow: 0 0 0 1px var(--color-rim); transition: transform 180ms var(--ease-out); }
-.spot-word { font-size: 15px; font-weight: 600; }
-.spot-pill { position: absolute; right: 0; bottom: 13%; left: 0; width: fit-content; margin-inline: auto; border-radius: 99px; padding: 5px 13px; background: var(--color-paper); box-shadow: 0 2px 8px rgb(74 36 56 / 0.22); font-size: 14.5px; font-weight: 600; }
-.photo-foot { display: grid; gap: 16px 26px; margin-top: 26px; }
-.photo-ways { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
-.photo-ways .btn { min-height: 50px; padding-inline: 24px; font-size: 16px; }
-.photo-ways .text-link { min-height: 44px; }
-.photo-said { font-size: 15.5px; line-height: 1.5; text-wrap: pretty; }
-.photo-said p { max-width: 38em; margin-top: 16px; }
-.photo-tips { max-width: 38em; font-size: 15.5px; line-height: 1.5; text-wrap: pretty; }
-.photo-tips small { display: block; margin-top: 2px; color: var(--color-slate); font-size: 14.5px; }
-
-@media (hover: hover) {
-  @container (width >= 640px) {
-    .photo-foot { display: flex; align-items: center; }
-  }
-}
-
-/* One photo, large */
-.adjust { display: grid; gap: 24px; }
-.adjust-stage { display: grid; min-width: 0; overflow: hidden; place-items: center; border-radius: 14px; padding: 26px 20px; background: var(--color-blush); cursor: grab; outline-offset: 2px; touch-action: none; user-select: none; }
-.adjust-stage:active { cursor: grabbing; }
-.adjust-frame { width: min(100%, 248px); }
-.adjust-frame[data-form="1:1"] { width: min(100%, 290px); }
-.adjust-frame[data-form="4:3"] { width: min(100%, 330px); }
-.adjust .framed { height: auto; }
-.adjust .framed-ground { fill: transparent; }
-.adjust-tools { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 18px; font-size: 16px; }
-.adjust-tip { line-height: 1.45; }
-.zoom label, .seats > span { display: block; font-weight: 600; }
-.zoom > div { display: flex; align-items: center; gap: 4px; margin-inline: -12px; }
-.zoom button { display: grid; width: 44px; height: 44px; flex: none; place-items: center; border-radius: 50%; color: var(--color-wine); }
-.zoom button:disabled { opacity: 0.35; }
-/* The line and the gold knob of the homepage film */
-.zoom input { width: 100%; min-width: 0; height: 44px; appearance: none; background: none; cursor: pointer; outline-offset: -4px; }
-.zoom input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--color-wine), var(--color-wine)) 0 0 / calc(var(--part) * 100%) 100% no-repeat, var(--edge); }
-.zoom input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--color-wine), var(--color-wine)) 0 0 / calc(var(--part) * 100%) 100% no-repeat, var(--edge); }
-.zoom input::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -9px; appearance: none; border: 2px solid var(--color-wine-deep); border-radius: 50%; background: var(--color-gold); }
-.zoom input::-moz-range-thumb { width: 18px; height: 18px; border: 2px solid var(--color-wine-deep); border-radius: 50%; background: var(--color-gold); }
-.seats { display: flex; align-items: center; gap: 14px; }
-.seats > div { display: flex; gap: 4px; }
-.seats button { width: 44px; height: 44px; border-radius: 50%; font-weight: 600; font-variant-numeric: tabular-nums; }
-.seats button[aria-pressed="true"] { background: var(--color-glide); }
-.adjust-more { display: flex; gap: 26px; }
-.adjust-soft { font-size: 15.5px; line-height: 1.45; }
-.adjust-soft:empty { display: none; }
-.adjust .btn { min-height: 50px; justify-self: start; padding-inline: 30px; }
-@container (width < 560px) {
-  /* So that the photo and its controls are seen together */
-  .adjust-frame { width: 188px; }
-  .adjust-frame[data-form="1:1"] { width: 224px; }
-  .adjust-stage { padding: 20px; }
-}
-@container (560px <= width < 640px) {
-  .seats { gap: 6px; }
-  .seats > div { gap: 0; }
-}
-@container (width >= 560px) {
-  .adjust { grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(24px, 5cqw, 40px); align-items: center; }
-}
-
-/* ---- After a change to a template with fewer frames ---- */
-.too-many { width: min(560px, 100vw - 32px); max-height: calc(100svh - 32px); margin: auto; overflow-y: auto; border-radius: 26px; padding: 34px 34px 32px; background: var(--color-paper); color: var(--color-ink); }
-.too-many::backdrop { background: rgb(74 36 56 / 0.52); }
-.too-many h2 { font-size: 32px; line-height: 1.1; }
-.too-many h2 + p { margin-top: 12px; font-size: 16.5px; line-height: 1.5; }
-.too-many ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; }
-.too-many li button { position: relative; display: block; width: 100%; border-radius: 8px; outline-offset: 4px; transition: opacity 160ms ease, box-shadow 160ms ease; }
-.too-many li button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--color-paper), 0 0 0 5px var(--color-wine); }
-.too-many li button[aria-pressed="false"] { opacity: 0.55; }
-.too-many-count { margin-top: 16px; color: var(--color-slate); font-size: 15px; }
-.too-many > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.too-many .btn { min-height: 52px; padding-inline: 24px; font-size: 16px; }
-
 /* ---- One chapter at a time, on phones ---- */
 .marks { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; margin: 22px -6px 0; }
 .marks button { display: grid; width: 100%; min-height: 44px; place-items: center; color: var(--color-slate); font-size: 15px; font-weight: 500; }
@@ -248,22 +137,10 @@ textarea.fill { field-sizing: content; min-height: 88px; resize: vertical; }
   .tongues label:not(:has(:checked), :has(:disabled)):hover { background: #fff; }
   .row:hover { background: rgb(244 205 202 / 0.34); }
   .fill:hover:not(:focus-visible, :focus-within) { border-color: var(--color-wine); }
-  .swap:hover, .more:hover { color: var(--color-red); }
   .calendar-top button:not(:disabled):hover, .calendar-days button:not(:disabled, [aria-pressed="true"]):hover { background: var(--color-glide); }
-  .halves button:not([aria-pressed="true"]):hover, .seats button:not([aria-pressed="true"]):hover { color: var(--color-red); }
+  .halves button:not([aria-pressed="true"]):hover { color: var(--color-red); }
   .starts li button:not([aria-pressed="true"]):hover { color: var(--color-red); text-decoration-color: var(--color-rose); }
-  .spot-add:hover .spot-plus svg { transform: scale(1.08); }
-  .spot-photo { cursor: grab; }
-  /* The word comes with the mouse, so the photos are not covered */
-  .spot-pill { opacity: 0; transition: opacity 150ms ease; }
-  .spot-photo:is(:hover, :focus-visible) .spot-pill { opacity: 1; }
-  .spot-photo[data-up] .spot-pill { opacity: 0; }
 }
-/* Four times the same word would cover the photos. There the line under them says it */
-@media (hover: none) {
-  .spot-pill { display: none; }
-}
-
 @media (width < 700px) {
   .tongues { margin-top: 20px; }
   .tongues label { padding-inline: 16px; }
@@ -283,25 +160,15 @@ textarea.fill { field-sizing: content; min-height: 88px; resize: vertical; }
   .row-tick { grid-row: 1 / 3; }
   .row:not(:has(.row-said)) .row-tick { grid-row: 1; }
   .row-edit { grid-area: 1 / 3 / 3 / 4; }
-  .entry[data-star] .fill { min-height: 68px; font-size: 30px; }
-  .album { width: min(100%, 22em * var(--ratio)); }
-  .photo-foot { margin-top: 22px; }
-  .photo-ways { display: grid; }
-  .photo-ways .text-link { justify-self: center; }
   .own-picker { padding-inline: 14px; }
   textarea.fill { resize: none; }
-  .too-many { padding: 26px 22px 24px; }
-  .too-many h2 { font-size: 27px; }
-  .too-many ul { grid-template-columns: repeat(2, minmax(0, 130px)); justify-content: center; }
-  .too-many .btn { width: 100%; }
 }
 @container (width < 500px) {
   .entries { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Photos fade softly into their frames. The tick of a chapter is drawn once, when it has just been finished */
-  [data-step="details"] .framed-photo { animation: arrive 420ms ease; }
+  /* The tick of a chapter is drawn once, when it has just been finished */
   :is(.row-tick, .marks span)[data-fresh] path { stroke-dasharray: 1; animation: draw-tick 380ms var(--ease-out) 160ms backwards; }
   @keyframes draw-tick {
     from { stroke-dashoffset: 1; }
@@ -313,5 +180,4 @@ textarea.fill { field-sizing: content; min-height: 88px; resize: vertical; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pleat, .chapter[data-open] .pleat-page { transition: opacity 160ms ease; }
-  .spot > button, .spot-plus svg { transition: none; }
 }

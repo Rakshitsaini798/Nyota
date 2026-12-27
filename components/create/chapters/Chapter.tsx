@@ -3,13 +3,12 @@
 import { and, writeDate, writeTime } from "@/content/invitation";
 import { languageOf } from "@/content/languages";
 import type { Template } from "@/content/templates";
-import { type Draft, photoProblem, photosIn, problemWith } from "../draft";
-import { pairsOf, Strip } from "../photos/Pages";
+import { type Draft, orderOf, photosIn, problemWith } from "../draft";
+import { Strip } from "../photos/Faces";
+import { Portraits } from "../portraits/Portraits";
 import { Day } from "./Day";
 import { type Asked, Entry } from "./Entry";
-import { Names } from "./Names";
 import { Note } from "./Note";
-import { Photos } from "./Photos";
 import type { ChapterNow } from "./useChapters";
 
 type Props = Asked & {
@@ -65,10 +64,12 @@ export function Chapter({ chapter, template, draft, on, fresh, lost, next, onOpe
             <h2 className="display" tabIndex={-1}>
               {title}
             </h2>
-            <p className="chapter-line">{chapter.id === "photos" && template.photos?.min ? "This video is made with your photos." : chapter.line}</p>
+            <p className="chapter-line">
+              {chapter.line}
+              {chapter.id === "names" && template.photos.length > 0 && (template.photos[0] === "each" ? " Photos\u00a0are\u00a0optional." : " A\u00a0photo\u00a0is\u00a0optional.")}
+            </p>
             <div className="chapter-body">
-              {chapter.id === "names" && <Names {...shared} />}
-              {chapter.id === "photos" && <Photos template={template} draft={draft} on={on} tried={asked.tried} lost={lost} skip={next.go} />}
+              {chapter.id === "names" && <Portraits {...asked} template={template} draft={draft} on={on} lost={lost} skip={next.go} />}
               {chapter.id === "day" && <Day {...shared} />}
               {chapter.id === "place" && (
                 <div className="entries">
@@ -97,31 +98,27 @@ function Said({ chapter, template, draft, details, language, tried }: Asked & Pi
     const wrong = chapter.fields.find((f) => problemWith(f, details[f.id]));
     return (
       <span className="row-said row-missing" data-tried={tried ? "" : undefined}>
-        {wrong ? problemWith(wrong, details[wrong.id]) : photoProblem(template, draft)}
+        {wrong && problemWith(wrong, details[wrong.id])}
       </span>
     );
   }
   if (!chapter.done) return null;
-  if (chapter.id === "photos") {
-    const pairs = pairsOf(template.photos!.frames, photosIn(template, draft));
-    return pairs.length ? (
-      <span className="row-said">
-        <Strip pairs={pairs} />
-        <span className="sr-only">{pairs.length === 1 ? "One photo" : `${pairs.length} photos`}</span>
-      </span>
-    ) : (
-      <span className="row-said row-none">Without photos</span>
-    );
-  }
+  const photos = chapter.id === "names" ? photosIn(template, draft).length : 0;
   const said = {
-    names: [get("first"), get("second")].filter(Boolean).join(` ${and[code]} `) || get("name") || get("title") || get("hosts"),
+    names: orderOf(draft).map(get).filter(Boolean).join(` ${and[code]} `) || get("name") || get("title") || get("hosts"),
     day: get("date") && `${writeDate(get("date"), "en")}, ${writeTime(get("time"), "en")}`,
     place: [get("venue"), get("place")].filter(Boolean).join(", "),
     note: get("note"),
   }[chapter.id];
   return (
     <span className={`row-said ${said ? "" : "row-none"}`} lang={said && chapter.id !== "day" ? code : undefined}>
-      {said || "Without a note"}
+      {photos > 0 && (
+        <>
+          <Strip template={template} draft={draft} />
+          <span className="sr-only">{photos === 1 ? "One photo. " : "Two photos. "}</span>
+        </>
+      )}
+      <span>{said || "Without a note"}</span>
     </span>
   );
 }

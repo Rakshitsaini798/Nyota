@@ -1,87 +1,42 @@
-import { useId } from "react";
-import { c, foil, pen } from "@/components/art";
-import type { Frame } from "@/content/photos";
+import { useId, useLayoutEffect, useRef } from "react";
+import { c, pen } from "@/components/art";
 import type { Placed } from "../draft";
+import { type Figure, Silhouette } from "./figures";
+import { type Form, lay, lights, shapes } from "./frames";
 import { usePhoto } from "./store";
 
-/** The width of the pink band around the photo, and the room its outer line needs. */
-const BAND = 17;
-const EDGE = 1.5;
+type Props = { form: Form; photo?: Placed; /** Who stands in it while there is no photo. */ figure?: Figure };
 
-/** The opening of a frame, and the whole frame around it. */
-export function sizeOf({ ratio }: Frame) {
-  const [a, b] = ratio.split(":").map(Number);
-  // All of them cover about the same area, so their lines look equally strong
-  const unit = Math.sqrt(72000 / (a * b));
-  const [iw, ih] = [Math.round(a * unit), Math.round(b * unit)];
-  return { iw, ih, w: iw + 2 * BAND, h: ih + 2 * BAND };
-}
-
-/** The outside of a frame, and its opening. The arch is the one on the homepage: a round top, and a soft lobed lip inside. */
-function linesOf(frame: Frame) {
-  const { iw, ih, w, h } = sizeOf(frame);
-  const [x, y, r, b] = [EDGE, EDGE, w - EDGE, h - EDGE];
-  if (frame.form === "arch") {
-    const half = (r - x) / 2;
-    return { out: `M${x} ${b}V${y + half}A${half} ${half} 0 0 1 ${r} ${y + half}V${b}Z`, open: `${foil(BAND, BAND, iw, ih, 9)}Z` };
-  }
-  if (frame.form === "round") {
-    const ring = (rx: number, ry: number) => `M${w / 2 - rx} ${h / 2}A${rx} ${ry} 0 1 1 ${w / 2 + rx} ${h / 2}A${rx} ${ry} 0 1 1 ${w / 2 - rx} ${h / 2}Z`;
-    return { out: ring((r - x) / 2, (b - y) / 2), open: ring(iw / 2, ih / 2) };
-  }
-  return { out: `M${x} ${y}H${r}V${b}H${x}Z`, open: `M${BAND} ${BAND}h${iw}v${ih}h${-iw}Z` };
-}
-
-/** What a photo has to cover. The lobes of the arch reach a little past its sides. */
-export function openingOf(frame: Frame) {
-  const { iw, ih } = sizeOf(frame);
-  const [side, top] = frame.form === "arch" ? [iw * 0.04, iw * 0.047] : [0, 0];
-  return { x: BAND - side, y: BAND - top, w: iw + 2 * side, h: ih + top };
-}
-
-/** Where a photo lies behind the opening of its frame: it always fills it. `scale` is one pixel of the photo. */
-export function lay(frame: Frame, p: Placed) {
-  const o = openingOf(frame);
-  const scale = Math.max(o.w / p.w, o.h / p.h) * p.zoom;
-  const [w, h] = [p.w * scale, p.h * scale];
-  return { x: o.x - (w - o.w) * p.x, y: o.y - (h - o.h) * p.y, w, h, scale };
-}
-
-/** The short side of what is seen of a photo, in its own pixels. Under this it looks soft in a video. */
-const SHARP = 600;
-export function looksSoft(frame: Frame, p: Placed) {
-  const { w, h } = openingOf(frame);
-  return Math.min(w, h) / lay(frame, p).scale < SHARP;
-}
-
-/**
- * A photo in its frame, or the empty frame. `loose` also shows, faintly, what falls outside of it.
- * It is one drawing, so it can have any size.
- */
-export function Framed({ frame, photo, loose = false }: { frame: Frame; photo: Placed | null; loose?: boolean }) {
+/** A photo in its frame, or the frame with a figure. It is one drawing, so it can have any size. */
+export function Framed({ form, photo, figure }: Props) {
   const id = useId();
   const url = usePhoto(photo?.id);
-  const { w, h } = sizeOf(frame);
-  const { out, open } = linesOf(frame);
-  const at = photo && lay(frame, photo);
-  const picture = at && url && { href: url, x: at.x, y: at.y, width: at.w, height: at.h, preserveAspectRatio: "none" };
+  // A new photo fades softly into its frame. One that was already there does not: frames may move, and open again
+  const picture = useRef<SVGImageElement>(null);
+  const last = useRef<string>(undefined);
+  useLayoutEffect(() => {
+    if (url && last.current !== undefined && last.current !== url) picture.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease" });
+    last.current = url ?? "";
+  }, [url]);
+  const { w, h, out, open } = shapes[form];
+  const at = photo && lay(form, photo);
+  const door = form !== "rosette" && form !== "bulbs";
   return (
     <svg className="framed" viewBox={`0 0 ${w} ${h}`} fill="none" aria-hidden="true">
-      {loose && picture && <image {...picture} opacity="0.22" />}
-      <path d={out + open} fillRule="evenodd" fill={c.rose} />
-      <path d={open} fill={c.paper} className="framed-ground" />
-      {picture && (
-        <>
-          <clipPath id={id}>
-            <path d={open} />
-          </clipPath>
-          <g clipPath={`url(#${id})`}>
-            <image key={url} {...picture} className="framed-photo" />
-          </g>
-        </>
-      )}
-      <path d={open} stroke={c.gold} strokeWidth="4" />
+      <clipPath id={id}>
+        <path d={open} />
+      </clipPath>
+      <path d={open} className="framed-ground" />
+      <g clipPath={`url(#${id})`}>
+        {!photo && figure && <Silhouette of={figure} />}
+        {at && url && <image ref={picture} key={url} href={url} x={at.x} y={at.y} width={at.w} height={at.h} preserveAspectRatio="none" className="framed-photo" />}
+      </g>
+      <path d={out + open} fillRule="evenodd" fill={form === "bulbs" ? c.deep : c.rose} />
+      {/* The gold lip lies on the band, so nothing of the photo is covered twice */}
+      <path d={open} stroke={c.gold} strokeWidth="4.5" strokeLinejoin="round" />
       <path d={out} {...pen} strokeWidth="2.2" />
+      {form === "bulbs" && lights.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="4.6" fill={c.butter} stroke={c.line} strokeWidth="1.2" />)}
+      {door && <path d={`M1.5 ${h - 26}H27V${h - 1.5}H1.5ZM${w - 27} ${h - 26}H${w - 1.5}V${h - 1.5}H${w - 27}Z`} fill={c.gold} {...pen} strokeWidth="1.8" />}
     </svg>
   );
 }

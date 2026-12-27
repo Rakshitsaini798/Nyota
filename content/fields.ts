@@ -8,15 +8,14 @@ import type { OccasionSlug } from "./occasions";
  * `label` is the question, `part` the short name used in lists ("What you can change"),
  * `ask` the message when it is left empty. A field without `optional` has to be filled in.
  * `example` is shown inside the empty field, in the language chosen for the invitation.
- * `star` is for the names, which are written large. `full` says whose it is, where the label alone does not.
+ * `star` is for the names, which are written large. The label of a person ("Bride") can be changed by the customer.
  */
 export type FieldId = "first" | "second" | "family1" | "family2" | "name" | "age" | "title" | "hosts" | "years" | "date" | "time" | "venue" | "place" | "note";
 
 export type Field = {
   id: FieldId;
-  group: Exclude<ChapterId, "photos">;
+  group: ChapterId;
   label: string;
-  full?: string;
   part: string;
   ask: string;
   kind: "text" | "long" | "date" | "time" | "number";
@@ -31,9 +30,9 @@ const base = {
   first: {
     id: "first",
     group: "names",
-    label: "First name",
+    label: "Bride",
     part: "Both names",
-    ask: "Please add the first name.",
+    ask: "Please add this name.",
     kind: "text",
     max: 40,
     star: true,
@@ -42,9 +41,9 @@ const base = {
   second: {
     id: "second",
     group: "names",
-    label: "Second name",
+    label: "Groom",
     part: "Both names",
-    ask: "Please add the second name.",
+    ask: "Please add this name.",
     kind: "text",
     max: 40,
     star: true,
@@ -53,8 +52,7 @@ const base = {
   family1: {
     id: "family1",
     group: "names",
-    label: "Their family",
-    full: "Family of the first name",
+    label: "Bride’s family",
     part: "Both families",
     ask: "",
     kind: "text",
@@ -65,8 +63,7 @@ const base = {
   family2: {
     id: "family2",
     group: "names",
-    label: "Their family",
-    full: "Family of the second name",
+    label: "Groom’s family",
     part: "Both families",
     ask: "",
     kind: "text",
@@ -85,7 +82,7 @@ const base = {
     star: true,
     example: { en: "Aarav", hi: "आरव", mr: "आरव" },
   },
-  age: { id: "age", group: "names", label: "Age they are turning", part: "Age", ask: "", kind: "number", max: 120, optional: true, example: { en: "6", hi: "6", mr: "६" } },
+  age: { id: "age", group: "names", label: "Turning", part: "Age", ask: "", kind: "number", max: 120, optional: true, example: { en: "6", hi: "6", mr: "६" } },
   title: {
     id: "title",
     group: "names",
@@ -182,7 +179,13 @@ export const fieldsFor: Record<OccasionSlug, Field[]> = {
     base.place,
     base.note,
   ],
-  anniversaries: [base.first, base.second, base.years, { ...base.hosts, optional: true, example: { en: "Rohan and Isha", hi: "रोहन और ईशा", mr: "रोहन आणि ईशा" } }, ...rest],
+  anniversaries: [
+    { ...base.first, label: "Wife" },
+    { ...base.second, label: "Husband" },
+    base.years,
+    { ...base.hosts, optional: true, example: { en: "Rohan and Isha", hi: "रोहन और ईशा", mr: "रोहन आणि ईशा" } },
+    ...rest,
+  ],
 };
 
 /** The parts of an invitation without repeats: "Both names", "Both families", "Date"... */

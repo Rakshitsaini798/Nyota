@@ -1,3 +1,5 @@
+import { type Face, findFaces } from "./face";
+
 /** What a customer may choose. The phone then offers its gallery and its camera. */
 export const PHOTO_TYPES = "image/*,.heic,.heif";
 const MOST_MB = 15;
@@ -35,8 +37,9 @@ async function open(file: File) {
 /**
  * Makes the copy that is kept: upright, not larger than needed, and drawn anew as a JPG, so nothing of what was
  * hidden in the file (place, time, camera) is in it. `w` and `h` are the size of the customer's own photo.
+ * The faces are looked for here too, on the device, while the picture is open.
  */
-export async function readPhoto(file: File): Promise<{ bytes: ArrayBuffer; w: number; h: number }> {
+export async function readPhoto(file: File): Promise<{ bytes: ArrayBuffer; w: number; h: number; faces: Face[] }> {
   const name = `“${file.name.length > 34 ? `${file.name.slice(0, 20)}…${file.name.slice(-10)}` : file.name}”`;
   const kind = await sniff(file).catch(() => null);
   if (!kind) throw new Refused(`${name} is not a JPG, PNG, WebP or HEIC photo. Please save it as a JPG and add it again.`);
@@ -69,9 +72,10 @@ export async function readPhoto(file: File): Promise<{ bytes: ArrayBuffer; w: nu
     pen.imageSmoothingQuality = "high";
     pen.drawImage(source, 0, 0, canvas.width, canvas.height);
     const copy = await new Promise<Blob | null>((ready) => canvas.toBlob(ready, "image/jpeg", 0.9));
+    const faces = await findFaces(canvas).catch(() => []);
     canvas.width = canvas.height = 0;
     if (!copy) throw new Error("no copy");
-    return { bytes: await copy.arrayBuffer(), w, h };
+    return { bytes: await copy.arrayBuffer(), w, h, faces };
   } catch {
     throw new Refused(`${name} is too large for this device to open. Please choose a smaller copy.`);
   } finally {

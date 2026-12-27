@@ -19,7 +19,7 @@ const rows = [
       ["first", typed.first],
       ["second", typed.second],
     ] as const,
-    card: w.names,
+    card: w.names.map((n) => n.text),
   },
   {
     key: "by",
@@ -27,7 +27,7 @@ const rows = [
       ["family1", typed.family1],
       ["family2", typed.family2],
     ] as const,
-    card: w.by!.lines,
+    card: w.by!.lines.map((l) => l.text),
   },
   {
     key: "when",
@@ -81,7 +81,7 @@ export const Trail = ({ children }: { children: ReactNode }) => (
           {r.key === "by" && <small>{w.by!.label}</small>}
           {r.key === "names" ? (
             <span>
-              {w.names[0]} <i>{and.en}</i> {w.names[1]}
+              {w.names[0].text} <i>{and.en}</i> {w.names[1].text}
             </span>
           ) : (
             r.card.map((line) => <span key={line}>{line}</span>)

@@ -12,10 +12,9 @@ export type Asked = { details: Details; language: Language; tried: boolean };
 /** A label, the field, and what is wrong with it. The highlight on the invitation finds the field by `data-field`. */
 export function Around({ f, id, problem, count, children }: { f: Field; id: string; problem: string; count?: string; children: ReactNode }) {
   return (
-    <div className="entry" data-field={f.id} data-kind={f.kind} data-star={f.star ? "" : undefined} data-problem={problem ? "" : undefined}>
+    <div className="entry" data-field={f.id} data-kind={f.kind} data-problem={problem ? "" : undefined}>
       <label htmlFor={id}>
         {f.label}
-        {f.full && <span className="sr-only">. {f.full}</span>}
         {f.optional && <span> (optional)</span>}
       </label>
       {children}
@@ -47,7 +46,6 @@ export function Entry({ f, details, language, tried }: Asked & { f: Field }) {
   const wrong = problemWith(f, value);
   const problem = tried || (left && value.trim()) ? wrong : "";
   const { code } = languageOf(language);
-  const length = lengthOf(value);
   const shared = {
     id,
     name: f.id as FieldId,
@@ -69,8 +67,6 @@ export function Entry({ f, details, language, tried }: Asked & { f: Field }) {
           {...shared}
           type="text"
           className="fill"
-          // A long name is written smaller, so that all of it can be seen
-          data-long={f.star ? (length > 24 ? "2" : length > 14 ? "1" : undefined) : undefined}
           inputMode={f.kind === "number" ? "numeric" : undefined}
           autoCapitalize={f.kind === "text" ? "words" : undefined}
           spellCheck={false}

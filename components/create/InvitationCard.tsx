@@ -1,13 +1,15 @@
 import { useRef } from "react";
+import { foil } from "@/components/art";
 import { hindi, marathi } from "@/components/deva";
-import { Scene } from "@/components/Scene";
 import type { FieldId } from "@/content/fields";
-import { and, type Details, withExamples, writeInvitation } from "@/content/invitation";
+import { and, type Details, seal, withExamples, writeInvitation } from "@/content/invitation";
 import { type Language, languageOf } from "@/content/languages";
-import { occasionOf } from "@/content/occasions";
+import type { Seat } from "@/content/photos";
 import type { Template } from "@/content/templates";
-import { type Draft, lengthOf, photosIn } from "./draft";
-import { Pages, pairsOf } from "./photos/Pages";
+import { type Draft, lengthOf } from "./draft";
+import { Faces, facesOf } from "./photos/Faces";
+import { useGlide } from "./photos/useGlide";
+import { Gold } from "./portraits/Stamp";
 import { useFit } from "./useFit";
 
 type Props = {
@@ -16,56 +18,101 @@ type Props = {
   draft: Draft;
   /** What is still missing is shown as a faint example, so the card is never half empty. */
   filling?: boolean;
-  /** What the customer is filling in right now: these lines are softly highlighted. */
+  /** What the customer is filling in right now: these lines, and the portrait of this person, are softly highlighted. */
   lit?: string[];
+  /** Frames that have no photo yet are shown with their figures. */
+  posing?: boolean;
 };
 
-/** The customer's words, and their photos, on the panel of their occasion. A sample layout, not the video. */
-export function InvitationCard({ template, language, draft, filling = false, lit = [] }: Props) {
+/** Without photos the names are the picture: a page with the hero's arch around the words, and the small ornament of its card. */
+const Mehrab = () => (
+  <svg className="mehrab" viewBox="0 0 270 480" fill="none" preserveAspectRatio="none" aria-hidden="true">
+    <path d={`M0 0H270V480H0Z${foil(15, 34, 240, 430, 11)}Z`} fillRule="evenodd" className="mehrab-wall" />
+    <path d={`${foil(15, 34, 240, 430, 11)}Z`} stroke="#f6b63a" strokeWidth="2.4" strokeLinejoin="round" />
+    <path d="M135 70C127 76 127 84 135 92C143 84 143 76 135 70ZM104 81H121M149 81H166" className="mehrab-mark" strokeWidth="1.5" strokeLinecap="round" />
+  </svg>
+);
+
+/** The customer's words, with their photos above them or without. A sample layout, not the video. */
+export function InvitationCard({ template, language, draft, filling = false, lit = [], posing = false }: Props) {
   const { code } = languageOf(language);
-  const occasion = occasionOf(template.occasion);
   const { details } = draft;
   const shown: Details = filling ? withExamples(template.fields, details, code, lit) : details;
-  const w = writeInvitation(template, shown, code);
-  const asks = (id: FieldId) => template.fields.some((f) => f.id === id);
+  const w = writeInvitation(template, shown, code, draft.turned);
   /** Marks a line that is still an example, and the one that is being written. */
   const line = (id: FieldId) => ({ "data-faint": filling && !details[id]?.trim() ? "" : undefined, "data-lit": lit.includes(id) ? "" : undefined });
-  const named: FieldId[] = asks("first") ? ["first", "second"].filter((id) => shown[id as FieldId]?.trim()).map((id) => id as FieldId) : [asks("name") ? "name" : asks("title") ? "title" : "hosts"];
-  const by: FieldId[] = asks("family1") ? (["family1", "family2"] as const).filter((id) => shown[id]?.trim()) : ["hosts"];
 
-  const longest = Math.max(1, ...w.names.map(lengthOf));
+  const faces = facesOf(template, draft, posing);
+  const plain = !faces.length;
+  const who = (lit.find((id) => faces.some((f) => f.seat === id)) as Seat | undefined) ?? null;
+  // Beside a photo, the age or the years stand in a gold seal. Without one they are a line
+  const kind = (["age", "years"] as const).find((id) => template.fields.some((f) => f.id === id));
+  const gold = !plain && kind && shown[kind]?.trim() ? seal(kind, shown[kind], code) : null;
+
+  const names = w.names.map((n) => n.text);
+  const longest = Math.max(1, ...names.map(lengthOf));
   const size = longest > 26 ? "xs" : longest > 17 ? "s" : longest > 11 ? "m" : "l";
   // The longest single word, so that it can be made small enough to stay on one line
-  const word = Math.max(1, ...w.names.flatMap((name) => name.split(/\s+/)).map(lengthOf));
-  const pairs = template.photos ? pairsOf(template.photos.frames, photosIn(template, draft)) : [];
+  const word = Math.max(1, ...names.flatMap((name) => name.split(/\s+/)).map(lengthOf));
+  // Two names that nearly fit beside each other are made a little smaller, so that they do
+  const all = lengthOf(names.join(` ${and[code]} `));
   const card = useRef<HTMLDivElement>(null);
-  useFit(card, JSON.stringify([w, code, pairs.length]));
+  useFit(card, JSON.stringify([w, code, faces.length, faces[0]?.form]));
+  useGlide(card, String(draft.turned));
   return (
-    <div ref={card} className={`invite tone-${occasion.slug} ${code === "mr" ? marathi.variable : hindi.variable}`} lang={code} data-photos={pairs.length || undefined}>
-      <div className="invite-art" data-lit={lit.includes("photos") ? "" : undefined}>
-        {pairs.length ? <Pages pairs={pairs} space={1.36} /> : <Scene of={occasion.name} />}
-      </div>
+    <div
+      ref={card}
+      className={`invite tone-${template.occasion} ${code === "mr" ? marathi.variable : hindi.variable}`}
+      lang={code}
+      data-photos={faces.length || undefined}
+      data-form={faces[0]?.form}
+      data-plain={plain ? "" : undefined}
+    >
+      {plain ? (
+        <Mehrab />
+      ) : (
+        <>
+          <p className="invite-head">{w.heading}</p>
+          <div className="invite-art">
+            <Faces faces={faces} lit={who}>
+              {gold?.number && (
+                <span className="faces-seal" data-lit={lit.includes(kind!) ? "" : undefined}>
+                  <Gold />
+                  {gold.before && <small>{gold.before}</small>}
+                  <b {...line(kind!)} data-lit={undefined}>
+                    {gold.number}
+                  </b>
+                  {gold.after && <small>{gold.after}</small>}
+                </span>
+              )}
+            </Faces>
+          </div>
+        </>
+      )}
       <div className="invite-words">
-        <p className="invite-head">{w.heading}</p>
-        <p className="invite-names display" data-size={size} style={{ "--word": word } as React.CSSProperties}>
-          <span {...line(named[0] ?? "first")}>{w.names[0]}</span>
-          {w.names[1] && (
+        {plain && <p className="invite-head">{w.heading}</p>}
+        <p className="invite-names display" data-size={size} style={{ "--word": word, "--all": names[1] && all <= 20 ? all : 1 } as React.CSSProperties}>
+          {names[0] && <span {...line(w.names[0].id)}>{names[0]}</span>}
+          {names[1] && (
             <>
               {" "}
-              <i>{and[code]}</i> <span {...line(named[1])}>{w.names[1]}</span>
+              {/* The word between them stays with the second name when there are two lines */}
+              <span className="invite-second">
+                <i>{and[code]}</i> <span {...line(w.names[1].id)}>{names[1]}</span>
+              </span>
             </>
           )}
         </p>
-        {w.sub && (
+        {w.sub && !gold?.number && (
           <p>
-            <span {...line(asks("age") ? "age" : "years")}>{w.sub}</span>
+            <span {...line(kind!)}>{w.sub}</span>
           </p>
         )}
         {w.by && (
           <p className="invite-by">
             <small>{w.by.label}</small>
-            {w.by.lines.map((text, i) => (
-              <span key={i} {...line(by[i])}>
+            {w.by.lines.map(({ id, text }) => (
+              <span key={id} {...line(id)}>
                 {text}
               </span>
             ))}

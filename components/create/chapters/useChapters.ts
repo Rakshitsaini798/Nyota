@@ -1,6 +1,6 @@
 import { type ChapterId, chaptersFor } from "@/content/chapters";
 import type { Template } from "@/content/templates";
-import { countPhotos, type Draft, draftNow, photoProblem, photosIn, problemWith, saveDraft } from "../draft";
+import { type Draft, draftNow, photosIn, problemWith, saveDraft } from "../draft";
 
 /**
  * The chapters of this template, which one is open, and how far each one is.
@@ -8,11 +8,10 @@ import { countPhotos, type Draft, draftNow, photoProblem, photosIn, problemWith,
  *   begun something is still missing in a chapter the customer has already been in
  */
 export function useChapters(template: Template, draft: Draft) {
-  const list = chaptersFor(template.occasion, !!template.photos).map((chapter) => {
+  const list = chaptersFor(template.occasion).map((chapter) => {
     const fields = template.fields.filter((f) => f.group === chapter.id);
-    const photos = chapter.id === "photos";
-    const wrong = photos ? !!photoProblem(template, draft) : fields.some((f) => problemWith(f, draft.details[f.id]));
-    const said = photos ? countPhotos(photosIn(template, draft)) > 0 : fields.some((f) => draft.details[f.id]?.trim());
+    const wrong = fields.some((f) => problemWith(f, draft.details[f.id]));
+    const said = fields.some((f) => draft.details[f.id]?.trim()) || (chapter.id === "names" && photosIn(template, draft).length > 0);
     const known = said || draft.seen.includes(chapter.id);
     return { ...chapter, fields, wrong, said, done: !wrong && known, begun: wrong && known };
   });

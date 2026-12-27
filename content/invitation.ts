@@ -32,6 +32,17 @@ const small: Record<LanguageCode, { families: string; hosts: string; age: (n: nu
   mr: { families: "निमंत्रक", hosts: "निमंत्रक", age: (n) => `${deva(n)} ${n === 1 ? "वर्ष" : "वर्षे"}`, years: (n) => (n === 1 ? "सहजीवनाचे १ वर्ष" : `सहजीवनाची ${deva(n)} वर्षे`) },
 };
 
+/** The number for a gold seal, with the small word above or under it: "Turning 6", "25 years". */
+export function seal(kind: "age" | "years", value: string, code: LanguageCode) {
+  const n = Number(plainDigits(value)) || 0;
+  const [before, after] = {
+    en: kind === "age" ? ["Turning", ""] : ["", n === 1 ? "year" : "years"],
+    hi: ["", "वर्ष"],
+    mr: ["", n === 1 ? "वर्ष" : "वर्षे"],
+  }[code];
+  return { before, number: n ? (code === "mr" ? deva(n) : String(n)) : "", after };
+}
+
 const deva = (n: number | string) => String(n).replace(/\d/g, (d) => "०१२३४५६७८९"[+d]);
 /** Reads ६ as 6, for people who type numbers on a Hindi or Marathi keyboard. */
 export const plainDigits = (s: string) => s.replace(/[०-९]/g, (d) => String("०१२३४५६७८९".indexOf(d)));
@@ -59,20 +70,24 @@ export function writeTime(value: string, code: LanguageCode) {
 
 export type Details = Partial<Record<FieldId, string>>;
 
-/** The words of an invitation, ready to lay out. Lines that were left empty are left out. */
-export function writeInvitation({ occasion, fields }: { occasion: OccasionSlug; fields: Field[] }, d: Details, code: LanguageCode) {
+/** A line, and the field it comes from. */
+export type Line = { id: FieldId; text: string };
+
+/** The words of an invitation, ready to lay out. Lines that were left empty are left out. `turned` puts the second person first. */
+export function writeInvitation({ occasion, fields }: { occasion: OccasionSlug; fields: Field[] }, d: Details, code: LanguageCode, turned = false) {
   // Only what this template asks for: details typed for another occasion are kept, but must not appear here
   const get = (id: FieldId) => (fields.some((f) => f.id === id) ? (d[id] ?? "").trim() : "");
   const number = (id: FieldId) => Number(plainDigits(get(id))) || 0;
-  const pair = [get("first"), get("second")].filter(Boolean);
-  const names = pair.length ? pair : [get("name") || get("title") || get("hosts")].filter(Boolean);
-  const families = [get("family1"), get("family2")].filter(Boolean);
-  const hosts = names[0] === get("hosts") ? "" : get("hosts");
+  const lines = (ids: FieldId[]): Line[] => ids.map((id) => ({ id, text: get(id) })).filter((l) => l.text);
+  const pair = lines(turned ? ["second", "first"] : ["first", "second"]);
+  const names = pair.length ? pair : lines(["name", "title", "hosts"]).slice(0, 1);
+  const families = lines(turned ? ["family2", "family1"] : ["family1", "family2"]);
+  const hosts = names[0]?.id === "hosts" ? [] : lines(["hosts"]);
   return {
     heading: headings[code][occasion],
     names,
     sub: number("age") ? small[code].age(number("age")) : number("years") ? small[code].years(number("years")) : "",
-    by: families.length ? { label: small[code].families, lines: families } : hosts ? { label: small[code].hosts, lines: [hosts] } : null,
+    by: families.length ? { label: small[code].families, lines: families } : hosts.length ? { label: small[code].hosts, lines: hosts } : null,
     date: get("date") && writeDate(get("date"), code),
     time: get("time") && writeTime(get("time"), code),
     venue: get("venue"),

@@ -30,7 +30,8 @@ const parts: Part[] = [
       <>
         <p>
           Your photos are not uploaded. The website makes a smaller copy of each one and keeps it in your browser’s own storage, on your device. The copy does not hold the hidden information that
-          phones put in a photo, such as where and when it was taken. Your own photo stays as it was.
+          phones put in a photo, such as where and when it was taken. Your own photo stays as it was. To place it well in its frame, the page looks for a face in it. That happens on your device too,
+          and what it finds is not kept.
         </p>
         <p>
           Closing the tab does not delete these copies. Each one is deleted 24 hours after you added it. A website can only do that while it is open, so if it is closed at that moment, the copy is

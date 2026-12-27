@@ -8,7 +8,7 @@ import type { Template } from "@/content/templates";
 import { Chapter, Tick } from "./chapters/Chapter";
 import type { Chapters } from "./chapters/useChapters";
 import { type Aim, useUnfold } from "./chapters/useUnfold";
-import { type Draft, saveDraft } from "./draft";
+import { type Draft, photosIn, saveDraft } from "./draft";
 import { Forgetting } from "./Forgetting";
 import { choosing } from "./steps";
 import { PHONE, useMedia } from "./useMedia";
@@ -26,8 +26,8 @@ type Props = {
   removed: boolean;
   aim: RefObject<Aim>;
   next: { label: string; go: () => void };
-  /** The field that is being filled in, for the highlight on the card. */
-  onAt: (field: string | null) => void;
+  /** The field that is being filled in and the person it belongs to, for the highlight on the card. */
+  onAt: (fields: string[]) => void;
   onRemoved: () => void;
 };
 
@@ -37,7 +37,9 @@ export function DetailsStep({ template, draft, language, chapters, fresh, tried,
   const phone = useMedia(PHONE);
   const box = useRef<HTMLDivElement>(null);
   useUnfold(box, open?.id, aim);
-  const aside = !template.photos && draft.photos.some(Boolean);
+  /** Photos that this design has no place for. They are kept, and come back with one that has. */
+  const aside = Object.keys(draft.photos).length - photosIn(template, draft).length;
+  const choice = template.photos.length > 1;
 
   return (
     <>
@@ -81,20 +83,28 @@ export function DetailsStep({ template, draft, language, chapters, fresh, tried,
           Everything you added has been removed from this device.
         </p>
       )}
-      {aside && <p className="told">This design is made without photos, so yours are set aside. They come back if you choose one that has room for them.</p>}
+      {aside > 0 && !choice && (
+        <p className="told">
+          {template.photos.length ? "This design shows another photo" : "This design is made without photos"}, so {aside === 1 ? "the one you added is" : "the ones you added are"} set aside.{" "}
+          {aside === 1 ? "It comes" : "They come"} back with a design that has room for {aside === 1 ? "it" : "them"}.
+        </p>
+      )}
 
       <form
         noValidate
         autoComplete="off"
         onSubmit={(e) => e.preventDefault()}
-        onFocus={(e) => onAt(e.target.closest<HTMLElement>("[data-field]")?.dataset.field ?? null)}
-        onBlur={() => onAt(null)}
+        onFocus={(e) => {
+          const [field, who] = [e.target.closest<HTMLElement>("[data-field]")?.dataset.field, e.target.closest<HTMLElement>("[data-who]")?.dataset.who];
+          onAt([field, who].filter((id) => id !== undefined));
+        }}
+        onBlur={() => onAt([])}
         onKeyDown={(e) => {
           // Enter goes to the next field, and from the last one to the next chapter
           const field = e.target as HTMLElement;
-          if (e.key !== "Enter" || e.nativeEvent.isComposing || !(field instanceof HTMLInputElement) || !field.classList.contains("fill")) return;
+          if (e.key !== "Enter" || e.nativeEvent.isComposing || !field.matches("input.fill, .scribe-in, .stamp-in")) return;
           e.preventDefault();
-          const fields = [...field.closest(".chapter-page")!.querySelectorAll<HTMLElement>(".fill:is(input, select, textarea)")];
+          const fields = [...field.closest(".chapter-page")!.querySelectorAll<HTMLElement>(".fill:is(input, select, textarea), .scribe-in, .stamp-in")];
           const following = fields[fields.indexOf(field) + 1];
           if (following) following.focus();
           else next.go();
@@ -135,7 +145,7 @@ export function DetailsStep({ template, draft, language, chapters, fresh, tried,
         </div>
       </form>
       <div className="kept">
-        <p>Your words stay in this browser tab.{template.photos && " Your photos stay on this device, for up to 24 hours."} Nothing is sent anywhere.</p>
+        <p>Your words stay in this browser tab.{template.photos.length > 0 && " Your photos stay on this device, for up to 24 hours."} Nothing is sent anywhere.</p>
         <Forgetting onRemoved={onRemoved} />
       </div>
     </>

@@ -1,0 +1,259 @@
+/* The first chapter of Details: names and photos as one portrait scene, on the paper of the hero's invitation.
+   The frames are the largest thing. Everything else stays quiet, and nothing has a box of its own. */
+.chapter[data-chapter="names"] .chapter-page { background: var(--color-cream); box-shadow: inset 0 0 0 1.5px var(--color-plum), 0 18px 40px -22px rgb(110 30 55 / 0.34); text-align: center; }
+.chapter[data-chapter="names"] .chapter-page > :is(h2, .chapter-next) { margin-inline: auto; }
+.chapter[data-chapter="names"] .chapter-body { margin-top: 24px; }
+@media (width >= 700px) {
+  .chapter[data-chapter="names"] .chapter-next { display: flex; width: fit-content; margin-top: 26px; }
+}
+.chapter[data-chapter="names"] .row-said { display: flex; align-items: center; justify-content: end; gap: 12px; }
+.chapter[data-chapter="names"] .row-said > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.portraits { --face: clamp(220px, 29svh, 252px); position: relative; }
+
+/* ---- Whose name comes first ---- */
+.inviter { display: grid; min-width: 0; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px 16px; font-size: 16px; }
+.inviter legend { float: left; justify-self: end; font-weight: 600; }
+.inviter > div { display: flex; border-radius: 99px; padding: 3px; box-shadow: inset 0 0 0 1px var(--color-rim); }
+.inviter label { position: relative; display: grid; min-height: 40px; place-items: center; border-radius: 99px; padding: 4px 17px; cursor: pointer; font-weight: 500; line-height: 1.2; transition: background-color 180ms ease; }
+.inviter label::before { content: ""; position: absolute; inset: -5px 0; }
+.inviter input { position: absolute; inset: 0; opacity: 0; scroll-margin-block: 200px; }
+.inviter label:has(:checked) { background: var(--color-glide); font-weight: 600; }
+.inviter label:has(:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.swap-two { justify-self: start; font-size: 15.5px; transition: color 200ms ease, opacity 180ms ease, visibility 0ms; }
+.swap-two[data-away] { visibility: hidden; opacity: 0; transition: opacity 120ms ease, visibility 0ms 120ms; }
+
+/* ---- The two of them ---- */
+.duo { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); justify-content: center; margin-top: 30px; }
+.sitter { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); align-content: start; justify-items: center; grid-area: 1 / 1; }
+.sitter:last-child { grid-column: 3; }
+.sitter .niche { width: var(--face); }
+.sitter > :is(.whom, .scribe, .extra) { width: min(100%, 300px); }
+/* Who invites to an anniversary, under both of them */
+.duo-host { display: grid; justify-items: center; margin-top: 14px; text-align: center; }
+.duo-host > .scribe { width: min(100%, 320px); }
+.duo-and { position: relative; display: grid; width: 104px; height: calc(var(--face) * 1.369); grid-area: 1 / 2; align-self: start; place-items: center; pointer-events: none; }
+.duo-and i { color: var(--color-red); font-family: var(--font-newsreader), "Tiro Devanagari Hindi", serif; font-size: 116px; letter-spacing: -0.02em; line-height: 1; }
+.duo-and i:is(:lang(hi), :lang(mr)) { font-size: 54px; font-style: normal; letter-spacing: 0; }
+.duo-and .stamp { position: absolute; top: 0; pointer-events: auto; }
+/* One photo together: the double arch, with both names under it */
+.duo-both { position: relative; display: grid; grid-area: 1 / 1 / 2 / -1; justify-self: center; }
+.duo-both .niche { width: calc(var(--face) * 1.923); }
+.duo-both .stamp { position: absolute; top: -10px; left: 50%; translate: -50% 0; }
+.duo[data-way="one"] .sitter { grid-row: 2; }
+.duo[data-way="one"] .duo-and { width: 74px; height: 62px; grid-area: 2 / 2; margin-top: 44px; }
+.duo[data-way="one"] .duo-and i { font-size: 56px; }
+.duo[data-way="one"] .duo-and i:is(:lang(hi), :lang(mr)) { font-size: 34px; }
+/* No photos: only the names, as large as on the first page of an invitation */
+.duo[data-way="none"] { grid-template-columns: minmax(0, 1fr); margin-top: 22px; }
+.duo[data-way="none"] :is(.sitter, .sitter:last-child, .duo-and) { grid-area: auto; justify-self: center; }
+.duo[data-way="none"] .sitter { width: min(100%, 560px); order: 1; }
+.duo[data-way="none"] .duo-and { width: auto; height: 96px; order: 2; margin-block: 12px 4px; }
+.duo[data-way="none"] .sitter:last-child { order: 3; }
+.duo[data-way="none"] .duo-and i { font-size: 96px; }
+.duo[data-way="none"] .duo-and i:is(:lang(hi), :lang(mr)) { font-size: 46px; }
+.duo[data-way="none"] .scribe[data-kind="name"] { width: 100%; }
+.duo[data-way="none"] .scribe[data-kind="name"] .scribe-box { --most: 62; --least: 42; }
+.duo[data-way="none"] .duo-and .stamp { position: relative; }
+
+/* ---- A frame ---- */
+.niche { position: relative; }
+.niche-open, .niche-stage { display: block; width: 100%; height: 100%; border-radius: 8px; outline-offset: 5px; }
+.niche-stage { cursor: grab; touch-action: none; user-select: none; -webkit-touch-callout: none; }
+.niche-stage:active { cursor: grabbing; }
+.niche[data-over] .framed-ground { fill: var(--color-rose); }
+.niche-pill { position: absolute; right: 0; bottom: 7%; left: 0; width: fit-content; min-height: 36px; margin-inline: auto; border-radius: 99px; padding: 6px 17px; background: var(--color-paper); box-shadow: 0 0 0 1px rgb(142 59 78 / 0.28), 0 6px 14px -6px rgb(74 24 48 / 0.4); color: var(--color-wine); font-size: 15px; font-weight: 600; line-height: 24px; white-space: nowrap; transition: background-color 180ms ease, color 180ms ease, opacity 220ms ease; }
+.niche-tip { pointer-events: none; }
+.niche-tip[data-gone] { opacity: 0; }
+.framed-half { position: absolute; inset: 0; }
+.niche-menu { position: absolute; right: 0; bottom: calc(7% + 44px); left: 0; z-index: 4; display: grid; width: 164px; margin-inline: auto; border-radius: 16px; padding: 6px; background: var(--color-paper); box-shadow: 0 0 0 1px var(--color-rim), 0 18px 36px -14px rgb(74 24 48 / 0.5); }
+/* Clear of the bar at the bottom, on a phone */
+.niche-menu, .whom-words { scroll-margin-bottom: 120px; }
+.niche-menu button { min-height: 44px; border-radius: 11px; font-size: 16px; font-weight: 500; }
+/* While it is adjusted, its line and "Done" stand where the small word above the name was, so nothing moves */
+.niche-tools { position: absolute; top: calc(100% + 5px); left: 50%; z-index: 3; display: flex; width: max(100%, 236px); align-items: center; gap: 12px; translate: -50% 0; }
+.duo-both .niche-tools { width: 300px; }
+.niche-tools .btn { position: relative; min-height: 38px; flex: none; padding: 5px 18px; font-size: 15.5px; }
+.niche-tools .btn::after { content: ""; position: absolute; inset: -4px 0; }
+.niche-tools input { width: 100%; min-width: 0; height: 44px; margin-block: -3px; appearance: none; background: none; cursor: pointer; outline-offset: -4px; }
+/* The line and the gold knob of the homepage film */
+.niche-tools input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--color-wine), var(--color-wine)) 0 0 / calc(var(--part) * 100%) 100% no-repeat, var(--edge); }
+.niche-tools input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(var(--color-wine), var(--color-wine)) 0 0 / calc(var(--part) * 100%) 100% no-repeat, var(--edge); }
+.niche-tools input::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -9px; appearance: none; border: 2px solid var(--color-wine-deep); border-radius: 50%; background: var(--color-gold); }
+.niche-tools input::-moz-range-thumb { width: 18px; height: 18px; border: 2px solid var(--color-wine-deep); border-radius: 50%; background: var(--color-gold); }
+.niche[data-adjusting] + .whom, .duo:has(.duo-both [data-adjusting]) .whom > button { visibility: hidden; }
+
+/* ---- The word above a name ---- */
+.whom { position: relative; margin-top: 4px; }
+.whom-now { position: relative; display: inline-grid; min-width: 60px; min-height: 40px; place-items: center; padding-inline: 10px; font-size: 16px; font-weight: 600; }
+.whom-now::before { content: ""; position: absolute; inset: -2px 0; }
+.whom-now > span:first-child { text-decoration: underline dotted; text-decoration-color: var(--color-rose); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.whom-words { position: absolute; top: calc(100% + 2px); left: 50%; z-index: 5; width: 272px; border-radius: 18px; padding: 14px; background: var(--color-paper); box-shadow: 0 0 0 1px var(--color-rim), 0 20px 40px -16px rgb(74 24 48 / 0.5); translate: -50% 0; }
+.whom-words p { display: flex; justify-content: center; gap: 4px; }
+.whom-words button { min-height: 44px; flex: 1; border-radius: 99px; padding-inline: 8px; font-size: 15.5px; font-weight: 500; }
+.whom-words button[aria-pressed="true"] { background: var(--color-glide); font-weight: 600; }
+.whom-words input { width: 100%; height: 46px; margin-top: 8px; border-bottom: 1.5px solid var(--edge); background: none; font-size: 16px; text-align: center; }
+.whom-words input::placeholder { color: var(--example); opacity: 1; }
+.whom-words input:focus { border-color: var(--color-wine); outline: 0; box-shadow: 0 1px 0 var(--color-wine); }
+.whom-words small { display: block; margin-top: 10px; color: var(--color-slate); font-size: 14px; line-height: 1.4; }
+
+/* ---- Words written on the invitation, on a fine line ---- */
+.scribe { min-width: 0; }
+.scribe > label:not(.sr-only) { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.4; }
+.scribe-box { --most: 38; --least: 30; --floor: 18; --size: 38px; --tall: 58px; --side: 8px; --line: 1.14em; position: relative; display: grid; border-radius: 10px 10px 0 0; box-shadow: inset 0 -1.5px 0 var(--edge); font-family: var(--font-newsreader), "Tiro Devanagari Hindi", serif; font-size: var(--size); font-style: italic; letter-spacing: -0.01em; line-height: var(--line); font-synthesis: none; transition: background-color 160ms ease, box-shadow 160ms ease; }
+.scribe-box:lang(mr) { font-family: var(--font-newsreader), "Tiro Devanagari Marathi", "Tiro Devanagari Hindi", serif; }
+.scribe-box:is(:lang(hi), :lang(mr)) { --line: 1.36em; font-style: normal; letter-spacing: 0; }
+/* The field, and the same words unseen, which hold it open as high as they are */
+.scribe-in, .scribe-box::after { width: 100%; min-width: 0; min-height: var(--tall); grid-area: 1 / 1; border: 0; padding: calc((var(--tall) - var(--line)) / 2) var(--side); font: inherit; letter-spacing: inherit; overflow-wrap: anywhere; text-align: center; white-space: pre-wrap; }
+.scribe-box::after { content: attr(data-words); visibility: hidden; }
+.scribe-in { position: relative; height: 100%; overflow: hidden; resize: none; background: none; color: var(--color-plum); caret-color: var(--color-red); outline: 0; scroll-margin-block: 180px 150px; }
+.scribe-in::placeholder { color: var(--example); opacity: 1; }
+.scribe-box:focus-within { background: linear-gradient(rgb(253 226 221 / 0.55), #fbe0db); box-shadow: inset 0 -2px 0 var(--color-wine); }
+.scribe[data-kind="line"] { margin-top: 10px; }
+.scribe[data-kind="line"] .scribe-box { --most: 19; --least: 17; --floor: 16; --size: 19px; --tall: 44px; --line: 1.32em; font-style: normal; }
+.scribe[data-kind="title"] .scribe-box { --most: 58; --least: 40; --size: 58px; --tall: 82px; }
+.scribe[data-problem] .scribe-box { box-shadow: inset 0 -2px 0 var(--color-red); }
+.scribe .problem { margin-top: 7px; }
+.extra { min-height: 44px; margin-top: 4px; color: var(--color-wine); font-size: 15.5px; font-weight: 600; }
+
+/* ---- A gold seal, with the age or the years ---- */
+.stamp { position: relative; z-index: 1; display: grid; width: 92px; height: 92px; align-content: center; justify-items: center; color: var(--color-plum); cursor: text; font-size: 14px; font-weight: 600; line-height: 1.1; }
+.stamp svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stamp > :not(svg) { position: relative; }
+.stamp-in { width: 58px; border-radius: 8px; background: none; color: var(--color-plum); caret-color: var(--color-red); font-family: var(--font-newsreader), serif; font-size: 33px; font-weight: 500; letter-spacing: -0.02em; line-height: 36px; outline: 0; text-align: center; scroll-margin-block: 180px 150px; }
+.stamp > .stamp-ask { position: absolute; inset: 0; display: grid; place-content: center; opacity: 0; font-size: 15.5px; line-height: 1.15; text-align: center; pointer-events: none; }
+.stamp[data-empty]:not(:focus-within) > .stamp-ask { opacity: 1; }
+.stamp[data-empty]:not(:focus-within) > :not(svg, .stamp-ask, .stamp-in) { opacity: 0; }
+.stamp:focus-within { border-radius: 50%; outline: 2px solid var(--color-wine); outline-offset: 2px; }
+.stamp[data-problem] { border-radius: 50%; outline: 2.5px solid var(--color-red); outline-offset: 2px; }
+
+/* ---- One name ---- */
+.lone { display: grid; justify-items: center; margin-top: 4px; }
+.lone > .scribe { width: min(100%, 520px); margin-top: 8px; }
+.lone-frame { position: relative; }
+/* The birthday star: one large rosette, with the age in the seal on its edge */
+.lone-star .niche { width: clamp(270px, 36svh, 320px); }
+.lone-star .stamp { position: absolute; right: -14px; bottom: 6px; width: 104px; height: 104px; }
+.lone-star .stamp-in { font-size: 38px; line-height: 40px; }
+.lone-star[data-bare] .stamp { position: relative; inset: auto; }
+.lone-star .niche[data-adjusting] + .stamp { opacity: 0.25; pointer-events: none; }
+.lone-star > .scribe { margin-top: 40px; }
+/* The new home: a wide frame, and the family's name like the plate under it */
+.lone-home .niche { width: min(100cqw - 2 * var(--pad-x), 500px); }
+.lone-home > .scribe { margin-top: 44px; }
+.lone[data-bare] > .scribe { margin-top: 18px; }
+.lone[data-bare] .scribe[data-kind="title"] .scribe-box { --most: 72; --least: 46; --size: 72px; --tall: 96px; }
+/* A party: its name is the picture, and a photo may stand beside it */
+.lone-party { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: stretch; gap: clamp(28px, 6cqw, 60px); padding-top: 10px; }
+.lone-party .niche { width: 236px; margin-bottom: 8px; }
+.lone-party .scribe[data-kind="title"] .scribe-box { --most: 76; --least: 54; --floor: 26; --size: 76px; --tall: 104px; --line: 1em; }
+.lone-party .scribe[data-kind="title"] .scribe-box:is(:lang(hi), :lang(mr)) { --line: 1.3em; }
+.lone-party .scribe[data-kind="name"] { width: min(100%, 320px); margin: 26px auto 0; }
+.lone-party .scribe[data-kind="name"] .scribe-box { --most: 28; --least: 23; --size: 28px; }
+.lone-party[data-bare] { grid-template-columns: minmax(0, 620px); justify-content: center; }
+
+/* ---- What there is to know, and the other ways ---- */
+.portraits-said { max-width: 36em; margin-inline: auto; font-size: 15.5px; line-height: 1.5; text-wrap: balance; }
+.portraits-said p { margin-top: 16px; }
+.portraits-ways { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 30px; margin-top: 20px; font-size: 16px; }
+.portraits-ways .swap-two { font-size: inherit; }
+.portraits-tip { max-width: 40em; margin: 18px auto 0; color: var(--color-slate); font-size: 14.5px; line-height: 1.45; text-wrap: balance; }
+.portraits-skip { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .inviter label:not(:has(:checked)):hover { background: rgb(244 205 202 / 0.4); }
+  .niche-open:hover .niche-pill, .niche-open:focus-visible .niche-pill { background: var(--color-wine); color: #fff; }
+  .scribe-box:hover:not(:focus-within) { background: rgb(253 226 221 / 0.42); box-shadow: inset 0 -1.5px 0 var(--color-wine); }
+  .extra:hover, .whom-now:hover { color: var(--color-red); }
+  .niche-menu button:hover, .whom-words button:not([aria-pressed="true"]):hover { background: var(--color-blush); }
+}
+
+/* Tablets, and the column beside the preview on small computers */
+@container (width < 700px) {
+  .portraits { --face: clamp(190px, 34cqw, 232px); }
+  .duo-and { width: clamp(46px, 9cqw, 74px); }
+  .duo-and i { font-size: clamp(62px, 13cqw, 88px); }
+  .duo-and .stamp { width: 74px; height: 74px; font-size: 13.5px; }
+  .duo-and .stamp-in { width: 48px; font-size: 27px; line-height: 28px; }
+  .inviter { grid-template-columns: 1fr 1fr; }
+  .inviter legend { justify-self: start; }
+  .inviter > div { grid-area: 2 / 1 / 3 / 3; justify-self: stretch; }
+  .inviter label { flex: 1; padding-inline: 8px; }
+  .inviter .swap-two { justify-self: end; }
+  .lone-party { gap: 26px; }
+  .lone-party .niche { width: 200px; }
+  .lone-party .scribe[data-kind="title"] .scribe-box { --most: 58; --least: 42; --size: 58px; }
+}
+
+/* ---- Phones: the two stay side by side while both names are easy to read ---- */
+@media (width < 700px) {
+  .chapter[data-chapter="names"] .chapter-page { padding-inline: 19px; }
+  .chapter[data-chapter="names"] .row-said { justify-content: start; }
+  .portraits { --face: min((100cqw - 74px) / 2, 210px); }
+  .portraits-skip { display: inline; }
+  .inviter { font-size: 15.5px; }
+  .inviter label { min-height: 44px; padding-inline: 5px; font-size: 15px; }
+  @container (width < 420px) {
+    /* So that both families break in the same way */
+    .inviter label:not(:last-child) span { max-width: 4.6em; }
+  }
+  .duo { margin-top: 22px; }
+  .duo-and { width: 36px; }
+  .duo-and i { font-size: 50px; }
+  .duo-and i:lang(hi) { font-size: 24px; }
+  .duo-and i:lang(mr) { font-size: 19px; }
+  .duo-both .niche { width: min(100cqw - 24px, 420px); }
+  .duo[data-way="one"] .duo-and { width: 36px; }
+  .duo[data-way="one"] .duo-and i { font-size: 42px; }
+  .duo[data-way="one"] .duo-and i:is(:lang(hi), :lang(mr)) { font-size: 19px; }
+  .duo[data-way="none"] .duo-and i { font-size: 72px; }
+  .duo[data-way="none"] .duo-and { height: 78px; }
+  .duo[data-way="none"] .scribe[data-kind="name"] .scribe-box { --most: 46; --least: 34; }
+  .scribe-box { --most: 28; --least: 21; --size: 28px; --tall: 52px; --side: 2px; }
+  .scribe[data-kind="line"] .scribe-box { --most: 17; --least: 16; --size: 17px; }
+  .scribe[data-kind="title"] .scribe-box, .lone[data-bare] .scribe[data-kind="title"] .scribe-box { --most: 44; --least: 33; --size: 44px; --tall: 70px; }
+  .niche-pill { min-height: 32px; padding: 4px 13px; font-size: 14.5px; }
+  /* The menu of a narrow frame is as wide as its words */
+  .sitter .niche-menu { width: 142px; }
+  .sitter:last-child .whom-words { right: 0; left: auto; translate: 0; }
+  .sitter:not(:last-child) .whom-words { left: 0; translate: 0; }
+  .duo-both .stamp { width: 74px; height: 74px; font-size: 13.5px; }
+  .duo-both .stamp-in { width: 48px; font-size: 27px; line-height: 28px; }
+  .duo-and .stamp { width: 62px; height: 62px; font-size: 12.5px; }
+  .duo-and .stamp-in { width: 40px; font-size: 22px; line-height: 23px; }
+  .lone-star .niche { width: min(100cqw - 70px, 300px); }
+  .lone-home .niche { width: calc(100cqw - 24px); }
+  .lone-party { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 30px; }
+  .lone-party > div:first-child { width: 100%; }
+  .lone-party .niche { width: 200px; }
+  .lone-party .scribe[data-kind="title"] .scribe-box { --most: 54; --least: 40; --size: 54px; --tall: 80px; }
+
+  /* Long names: one under the other below the double arch, or one portrait at a time */
+  .duo[data-way="one"][data-narrow] { grid-template-columns: minmax(0, 1fr); }
+  .duo[data-way="one"][data-narrow] :is(.sitter, .duo-and, .duo-both) { grid-area: auto; justify-self: center; }
+  .duo[data-way="one"][data-narrow] .sitter { width: 100%; }
+  .duo[data-way="one"][data-narrow] .duo-and { order: 2; height: 44px; margin-top: 6px; }
+  .duo[data-way="one"][data-narrow] .sitter:nth-last-child(2) { order: 1; }
+  .duo[data-way="one"][data-narrow] .sitter:last-child { order: 3; }
+  .duo[data-single] { --face: min(100cqw - 90px, 250px); display: flex; justify-content: start; overflow-x: auto; margin-inline: -8px; padding-block: 6px; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .duo[data-single]::-webkit-scrollbar { display: none; }
+  .duo[data-single] .duo-and { display: none; }
+  .duo[data-single] .sitter { flex: 0 0 100%; padding-inline: 8px; scroll-snap-align: center; scroll-snap-stop: always; }
+  .duo[data-single] .scribe-box { --most: 36; --least: 27; }
+  .duo[data-single] .scribe[data-kind="line"] .scribe-box { --most: 19; --least: 17; }
+  .duo[data-still] { overflow-x: hidden; }
+  .turns { display: flex; align-items: baseline; justify-content: center; margin-top: 18px; }
+  .turns > span { display: flex; min-width: 0; align-items: baseline; }
+  .turns i { padding-inline: 4px; color: var(--color-red); font-family: var(--font-newsreader), "Tiro Devanagari Hindi", serif; font-size: 24px; }
+  .turns button { min-width: 0; max-width: 38cqw; min-height: 44px; padding-inline: 6px; color: var(--color-slate); font-family: var(--font-newsreader), "Tiro Devanagari Hindi", serif; font-size: 18px; }
+  .turns button > span { display: block; border-bottom: 2px solid transparent; padding-block: 5px; overflow-wrap: anywhere; }
+  .turns button[aria-pressed="true"] { color: var(--color-ink); }
+  .turns button[aria-pressed="true"] > span { border-color: var(--color-gold); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .niche-menu, .whom-words { animation: open-up 180ms var(--ease-out); transform-origin: 50% 100%; }
+  .whom-words { transform-origin: 50% 0; }
+  @keyframes open-up {
+    from { opacity: 0; transform: scale(0.96); }
+  }
+}

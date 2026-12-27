@@ -79,7 +79,7 @@ export const faq: { name: string; questions: Question[] }[] = [
       {
         id: "change-details",
         q: "Can I change my design or details?",
-        a: "Yes, as often as you like while the tab is open. Press “Change design” above your details, or “Edit” next to a line. Everything you have filled in is kept. If the new design has room for fewer photos, you choose which ones stay.",
+        a: "Yes, as often as you like while the tab is open. Press “Change design” above your details, or “Edit” next to a line. Everything you have filled in is kept. If the new design has no room for a photo, it is set aside and comes back with one that does.",
       },
       { id: "changes-after-delivery", q: "Can I ask for changes after I get my video?", a: <Detail of="freeChanges" /> },
     ],

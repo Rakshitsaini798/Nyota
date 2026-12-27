@@ -1,7 +1,7 @@
 import { type Field, fieldsFor } from "./fields";
 import type { Language } from "./languages";
 import type { OccasionSlug } from "./occasions";
-import { type PhotoSetting, photosToConfirm } from "./photos";
+import type { Way } from "./photos";
 import type { Video } from "./videos";
 
 /**
@@ -15,10 +15,13 @@ import type { Video } from "./videos";
  *   poster     a still picture shown while the video loads (optional)
  *   scenes     pictures from the video for its page, for example "/videos/marigold-1.jpg"
  *   fields     what the customer can change. fieldsFor.weddings is the usual wedding list
- *   photos     how many of their own photos the customer can add, and the frames for them. null if none
+ *   photos     how it uses the customer's own photos: a portrait of each, one photo, or none (content/photos.ts)
  *   price      in rupees. Nothing is shown while it is null
  *
  * Delete `placeholder: true` once a template has its real name.
+ *
+ * TO CONFIRM: `photos` of every template. For now Palace Courtyard takes one photo of the couple and Rose Letter
+ * none, so that every layout can be seen.
  */
 export type Template = {
   slug: string;
@@ -30,7 +33,7 @@ export type Template = {
   poster: string;
   scenes: string[];
   fields: Field[];
-  photos: PhotoSetting | null;
+  photos: Way[];
   price: number | null;
   placeholder?: true;
 };
@@ -50,7 +53,7 @@ export const templates: Template[] = [
     languages: ["english", "hindi", "marathi"],
     style: "Floral",
     fields: fieldsFor.weddings,
-    photos: photosToConfirm.arches,
+    photos: ["each", "one"],
     placeholder: true,
   },
   {
@@ -61,7 +64,7 @@ export const templates: Template[] = [
     languages: ["english", "hindi"],
     style: "Traditional",
     fields: fieldsFor.weddings,
-    photos: photosToConfirm.arches,
+    photos: ["one"],
     placeholder: true,
   },
   {
@@ -72,7 +75,7 @@ export const templates: Template[] = [
     languages: ["english", "hindi"],
     style: "Elegant",
     fields: fieldsFor.engagements,
-    photos: photosToConfirm.pictures,
+    photos: ["each", "one"],
     placeholder: true,
   },
   {
@@ -83,7 +86,7 @@ export const templates: Template[] = [
     languages: ["english", "marathi"],
     style: "Floral",
     fields: fieldsFor.engagements,
-    photos: photosToConfirm.arches,
+    photos: [],
     placeholder: true,
   },
   {
@@ -94,7 +97,7 @@ export const templates: Template[] = [
     languages: ["english", "hindi", "marathi"],
     style: "Playful",
     fields: fieldsFor.birthdays,
-    photos: photosToConfirm.rounds,
+    photos: ["one"],
     placeholder: true,
   },
   {
@@ -105,7 +108,7 @@ export const templates: Template[] = [
     languages: ["english", "hindi"],
     style: "Modern",
     fields: fieldsFor.birthdays,
-    photos: photosToConfirm.pictures,
+    photos: ["one"],
     placeholder: true,
   },
   {
@@ -116,7 +119,7 @@ export const templates: Template[] = [
     languages: ["english", "hindi"],
     style: "Modern",
     fields: fieldsFor.parties,
-    photos: photosToConfirm.pictures,
+    photos: ["one"],
     placeholder: true,
   },
   {
@@ -127,7 +130,7 @@ export const templates: Template[] = [
     languages: ["english", "hindi", "marathi"],
     style: "Traditional",
     fields: fieldsFor.parties,
-    photos: photosToConfirm.arches,
+    photos: ["one"],
     placeholder: true,
   },
   {
@@ -138,7 +141,7 @@ export const templates: Template[] = [
     languages: ["english", "hindi", "marathi"],
     style: "Traditional",
     fields: fieldsFor.housewarmings,
-    photos: photosToConfirm.arches,
+    photos: ["one"],
     placeholder: true,
   },
   {
@@ -149,7 +152,7 @@ export const templates: Template[] = [
     languages: ["english", "marathi"],
     style: "Playful",
     fields: fieldsFor.housewarmings,
-    photos: photosToConfirm.rounds,
+    photos: ["one"],
     placeholder: true,
   },
   {
@@ -160,7 +163,7 @@ export const templates: Template[] = [
     languages: ["english", "hindi"],
     style: "Elegant",
     fields: fieldsFor.anniversaries,
-    photos: photosToConfirm.pictures,
+    photos: ["one", "each"],
     placeholder: true,
   },
   {
@@ -171,7 +174,7 @@ export const templates: Template[] = [
     languages: ["english", "hindi", "marathi"],
     style: "Floral",
     fields: fieldsFor.anniversaries,
-    photos: photosToConfirm.arches,
+    photos: ["one", "each"],
     placeholder: true,
   },
 ];

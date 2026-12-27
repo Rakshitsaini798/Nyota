@@ -7,7 +7,7 @@ import { useChapters } from "./chapters/useChapters";
 import type { Aim } from "./chapters/useUnfold";
 import { DetailsStep } from "./DetailsStep";
 import { Dock } from "./Dock";
-import { countPhotos, languageFor, photoProblem, photosIn, problemsIn, problemWith, saveDraft, useDraftRead } from "./draft";
+import { draftNow, languageFor, photosIn, problemsIn, problemWith, saveDraft, useDraftRead } from "./draft";
 import { GoOn } from "./GoOn";
 import { Peek } from "./Peek";
 import { useKeeping } from "./photos/useKeeping";
@@ -15,7 +15,6 @@ import { PreviewStep } from "./PreviewStep";
 import { ReviewStep } from "./ReviewStep";
 import { type Next, Stage, type StageProps, type View } from "./Stage";
 import { addressOf, choosing, type Go, type Spot, type Step } from "./steps";
-import { TooMany } from "./TooMany";
 import { useKeyboard } from "./useKeyboard";
 import { PHONE, useMedia } from "./useMedia";
 import { Wait } from "./Wait";
@@ -43,7 +42,7 @@ function Studio() {
     if (!template) return;
     jump.current = field ?? null;
     // "Edit" opens the chapter the field is in
-    const chapter = field === "photos" ? field : template.fields.find((f) => f.id === field)?.group;
+    const chapter = field === "photos" || field === "from" ? "names" : template.fields.find((f) => f.id === field)?.group;
     if (chapter) saveDraft({ open: chapter });
     history.pushState(null, "", addressOf(template.slug, next));
   };
@@ -53,7 +52,10 @@ function Studio() {
     if (better) history.replaceState(null, "", better);
   }, [better]);
   useEffect(() => {
-    if (slug && !lost) saveDraft({ template: slug });
+    if (!slug || lost) return;
+    // Another design may need something the last one did not: then what is missing opens
+    const { template: before, open } = draftNow();
+    saveDraft({ template: slug, ...(before && before !== slug && open === "none" ? { open: "" } : null) });
   }, [slug, lost]);
 
   // A new step starts at its top, with the keyboard and screen readers on its heading
@@ -64,8 +66,7 @@ function Studio() {
     if (shown.current === screen) return;
     shown.current = screen;
     scrollTo({ top: 0, behavior: "instant" });
-    const field =
-      jump.current && box.current?.querySelector<HTMLElement>(jump.current === "photos" ? "[data-chapter='photos'] .chapter-page h2" : `[name="${jump.current}"]:not([type="radio"]:not(:checked))`);
+    const field = jump.current && box.current?.querySelector<HTMLElement>(jump.current === "photos" ? ".niche-open" : `[name="${jump.current}"]:not([type="radio"]:not(:checked))`);
     jump.current = null;
     if (field) {
       field.focus({ preventScroll: true });
@@ -86,13 +87,12 @@ function Studio() {
 /** The step itself, and the large preview beside it. */
 function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "template" | "step" | "draft"> & { box: React.Ref<HTMLElement>; go: Go; lost: boolean }) {
   const language = languageFor(template, draft);
-  const router = useRouter();
   const phone = useMedia(PHONE);
   useKeyboard();
 
   /** The customer has pressed "Continue to preview", so every empty field may now be pointed out. */
   const [tried, setTried] = useState(false);
-  const wrong = step === "details" && tried ? problemsIn(template, draft.details).length + (photoProblem(template, draft) ? 1 : 0) : 0;
+  const wrong = step === "details" && tried ? problemsIn(template, draft.details).length : 0;
 
   const chapters = useChapters(template, draft);
   const { list, open, after } = chapters;
@@ -105,8 +105,8 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
   const [fresh, setFresh] = useState<string | null>(null);
   /** What gets the focus when the next chapter opens. */
   const aim = useRef<Aim>(null);
-  /** The field the customer is in. */
-  const [at, setAt] = useState<string | null>(null);
+  /** The field the customer is in, and the person it belongs to. */
+  const [at, setAt] = useState<string[]>([]);
 
   const finish = () => {
     setTried(true);
@@ -118,19 +118,22 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
     } else if (chapter !== open) {
       aim.current = { field };
       chapters.turnTo(chapter.id);
-    } else document.querySelector<HTMLElement>(field ? `.chapter-page [name="${field}"]` : "[data-chapter='photos'] .chapter-page h2")?.focus();
+    } else document.querySelector<HTMLElement>(`.chapter-page [name="${field}"]`)?.focus();
   };
   const onward = () => {
     setFresh(open && !open.wrong && !open.done ? open.id : null);
     aim.current = { next: true };
     chapters.turnTo(after?.id ?? null);
   };
-  const bare = open?.id === "photos" && template.photos?.min === 0 && !countPhotos(photosIn(template, draft));
+  const bare = open?.id === "names" && template.photos.length > 0 && !photosIn(template, draft).length;
   const label = bare ? "Continue without photos" : after ? `Next: ${after.title.join(" ").replace(/^(The|Your|A) /, (w) => w.toLowerCase())}` : "Done";
 
   /** What is highlighted on the card: the field with the cursor in it, or else what the open chapter is about. */
-  const about = open?.id === "photos" ? ["photos"] : (open?.fields.filter((f) => !f.optional).map((f) => f.id) ?? []);
-  const lit = step !== "details" || !open ? [] : at && open.fields.some((f) => f.id === at) ? [at] : about.length ? about : open.fields.map((f) => f.id);
+  const about = open?.fields.filter((f) => !f.optional).map((f) => f.id) ?? [];
+  // The names are lit only while one of them is being written, together with that person's portrait
+  const lit = step !== "details" || !open ? [] : at.length ? at : open.id === "names" ? [] : about.length ? about : open.fields.map((f) => f.id);
+  /** The frames wait for their photos on the card too, until the customer has gone on without them. */
+  const posing = step === "details" && open?.id === "names" && (!draft.seen.includes("names") || photosIn(template, draft).length > 0);
 
   // The card, unless the customer has picked the template's video for this step
   const [picked, setPicked] = useState<{ step: Step; view: View } | null>(null);
@@ -139,7 +142,7 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
   const [peek, setPeek] = useState(false);
   const next: Next =
     step === "details" ? { label: "Continue to preview", go: finish, quiet: !chapters.done && !phone } : step === "preview" ? { label: "Continue to review", go: () => go("review") } : null;
-  const stage: StageProps = { template, step, draft, language, view, setView: (v) => setPicked({ step, view: v }), next, wrong, lit };
+  const stage: StageProps = { template, step, draft, language, view, setView: (v) => setPicked({ step, view: v }), next, wrong, lit, posing };
   // On phones the bar turns the chapters, and goes on after the last one
   const turn: Next = phone && step === "details" && open && after ? { label: "Next", short: "Next", go: onward } : next;
 
@@ -147,12 +150,11 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
   const forgotten = () => {
     setTried(false);
     setFresh(null);
-    setAt(null);
+    setAt([]);
     setRemoved(removed + 1);
     if (step !== "details") go("details");
     scrollTo({ top: 0, behavior: "instant" });
   };
-  const over = !!template.photos && countPhotos(draft.photos) > template.photos.frames.length;
 
   return (
     <>
@@ -182,7 +184,6 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
         onLook={() => setPeek(true)}
         next={turn}
       />
-      {over && <TooMany template={template} draft={draft} onOther={() => router.push(choosing.change)} />}
       <Peek {...stage} open={peek} onClose={() => setPeek(false)} />
     </>
   );

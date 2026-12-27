@@ -22,7 +22,7 @@ export function useKeyboard() {
     const show = () => {
       const field = document.activeElement;
       if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) || !field.closest(".chapter-page")) return;
-      const box = (field.closest(".entry") ?? field).getBoundingClientRect();
+      const box = (field.closest(".entry, .scribe") ?? field).getBoundingClientRect();
       const top = view.offsetTop + (document.querySelector("header")?.getBoundingClientRect().height ?? 0) + 12;
       const bottom = (document.querySelector(".dock-in")?.getBoundingClientRect().top ?? view.offsetTop + view.height) - 12;
       if (box.bottom > bottom) scrollBy({ top: Math.min(box.bottom - bottom, box.top - top), behavior: "instant" });
@@ -32,11 +32,14 @@ export function useKeyboard() {
     view.addEventListener("resize", look);
     view.addEventListener("scroll", look);
     addEventListener("focusin", focus);
+    // A long name grows by a line while it is typed
+    addEventListener("input", focus);
     return () => {
       cancelAnimationFrame(wait);
       view.removeEventListener("resize", look);
       view.removeEventListener("scroll", look);
       removeEventListener("focusin", focus);
+      removeEventListener("input", focus);
       root.style.removeProperty("--keys");
       root.removeAttribute("data-keys");
     };

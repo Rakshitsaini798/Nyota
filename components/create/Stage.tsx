@@ -21,12 +21,14 @@ export type StageProps = {
   next: Next;
   /** How many details still need another look, once the customer has tried to go on. */
   wrong: number;
-  /** The lines of the card that are being filled in. */
+  /** The lines of the card that are being filled in, and the person they belong to. */
   lit: string[];
+  /** Empty frames are shown on the card too. */
+  posing: boolean;
 };
 
 /** The large preview beside every step, on a phone, with the button to press next. */
-export function Stage({ template, step, draft, language, view, setView, next, wrong, lit }: StageProps) {
+export function Stage({ template, step, draft, language, view, setView, next, wrong, lit, posing }: StageProps) {
   const card = view === "card";
   return (
     <div className="stage-in">
@@ -44,7 +46,7 @@ export function Stage({ template, step, draft, language, view, setView, next, wr
             <Reel key={template.slug} template={template} kind="stage" play={!card} />
           </div>
           <div className="stage-face" data-on={card ? "" : undefined} inert={!card}>
-            <InvitationCard template={template} language={language} draft={draft} filling={step === "details"} lit={lit} />
+            <InvitationCard template={template} language={language} draft={draft} filling={step === "details"} lit={lit} posing={posing} />
           </div>
         </Phone>
         {/* The other line is only for the eye: it keeps the place, so nothing moves */}
