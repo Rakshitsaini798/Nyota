@@ -1,0 +1,73 @@
+import { type RefObject, useLayoutEffect, useRef } from "react";
+import { PHONE, TOUCH } from "../useMedia";
+
+/** After "Next" the new chapter starts at the top of a phone. A `field` gets the focus. Otherwise it is the first one, or on a touch screen the title. */
+export type Aim = { next?: true; field?: string } | null;
+
+/**
+ * What happens when another chapter opens. The styles fold one and unfold the other; this moves the page along with
+ * them, in the same time and on the same curve, so that the new chapter is where the eye expects it and nothing jumps.
+ */
+export function useUnfold(list: RefObject<HTMLElement | null>, open: string | undefined, aim: RefObject<Aim>) {
+  const shown = useRef(open);
+  useLayoutEffect(() => {
+    if (shown.current === open) return;
+    shown.current = open;
+    const box = list.current!;
+    const chapter = box.querySelector<HTMLElement>(".chapter[data-open]");
+    const target = aim.current;
+    aim.current = null;
+    const head = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--head")) || 70;
+
+    if (chapter) {
+      const field = target?.field && chapter.querySelector<HTMLElement>(`[name="${target.field}"]`);
+      const first = matchMedia(TOUCH).matches ? null : chapter.querySelector<HTMLElement>("input.fill, textarea.fill");
+      (field || first || chapter.querySelector<HTMLElement>(".chapter-page h2"))?.focus({ preventScroll: true });
+    }
+    if (matchMedia(PHONE).matches) {
+      // One chapter at a time, under the line with their names
+      const top = (box.previousElementSibling ?? box).getBoundingClientRect().top;
+      if (target?.next || top < head || top > innerHeight / 2) scrollTo({ top: scrollY + top - head - 6, behavior: "instant" });
+      return;
+    }
+    if (!chapter) return;
+
+    // Where it will be when everything above it is folded
+    const all = [...box.querySelectorAll<HTMLElement>(".chapter")];
+    const at = all.indexOf(chapter);
+    const gap = parseFloat(getComputedStyle(box).rowGap) || 0;
+    let top = all[0].getBoundingClientRect().top;
+    /** The tops of the lines above it, which are good places for the page to stop, so that the header cuts through none of them. */
+    const lines = all.slice(0, at).map((c) => {
+      const line = top;
+      top += c.querySelector<HTMLElement>(".row")!.offsetHeight + gap;
+      return line;
+    });
+    const leaf = chapter.querySelector<HTMLElement>(".chapter-page")!;
+    const height = leaf.offsetHeight;
+    // The page moves as little as it can to show all of the chapter, or else its top
+    const least = Math.min(top - head - 12, top + height + 24 - innerHeight);
+    const stops = [...lines, top].map((line) => line - head - 12);
+    const way = lines.length && lines[0] >= head && least <= 0 ? 0 : (stops.find((stop) => stop >= least) ?? least);
+    if (Math.abs(way) < 1) return;
+
+    const fold = leaf.parentElement!.parentElement!;
+    const from = scrollY;
+    const start = fold.offsetHeight;
+    let frame = requestAnimationFrame(function step() {
+      // How far the new chapter is open says how far the page has moved
+      const part = height - start < 1 ? 1 : (fold.getBoundingClientRect().height - start) / (height - start);
+      scrollTo({ top: from + way * part, behavior: "instant" });
+      if (part < 0.999) frame = requestAnimationFrame(step);
+    });
+    // The customer's own scrolling always wins
+    const stop = () => cancelAnimationFrame(frame);
+    addEventListener("wheel", stop, { once: true, passive: true });
+    addEventListener("touchstart", stop, { once: true, passive: true });
+    return () => {
+      stop();
+      removeEventListener("wheel", stop);
+      removeEventListener("touchstart", stop);
+    };
+  }, [list, open, aim]);
+}

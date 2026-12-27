@@ -1,19 +1,21 @@
 import { type Field, fieldsFor } from "./fields";
 import type { Language } from "./languages";
 import type { OccasionSlug } from "./occasions";
+import { type PhotoSetting, photosToConfirm } from "./photos";
 import type { Video } from "./videos";
 
 /**
  * Every template on the site. All pages read from this one list, so adding an entry
  * here adds it to the gallery, its occasion, its own page and the Create page.
+ * Every video is made for phones: 1080 x 1920 pixels, or the same shape in another size.
  *
  *   slug       its web address: /templates/marigold-morning
  *   languages  the languages it can be made in
- *   shape      "9:16" is upright, "16:9" is wide
  *   video      the file, for example "/videos/marigold-morning.mp4". Empty until you have it
  *   poster     a still picture shown while the video loads (optional)
  *   scenes     pictures from the video for its page, for example "/videos/marigold-1.jpg"
  *   fields     what the customer can change. fieldsFor.weddings is the usual wedding list
+ *   photos     how many of their own photos the customer can add, and the frames for them. null if none
  *   price      in rupees. Nothing is shown while it is null
  *
  * Delete `placeholder: true` once a template has its real name.
@@ -24,11 +26,11 @@ export type Template = {
   occasion: OccasionSlug;
   languages: Language[];
   style: Style;
-  shape: Video["ratio"];
   video: string;
   poster: string;
   scenes: string[];
   fields: Field[];
+  photos: PhotoSetting | null;
   price: number | null;
   placeholder?: true;
 };
@@ -47,8 +49,8 @@ export const templates: Template[] = [
     occasion: "weddings",
     languages: ["english", "hindi", "marathi"],
     style: "Floral",
-    shape: "9:16",
     fields: fieldsFor.weddings,
+    photos: photosToConfirm.arches,
     placeholder: true,
   },
   {
@@ -58,8 +60,8 @@ export const templates: Template[] = [
     occasion: "weddings",
     languages: ["english", "hindi"],
     style: "Traditional",
-    shape: "16:9",
     fields: fieldsFor.weddings,
+    photos: photosToConfirm.arches,
     placeholder: true,
   },
   {
@@ -69,8 +71,8 @@ export const templates: Template[] = [
     occasion: "engagements",
     languages: ["english", "hindi"],
     style: "Elegant",
-    shape: "9:16",
     fields: fieldsFor.engagements,
+    photos: photosToConfirm.pictures,
     placeholder: true,
   },
   {
@@ -80,8 +82,8 @@ export const templates: Template[] = [
     occasion: "engagements",
     languages: ["english", "marathi"],
     style: "Floral",
-    shape: "9:16",
     fields: fieldsFor.engagements,
+    photos: photosToConfirm.arches,
     placeholder: true,
   },
   {
@@ -91,8 +93,8 @@ export const templates: Template[] = [
     occasion: "birthdays",
     languages: ["english", "hindi", "marathi"],
     style: "Playful",
-    shape: "16:9",
     fields: fieldsFor.birthdays,
+    photos: photosToConfirm.rounds,
     placeholder: true,
   },
   {
@@ -102,8 +104,8 @@ export const templates: Template[] = [
     occasion: "birthdays",
     languages: ["english", "hindi"],
     style: "Modern",
-    shape: "9:16",
     fields: fieldsFor.birthdays,
+    photos: photosToConfirm.pictures,
     placeholder: true,
   },
   {
@@ -113,8 +115,8 @@ export const templates: Template[] = [
     occasion: "parties",
     languages: ["english", "hindi"],
     style: "Modern",
-    shape: "16:9",
     fields: fieldsFor.parties,
+    photos: photosToConfirm.pictures,
     placeholder: true,
   },
   {
@@ -124,8 +126,8 @@ export const templates: Template[] = [
     occasion: "parties",
     languages: ["english", "hindi", "marathi"],
     style: "Traditional",
-    shape: "9:16",
     fields: fieldsFor.parties,
+    photos: photosToConfirm.arches,
     placeholder: true,
   },
   {
@@ -135,8 +137,8 @@ export const templates: Template[] = [
     occasion: "housewarmings",
     languages: ["english", "hindi", "marathi"],
     style: "Traditional",
-    shape: "9:16",
     fields: fieldsFor.housewarmings,
+    photos: photosToConfirm.arches,
     placeholder: true,
   },
   {
@@ -146,8 +148,8 @@ export const templates: Template[] = [
     occasion: "housewarmings",
     languages: ["english", "marathi"],
     style: "Playful",
-    shape: "16:9",
     fields: fieldsFor.housewarmings,
+    photos: photosToConfirm.rounds,
     placeholder: true,
   },
   {
@@ -157,8 +159,8 @@ export const templates: Template[] = [
     occasion: "anniversaries",
     languages: ["english", "hindi"],
     style: "Elegant",
-    shape: "9:16",
     fields: fieldsFor.anniversaries,
+    photos: photosToConfirm.pictures,
     placeholder: true,
   },
   {
@@ -168,32 +170,27 @@ export const templates: Template[] = [
     occasion: "anniversaries",
     languages: ["english", "hindi", "marathi"],
     style: "Floral",
-    shape: "9:16",
     fields: fieldsFor.anniversaries,
+    photos: photosToConfirm.arches,
     placeholder: true,
   },
 ];
 
 export const templateOf = (slug: string | null | undefined) => templates.find((t) => t.slug === slug);
 
-/** The three on the homepage. The first is the largest, so it should be a wide one. */
-export const featured = ["evening-lights", "marigold-morning", "two-rings"].map((slug) => templateOf(slug)!);
+/** The three on the homepage. The first is the largest. */
+export const featured = ["marigold-morning", "two-rings", "paper-garlands"].map((slug) => templateOf(slug)!);
 
-/** Three others for a template's page: the same occasion first, then the same style. One wide and two upright, if there are, to fill a row. */
+/** Three others for a template's page: the same occasion first, then the same style. */
 export const related = (t: Template) => {
   const near = (o: Template) => (o.occasion === t.occasion ? 2 : 0) + (o.style === t.style ? 1 : 0);
-  const others = templates.filter((o) => o !== t).sort((a, b) => near(b) - near(a));
-  const row = [...others.filter((o) => o.shape === "16:9").slice(0, 1), ...others.filter((o) => o.shape === "9:16").slice(0, 2)];
-  return row.length === 3 ? row : others.slice(0, 3);
+  return templates
+    .filter((o) => o !== t)
+    .sort((a, b) => near(b) - near(a))
+    .slice(0, 3);
 };
 
-export const shapes = [
-  { slug: "upright", ratio: "9:16", name: "Upright", use: "Fills a phone screen, for WhatsApp and Instagram Stories." },
-  { slug: "wide", ratio: "16:9", name: "Wide", use: "Fits a television or laptop, and plays sideways on a phone." },
-] as const;
-export const shapeOf = (t: Template) => shapes.find((s) => s.ratio === t.shape)!;
-
-/** A template's video, for VideoSlot. */
-export const videoOf = (t: Template): Video => ({ title: t.name, src: t.video, poster: t.poster, ratio: t.shape });
+/** A template's video, for the parts that show one. */
+export const videoOf = (t: Template): Video => ({ title: t.name, src: t.video, poster: t.poster });
 
 export const priceOf = (t: Template) => (t.price === null ? null : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(t.price));

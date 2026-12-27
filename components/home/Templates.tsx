@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { VideoSlot } from "@/components/VideoSlot";
+import { Reel } from "@/components/templates/Reel";
 import { occasionOf } from "@/content/occasions";
-import { featured, videoOf } from "@/content/templates";
+import { featured } from "@/content/templates";
 
+/** Three phone videos that stand on one line, the first one larger. */
 export function Templates() {
   return (
     <section className="tpl" aria-labelledby="tpl-h">
@@ -11,11 +12,11 @@ export function Templates() {
       </h2>
       <ul role="list">
         {featured.map((t) => (
-          <li key={t.slug} data-rise="">
+          <li key={t.slug} data-plays="" data-rise="">
             <div className="tpl-frame">
-              <VideoSlot video={videoOf(t)} label="Template video" />
+              <Reel template={t} kind="card" />
             </div>
-            {/* The link covers the whole card, so the video keeps its own pause button */}
+            {/* The link covers the whole card */}
             <h3 className="display">
               <Link href={`/templates/${t.slug}`}>{t.name}</Link>
             </h3>

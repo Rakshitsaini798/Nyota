@@ -17,8 +17,7 @@ export function useFit(card: RefObject<HTMLElement | null>, words: string) {
       const [w, h] = getComputedStyle(el).aspectRatio.split("/").map(Number);
       for (const size of sizes) {
         el.style.setProperty("--fit", String(size));
-        // Without a fixed shape the card may simply be taller
-        if (!w || !h || el.offsetHeight <= (width * h) / w + 1) break;
+        if (el.offsetHeight <= (width * h) / w + 1) break;
       }
     };
     fit();

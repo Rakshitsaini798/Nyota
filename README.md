@@ -6,12 +6,14 @@ Run it: `npm run dev`, then open http://localhost:3000
 
 All templates are in `content/templates.ts`. One entry there appears in the gallery, on its occasion's page, on its own page and in Create.
 
-1. Copy an entry and change its `slug` (the web address), `name`, `occasion`, `languages`, `style` and `shape`.
-2. Put the video in `public/videos/` and set `video`, for example `video: "/videos/marigold-morning.mp4"`. Do the same for `poster` (a still image, optional) and `scenes`.
+1. Copy an entry and change its `slug` (the web address), `name`, `occasion`, `languages` and `style`.
+2. Every video is upright, for phones: 1080 x 1920 pixels. Put it in `public/videos/` and set `video`, for example `video: "/videos/marigold-morning.mp4"`. Do the same for `poster` (a still image, optional) and `scenes`.
 3. Set `price` in rupees. While it is `null`, no price is shown.
 4. Delete `placeholder: true` once the name and video are final. The "Placeholder" notes on the site then disappear.
 
 The three on the homepage are listed in `featured`, near the bottom of the same file. The first is the largest.
+
+The galleries (Templates and the occasion pages) are in `components/templates/`, and their columns and spaces are under "gallery" in `components/pages.css`. A template without a video shows a flat colour (`colours.ts`) and a small drawing for its occasion (`Drawing.tsx`).
 The homepage's own two videos are in `content/videos.ts`.
 
 ## Change what Create asks for
@@ -20,11 +22,18 @@ The homepage's own two videos are in `content/videos.ts`.
 - `content/invitation.ts`: the fixed words on the preview card, in English, Hindi and Marathi.
 - `content/occasions.ts`: the introduction on each occasion's page.
 
-Create itself is in `components/create/`. It puts upright and wide videos in rows of equal height by itself (`arrange.ts`), whatever the number of templates. The space between them and the height of a row are at the top of that file. The page margins are at the top of `create.css`.
-
-A template without a video shows a flat colour (`colours.ts`) and a small drawing for its occasion (`Drawing.tsx`).
+Create itself is in `components/create/`. It has three steps: Details, Preview and Review. The design is chosen before them, on the Templates page. `steps.ts` holds the steps and every address that leads to Create or to the choice of a design, and `Top.tsx` in `components/templates/` the headings people see there. The page margins and the phone frame are in `create.css`.
 
 What people type is kept in their browser tab only (`components/create/draft.ts`). That file is also the place to send it from, once ordering is connected.
+
+## Change the Details step and the photos
+
+- `content/chapters.ts`: the chapters, with their titles and friendly lines for each occasion.
+- `content/fields.ts`: the questions in them.
+- `content/notes.ts`: the three suggested notes for each occasion and language. Set `hi` and `mr` to `true` in `notesChecked` once a native reader has checked them, and the yellow mark goes away.
+- `content/photos.ts`: how many photos a template takes, and the frame for each one. **To confirm:** every template takes 0 to 4 photos for now. In `content/templates.ts`, `photos: null` leaves the chapter out of a template.
+- `components/create/photos/`: reading a photo (`read.ts`, and `heic.ts` for iPhone photos), keeping it on the device for 24 hours (`store.ts`), and arranging the frames (`album.ts`). Photos are never uploaded.
+- `components/create/details.css`: how the step looks.
 
 ## Change how the hero moves
 

@@ -1,7 +1,7 @@
 /* Every page except the homepage. --u is the homepage's unit, so margins, type and the space
    between sections (--space-* in globals.css) match it. Inner pages are calmer: a compact
    heading, then what the page is for. */
-.page { --u: max(var(--k), 0.8vw); --wide: calc(58.3 * var(--u)); --gap: calc(1.7 * var(--u)); --side: calc(50% - 45.6 * var(--u)); --pad: 9px; }
+.page { --u: max(var(--k), 0.8vw); --wide: calc(58.3 * var(--u)); --gap: calc(1.7 * var(--u)); --side: calc(50% - 45.6 * var(--u)); }
 .band { position: relative; padding: var(--space-out) var(--side); }
 .band-blush { padding-block: var(--space-in); background: var(--color-blush); }
 .band-top { padding-top: clamp(28px, calc(3.6 * var(--u)), 64px); }
@@ -65,40 +65,87 @@
 .drawer-end { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--color-rim); padding: 12px 20px max(14px, env(safe-area-inset-bottom)); }
 
 /* ---- The gallery ----
-   In a row every video has the same height: each card grows by the shape of its video,
-   on top of a frame that is the same for all. */
-.gallery { --most: calc(30 * var(--u)); display: grid; row-gap: calc(3.4 * var(--u)); }
-.gallery-row { display: flex; gap: var(--gap); }
-.card { --a: 0.5625; position: relative; min-width: 0; max-width: calc(var(--a) * var(--most) + 2 * var(--pad)); flex: calc(var(--a) * 1000) 1 calc(2 * var(--pad)); }
-.card-wide { --a: 1.7778; }
-.card-frame { border: 2px solid var(--color-plum); border-radius: 18px; padding: calc(var(--pad) - 2px); background: #fff; }
-.card .card-frame { transition: transform 220ms var(--ease-out), border-color 220ms ease; }
-.card-frame > div { border-radius: 10px; }
-/* Two sizes of name stand in one row. The smaller one makes up the difference, so that both names share a line, and so does what is under them */
-.gallery { --name: clamp(21px, calc(1.75 * var(--u)), 32px); --name-wide: clamp(24px, calc(2.5 * var(--u)), 44px); --less: calc(var(--name-wide) - var(--name)); }
-.card h3 { margin-top: calc(14px + 0.78 * var(--less)); padding-bottom: calc(0.32 * var(--less)); font-size: var(--name); line-height: 1.1; }
-.card-wide h3 { margin-top: 14px; padding: 0; font-size: var(--name-wide); }
-.card h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-.card h3 a:focus-visible { outline: 0; }
-.card h3 a:focus-visible::after { outline: 2px solid var(--color-ink); outline-offset: 6px; border-radius: 18px; }
-.card > p { margin-top: 5px; font-size: 15px; line-height: 1.4; text-wrap: balance; }
-.card h3 + p { margin-top: 7px; }
-.card > p + p { margin-top: 1px; color: var(--color-slate); }
-.card:has(a:focus-visible) .card-frame { transform: translateY(-4px); border-color: var(--color-festive); }
+   Phone videos on the page itself, with room around them. Four in a row on large screens,
+   three on small laptops, two on tablets and phones */
+.gallery { --cols: 4; --between: clamp(32px, calc(2.7 * var(--u)), 40px); display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: clamp(52px, calc(4.6 * var(--u)), 76px) var(--between); margin-top: 34px; }
+.card { position: relative; min-width: 0; }
+.card-frame { position: relative; border-radius: 16px; transition: transform 240ms var(--ease-out); }
+.card-frame .reel { border-radius: 16px; }
+.card-words { margin-top: 18px; font-size: 15.5px; line-height: 1.45; }
+.card h3 { font-size: clamp(23px, calc(1.8 * var(--u)), 32px); line-height: 1.12; }
+.card h3 a { text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 1.5px; text-underline-offset: 0.16em; transition: text-decoration-color 200ms ease; }
+/* As tall as a finger, also above and below the letters */
+.card:not([data-whole]) h3 { position: relative; }
+.card:not([data-whole]) h3 a::after { content: ""; position: absolute; inset: -12px 0; }
+.card h3 + p { margin-top: 6px; }
+.card-words p { color: var(--color-slate); text-wrap: balance; }
+.card-words .card-price { margin-top: 2px; color: var(--color-ink); font-weight: 600; }
+.card-use { display: inline-flex; min-height: 44px; align-items: center; margin-top: 3px; font-size: 16px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-rose); text-decoration-thickness: 2px; text-underline-offset: 5px; transition: color 200ms ease, background-color 200ms ease, transform 160ms var(--ease-out); }
+/* The whole frame opens the video */
+.card-watch { --round: 46px; position: absolute; inset: 0; display: flex; align-items: flex-end; border-radius: 16px; padding: 14px; font-size: 15.5px; font-weight: 600; }
+.card-watch > span:first-child { display: flex; height: var(--round); align-items: center; gap: 17px; border-radius: 99px; padding: 0 19px 0 calc((var(--round) - 18px) / 2); background: var(--color-paper); color: var(--color-ink); clip-path: inset(0 calc(100% - var(--round)) 0 0 round 23px); transition: clip-path 260ms var(--ease-out); }
+.card-watch svg { flex: none; }
+.card-watch:focus-visible > span:first-child { clip-path: inset(0 round 23px); }
+/* Without the button to watch it, the whole card leads to the template's page */
+.card[data-whole] h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.card[data-whole] h3 a:focus-visible { outline: 0; }
+.card[data-whole] h3 a:focus-visible::after { outline: 2px solid var(--color-ink); outline-offset: 6px; border-radius: 16px; }
 @media (hover: hover) and (pointer: fine) {
-  .card:hover .card-frame { transform: translateY(-4px); border-color: var(--color-festive); }
+  .card-frame:hover, .card[data-whole]:hover .card-frame { transform: translateY(-5px); }
+  .card-frame:hover .card-watch > span:first-child { clip-path: inset(0 round 23px); }
+  .card h3 a:hover { text-decoration-color: var(--color-rose); }
+  .card-use:hover { color: var(--color-red); }
   .chip:hover { background: var(--color-soft); }
   .chip[aria-pressed="true"]:hover { background: var(--color-wine-deep); }
   .tools select:hover, .tools-open:hover { background-color: var(--color-blush); }
 }
-/* On an occasion's page, what its last row leaves over leads to every template */
-.gallery-all { container-type: inline-size; display: grid; min-width: 180px; flex: 1 1 0; align-self: stretch; border-radius: 18px; padding: calc(1.7 * var(--u)); background: var(--color-blush); line-height: 1.02; transition: background-color 200ms ease; }
-/* The words are as large as the space allows */
-.gallery-all span { align-self: end; font-size: clamp(27px, 13.5cqw, 7.6 * var(--u)); }
-.gallery-all em { display: block; white-space: nowrap; }
-@media (hover: hover) and (pointer: fine) {
-  .gallery-all:hover { background: var(--color-soft); }
+/* Without a mouse the word is always there */
+@media (hover: none) {
+  .card-watch > span:first-child { gap: 9px; clip-path: none; }
 }
+/* After the last one: the way to all of them. In a row with a free place it is as large as a video, and otherwise a line of its own.
+   Which one it is depends on the width, so that is set below, for each number of columns */
+.gallery-end { grid-column: var(--at, 1 / -1); container-type: inline-size; }
+.gallery-end[data-spare] { display: var(--spare, none); }
+.gallery-all { display: flex; width: var(--full, max-content); min-height: 44px; aspect-ratio: var(--as, auto); align-items: flex-end; border-radius: 16px; padding: var(--room, 6px 0); background: var(--back, transparent); font-size: var(--size, 25px); line-height: 1.06; text-align: left; transition: background-color 200ms ease, color 200ms ease; }
+.gallery-all span { text-decoration: var(--under, underline); text-decoration-color: var(--color-rose); text-decoration-thickness: 2px; text-underline-offset: 0.24em; }
+.gallery-all em { display: var(--break, inline); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .gallery-all:hover { background: var(--back-on, transparent); color: var(--color-red); }
+}
+
+/* ---- Watching one, large ---- */
+.watch { width: max-content; max-width: calc(100vw - 48px); max-height: none; margin: auto; overflow: visible; border-radius: 28px; background: var(--color-paper); color: var(--color-ink); opacity: 0; transform: scale(0.97); transition: opacity 160ms ease, transform 160ms ease, overlay 160ms allow-discrete, display 160ms allow-discrete; }
+.watch[open] { opacity: 1; transform: none; transition: opacity 220ms ease, transform 300ms var(--ease-out), overlay 300ms allow-discrete, display 300ms allow-discrete; }
+.watch::backdrop { background: rgb(74 36 56 / 0.52); opacity: 0; transition: opacity 180ms ease, overlay 180ms allow-discrete, display 180ms allow-discrete; }
+.watch[open]::backdrop { opacity: 1; transition-duration: 260ms; }
+@starting-style {
+  .watch[open] { opacity: 0; transform: scale(0.97); }
+  .watch[open]::backdrop { opacity: 0; }
+}
+.watch-in { display: grid; grid-template-columns: auto 318px; gap: 48px; padding: 18px 48px 18px 18px; }
+.watch .reel { width: calc(min(100svh - 92px, 780px) * 9 / 16); }
+.watch-words { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding-block: 52px 40px; }
+.watch-words h2 { font-size: clamp(36px, 3.2vw, 48px); line-height: 1.02; }
+.watch-words p { margin-top: 12px; font-size: 16.5px; line-height: 1.5; text-wrap: pretty; }
+.watch-words h2 + p { margin-top: 18px; }
+.watch-words .watch-note { color: var(--color-slate); }
+.watch-words .btn { width: 100%; margin-top: 30px; padding-inline: 20px; }
+.watch-words .text-link { align-self: center; margin-top: 24px; font-size: 16px; }
+.watch-close, .peek-close { position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; }
+@media (hover: hover) and (pointer: fine) {
+  .watch-close:hover { background: var(--color-blush); }
+}
+
+/* The design someone has chosen: small, with its name and one link */
+.design { display: flex; align-items: center; gap: 16px; }
+.design .reel { width: 44px; flex: none; border-radius: 8px; }
+.design p { display: grid; justify-items: start; gap: 6px; font-size: 16px; line-height: 1.3; }
+.design strong { font-size: 23px; line-height: 1.1; }
+/* Beside the heading of the Templates page */
+.top-all { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 48px; }
+.top-all .design { flex: none; }
+.top-all .design p { max-width: none; margin: 0; font-size: 16px; }
 
 /* ---- An occasion's page ----
    The homepage invitation lying open: words on one side of the fold, the picture on the other */
@@ -128,33 +175,29 @@
 .crumbs ol { display: flex; margin-block: -11px; }
 .crumbs li + li::before { content: "/"; margin-inline: 9px; color: var(--color-slate); }
 .crumbs a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-decoration-color: var(--color-rose); text-decoration-thickness: 2px; text-underline-offset: 5px; transition: color 200ms ease; }
-.film { --h: clamp(400px, 100svh - 210px, 50 * var(--u)); display: grid; grid-template: "crumbs crumbs" auto "video name" auto "video facts" 1fr / auto 1fr; column-gap: calc(5.5 * var(--u)); padding-top: clamp(20px, calc(1.8 * var(--u)), 36px); }
-.film-wide { grid-template-columns: var(--wide) 1fr; column-gap: calc(3 * var(--u)); }
+/* The whole video can be seen at once: it is as tall as the window, less the header and the line above it */
+.film { --h: clamp(400px, 100svh - var(--head) - 124px, 60 * var(--u)); display: grid; grid-template: "crumbs crumbs" auto "video name" auto "video facts" 1fr / auto 1fr; column-gap: calc(5.5 * var(--u)); padding-top: clamp(20px, calc(1.8 * var(--u)), 36px); }
 .film-video { grid-area: video; align-self: start; }
-.film-upright .film-video { width: calc(var(--h) * 0.5625 + 2 * var(--pad)); }
+.film-video { width: calc(var(--h) * 9 / 16); }
+.film-video .reel { border-radius: 20px; }
 .film-name { grid-area: name; }
 .film h1 { overflow-wrap: break-word; }
-.film-wide h1 { font-size: clamp(42px, calc(4.4 * var(--u)), 84px); }
 .film .tag { margin-top: 16px; }
 .film-facts { grid-area: facts; margin-top: max(26px, 2 * var(--u)); }
 .film-facts dl > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 4px 20px; border-top: 1.5px solid var(--color-rim); padding-block: clamp(13px, calc(1.3 * var(--u)), 24px); font-size: clamp(16px, calc(1.18 * var(--u)), 20px); line-height: 1.5; }
-.film-wide .film-facts dl > div { grid-template-columns: 1fr; }
 .film-facts dt { font-weight: 600; }
 .film-facts dd { max-width: 32em; text-wrap: pretty; }
 .film-use { margin-top: 18px; }
 .need { margin-top: var(--space-head); border-top: 1.5px solid var(--color-plum); }
 .need li { border-bottom: 1.5px solid var(--color-plum); padding-block: 12px; font-family: var(--font-display); font-size: clamp(20px, calc(1.6 * var(--u)), 28px); letter-spacing: -0.01em; line-height: 1.3; }
 .stills { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
-.stills-wide { grid-template-columns: 1fr 1fr; }
-.stills-wide > :first-child { grid-column: 1 / -1; }
-.scene-slot { position: relative; overflow: hidden; border: 2px solid var(--color-plum); border-radius: 18px; background: #fff; }
+.scene-slot { position: relative; overflow: hidden; aspect-ratio: 9 / 16; border: 2px solid var(--color-plum); border-radius: 18px; background: #fff; }
 .scene-slot img { width: 100%; height: 100%; object-fit: cover; }
 .scene-slot p { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--color-wine-deep); font-size: 14px; }
-.alike { display: flex; align-items: flex-start; justify-content: space-between; gap: calc(3 * var(--u)); padding-top: var(--space-out); }
-.alike h2 { flex: none; }
+/* The heading has the first place in the row, and three designs the others */
+.alike { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: var(--between); padding-top: var(--space-out); --between: clamp(32px, calc(2.7 * var(--u)), 40px); }
 .alike h2 em { display: block; }
-.alike .gallery { --most: calc(23 * var(--u)); min-width: 0; flex: 1; }
-.alike .gallery-row { justify-content: flex-end; }
+.alike .gallery { --cols: 3; margin-top: 0; }
 
 @media (orientation: portrait) {
   .page { --side: 20px; }
@@ -173,17 +216,58 @@
   .split-late > * + * { margin-top: 0; }
   .split-late > :first-child { order: 0; }
   .need { margin-top: 28px; }
+}
+
+@media (700px <= width < 1000px) {
+  .watch-in { grid-template-columns: auto 260px; gap: 32px; padding-right: 30px; }
+  .watch .reel { width: min(46vw, (100svh - 92px) * 9 / 16); }
+}
+
+/* ---- The gallery at each width ---- */
+@media (width < 1200px) {
+  .gallery { --cols: 3; }
   .alike { display: block; }
   .alike h2 em { display: inline; }
-  .alike .gallery { --most: 100vw; margin-top: var(--space-head); }
-  .film-wide { grid-template: "crumbs" auto "name" auto "video" auto "facts" auto / 1fr; }
-  .film-wide .film-video { margin-top: 26px; }
-  .film-wide .film-facts dl > div { grid-template-columns: 9.5em 1fr; }
-  .gallery { --most: 100vw; }
+  .alike .gallery { margin-top: var(--space-head); }
+}
+@media (width < 900px) {
+  .gallery, .alike .gallery { --cols: 2; --between: 28px; }
+  /* Two in a row, so the third would stand alone */
+  .alike .card:nth-child(3) { display: none; }
+}
+/* A free place in the last row */
+@media (width >= 1200px) {
+  .gallery:not([data-full~="4"], [data-count="2"]) .gallery-end { --at: auto; --spare: block; --as: 9 / 16; --full: 100%; --room: 9cqw; --back: var(--color-blush); --back-on: var(--color-soft); --size: 15.5cqw; --break: block; --under: none; }
+}
+@media (900px <= width < 1200px) {
+  .gallery:not([data-full~="3"], [data-count="2"]) .gallery-end { --at: auto; --spare: block; --as: 9 / 16; --full: 100%; --room: 9cqw; --back: var(--color-blush); --back-on: var(--color-soft); --size: 15.5cqw; --break: block; --under: none; }
+}
+@media (width < 900px) {
+  .gallery:not([data-full~="2"]) .gallery-end { --at: auto; --spare: block; --as: 9 / 16; --full: 100%; --room: 9cqw; --back: var(--color-blush); --back-on: var(--color-soft); --size: 15.5cqw; --break: block; --under: none; }
+}
+/* One or two alone: each stands beside its words, in the same columns, so that they fill the page */
+@media (width >= 900px) {
+  .gallery:is([data-count="1"], [data-count="2"]) .card { display: grid; grid-column: span 2; grid-template-columns: subgrid; align-items: end; }
+  .gallery:is([data-count="1"], [data-count="2"]) .card-words { margin: 0; padding-bottom: 6px; font-size: 17px; }
+  .gallery:is([data-count="1"], [data-count="2"]) h3 { font-size: clamp(32px, calc(3.1 * var(--u)), 58px); line-height: 1.02; }
+  .gallery:is([data-count="1"], [data-count="2"]) h3 + p { margin-top: 14px; }
+  .gallery:is([data-count="1"], [data-count="2"]) .card-use { min-height: 52px; margin-top: 22px; border-radius: 99px; padding-inline: 24px; background: var(--color-wine); color: #fff; text-decoration: none; }
+  .gallery[data-count="1"] h3 { font-size: clamp(38px, calc(4.6 * var(--u)), 84px); }
+}
+@media (width >= 900px) and (hover: hover) and (pointer: fine) {
+  .gallery:is([data-count="1"], [data-count="2"]) .card-use:hover { background: var(--color-wine-deep); color: #fff; }
+}
+@media (width >= 1200px) {
+  .gallery[data-count="1"] .card { grid-column: span 3; }
+  .gallery[data-count="1"] .card-words { grid-column: span 2; }
+}
+/* Three columns do not divide by two, so here the page is halved */
+@media (900px <= width < 1200px) {
+  .gallery[data-count="2"] { grid-template-columns: 1.1fr 1fr 1.1fr 1fr; column-gap: 26px; }
 }
 
 @media (width < 700px) {
-  .page { --side: 20px; --pad: 7px; }
+  .page { --side: 20px; }
   .page h1 { font-size: min(46px, 12.4vw); }
   .band h2.display { font-size: min(42px, 11.4vw); }
   .top p { margin-top: 12px; }
@@ -199,18 +283,27 @@
   .found p { flex-basis: 100%; margin-bottom: 8px; line-height: 1.4; }
   .found h2 { min-height: 44px; line-height: 44px; }
 
-  /* Two upright videos side by side, and a wide one across */
-  .gallery { grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 28px 14px; }
-  .gallery-row { display: contents; }
-  .card { max-width: none; }
-  .card-wide { grid-column: 1 / -1; }
-  .card-frame { border-radius: 15px; }
-  /* The longest name fits beside another one, as it does on Create */
-  .card h3 { margin-top: 14px; padding: 0; font-size: min(21px, 5.2vw); }
-  .card-wide h3 { font-size: 27px; }
-  .gallery-all { min-width: 0; min-height: 130px; padding: 16px; }
-  .gallery-all span { font-size: clamp(20px, 18cqw, 27px); }
-  .gallery[data-paired] .gallery-all { grid-column: 1 / -1; }
+  .gallery, .alike .gallery { --between: 16px; row-gap: 38px; margin-top: 14px; }
+  .alike .gallery { margin-top: var(--space-head); }
+  .card-frame, .card-frame .reel, .card-watch, .gallery-all { border-radius: 13px; }
+  .card-words { margin-top: 13px; font-size: 14.5px; }
+  .card h3 { font-size: min(21px, 5.4vw); }
+  .card h3 + p { margin-top: 5px; }
+  .card-use { font-size: 15px; }
+  .card-watch { --round: 44px; padding: 9px; font-size: 15px; }
+
+  .watch { max-width: calc(100vw - 24px); }
+  .watch-in { grid-template-columns: 1fr; gap: 0; padding: 12px; }
+  .watch .reel { width: min(100vw - 48px, (100svh - 350px) * 9 / 16); margin-inline: auto; }
+  .watch-words { position: relative; padding: 20px 8px 8px; }
+  .watch-words h2 { padding-right: 44px; font-size: 30px; }
+  .watch-words p, .watch-words h2 + p { margin-top: 8px; font-size: 15.5px; }
+  .watch-words .btn { margin-top: 18px; }
+  .watch-words .text-link { margin-block: 18px 10px; }
+  .watch-close { top: 13px; right: -4px; }
+
+  .top-all { display: block; }
+  .top-all .design { margin-top: 20px; }
 
   .spread { min-height: 0; grid-template-columns: 1fr; padding: 6px; }
   .spread::after { inset: 6px; }
@@ -226,16 +319,14 @@
   .six svg { grid-area: 1 / 2 / 3 / 3; }
   .six .display { font-size: 29px; }
 
-  .film, .film-wide { grid-template: "crumbs" auto "name" auto "video" auto "facts" auto / 1fr; }
-  .film .film-video { width: auto; margin-top: 20px; }
-  .film-upright .film-video { justify-self: center; width: min(100%, 58svh * 0.5625 + 2 * var(--pad)); }
+  .film { grid-template: "crumbs" auto "name" auto "video" auto "facts" auto / 1fr; }
+  .film-video { justify-self: center; width: min(100%, max(380px, 100svh - 340px) * 9 / 16); margin-top: 22px; }
   .film .tag { margin-top: 12px; }
-  .film-facts dl > div, .film-wide .film-facts dl > div { grid-template-columns: 7.9em 1fr; gap: 4px 12px; }
+  .film-facts dl > div { grid-template-columns: 7.9em 1fr; gap: 4px 12px; }
   .stills { gap: 10px; }
   .scene-slot { border-radius: 15px; }
   .scene-slot p { gap: 6px; padding-inline: 12px; font-size: 13px; line-height: 1.35; text-align: center; }
   .scene-slot svg { width: 30px; height: 30px; }
-  .alike h2 em { display: inline; }
 
   /* The button stays within reach of the thumb. The footer makes room for it */
   .film-use { position: fixed; inset: auto 0 0; z-index: 10; margin: 0; border-top: 1px solid var(--color-rim); padding: 10px 20px max(10px, env(safe-area-inset-bottom)); background: var(--color-paper); }
@@ -252,5 +343,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .card .card-frame, .six svg { transform: none !important; }
-  .drawer, .drawer::backdrop { transition: none; }
+  .drawer, .drawer::backdrop, .watch, .watch[open], .watch::backdrop, .card-watch > span:first-child { transition: none; }
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { choosing } from "@/components/create/steps";
 import { OwnButton } from "@/components/header/OwnButton";
 import { VideoSlot } from "@/components/VideoSlot";
 import { sample } from "@/content/sample";
@@ -61,7 +62,7 @@ export function Hero() {
         <p className="h-lead">Choose a template, add your names, date and venue, and share the finished video on WhatsApp and Instagram.</p>
         <div className="h-buttons">
           <OwnButton>
-            <Link href="/create" className="btn-play">
+            <Link href={choosing.begin} className="btn-play">
               <Play />
               <span>Create your video</span>
             </Link>

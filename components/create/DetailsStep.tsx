@@ -1,125 +1,143 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
-import type { Field, FieldId } from "@/content/fields";
+import Link from "next/link";
+import { type RefObject, useRef } from "react";
+import { Reel } from "@/components/templates/Reel";
 import { type Language, languageOf, languages } from "@/content/languages";
 import type { Template } from "@/content/templates";
-import { type Draft, lengthOf, problemsIn, problemWith, saveDetail, saveDraft } from "./draft";
-import type { Go } from "./steps";
+import { Chapter, Tick } from "./chapters/Chapter";
+import type { Chapters } from "./chapters/useChapters";
+import { type Aim, useUnfold } from "./chapters/useUnfold";
+import { type Draft, saveDraft } from "./draft";
+import { Forgetting } from "./Forgetting";
+import { choosing } from "./steps";
+import { PHONE, useMedia } from "./useMedia";
 
-type Props = { id: string; template: Template; draft: Draft; language: Language; tried: boolean; setTried: (tried: boolean) => void; go: Go };
+type Props = {
+  template: Template;
+  draft: Draft;
+  language: Language;
+  chapters: Chapters;
+  /** The chapter that has just been finished. */
+  fresh: string | null;
+  tried: boolean;
+  /** Photos are gone after 24 hours. */
+  lost: boolean;
+  removed: boolean;
+  aim: RefObject<Aim>;
+  next: { label: string; go: () => void };
+  /** The field that is being filled in, for the highlight on the card. */
+  onAt: (field: string | null) => void;
+  onRemoved: () => void;
+};
 
-/** The form. The button that sends it stands in the preview, and on phones in the bar at the bottom. */
-export function DetailsStep({ id, template, draft, language, tried, setTried, go }: Props) {
-  /** Fields the customer has finished with. */
-  const [left, setLeft] = useState<FieldId[]>([]);
-  const form = useRef<HTMLFormElement>(null);
-  const wrong = problemsIn(template, draft.details);
-  const groups = [...new Set(template.fields.map((f) => f.group))];
+/** The invitation, filled in chapter by chapter. One is open at a time, and they can be opened in any order. */
+export function DetailsStep({ template, draft, language, chapters, fresh, tried, lost, removed, aim, next, onAt, onRemoved }: Props) {
+  const { list, open, turnTo } = chapters;
+  const phone = useMedia(PHONE);
+  const box = useRef<HTMLDivElement>(null);
+  useUnfold(box, open?.id, aim);
+  const aside = !template.photos && draft.photos.some(Boolean);
 
   return (
     <>
       <h1 className="display" tabIndex={-1}>
-        Add your <em>details</em>
+        Make it <em>yours</em>
       </h1>
-      <p className="lead">
-        For {template.name}.{" "}
-        <button type="button" className="text-link" onClick={() => go("template")}>
-          Change template
-        </button>
-      </p>
+      <div className="design">
+        <Reel key={template.slug} template={template} kind="thumb" />
+        <p>
+          <strong className="display">{template.name}</strong>
+          <Link href={choosing.change} className="text-link">
+            Change design
+          </Link>
+        </p>
+      </div>
+      <fieldset className="tongues">
+        <legend>Written in</legend>
+        <div>
+          {languages.map((l) => (
+            <label key={l.slug}>
+              <input type="radio" name="language" value={l.slug} checked={l.slug === language} disabled={!template.languages.includes(l.slug)} onChange={() => saveDraft({ language: l.slug })} />
+              <span lang={l.code}>{l.own}</span>
+              {l.own !== l.name && <span className="sr-only"> ({l.name})</span>}
+            </label>
+          ))}
+        </div>
+        {template.languages.length < languages.length && (
+          <p>
+            This template is not made in{" "}
+            {languages
+              .filter((l) => !template.languages.includes(l.slug))
+              .map((l) => l.name)
+              .join(" or ")}
+            .
+          </p>
+        )}
+        {language !== "english" && <p>Names and places appear just as you type them, so write them in {languageOf(language).name} if you like.</p>}
+      </fieldset>
+      {removed && (
+        <p role="status" className="told">
+          Everything you added has been removed from this device.
+        </p>
+      )}
+      {aside && <p className="told">This design is made without photos, so yours are set aside. They come back if you choose one that has room for them.</p>}
+
       <form
-        ref={form}
-        id={id}
-        className="form"
         noValidate
         autoComplete="off"
-        onSubmit={(e) => {
+        onSubmit={(e) => e.preventDefault()}
+        onFocus={(e) => onAt(e.target.closest<HTMLElement>("[data-field]")?.dataset.field ?? null)}
+        onBlur={() => onAt(null)}
+        onKeyDown={(e) => {
+          // Enter goes to the next field, and from the last one to the next chapter
+          const field = e.target as HTMLElement;
+          if (e.key !== "Enter" || e.nativeEvent.isComposing || !(field instanceof HTMLInputElement) || !field.classList.contains("fill")) return;
           e.preventDefault();
-          setTried(true);
-          if (wrong.length) form.current?.querySelector<HTMLElement>(`[name="${wrong[0].id}"]`)?.focus();
-          else go("preview");
+          const fields = [...field.closest(".chapter-page")!.querySelectorAll<HTMLElement>(".fill:is(input, select, textarea)")];
+          const following = fields[fields.indexOf(field) + 1];
+          if (following) following.focus();
+          else next.go();
         }}
       >
-        <fieldset>
-          <legend className="display">Language</legend>
-          <div>
-            <div className="tongues">
-              {languages.map((l) => {
-                const can = template.languages.includes(l.slug);
-                return (
-                  <label key={l.slug}>
-                    <input type="radio" name="language" value={l.slug} checked={l.slug === language} disabled={!can} onChange={() => saveDraft({ language: l.slug })} />
-                    <span>
-                      <strong lang={l.code}>{l.own}</strong>
-                      {can ? l.own !== l.name && l.name : `${l.name === l.own ? "" : `${l.name}. `}Not in this template`}
-                    </span>
-                  </label>
-                );
-              })}
-            </div>
-            {language !== "english" && <p className="hint">Names and places appear as you type them, so write them in {languageOf(language).name} if you want them read that way.</p>}
-          </div>
-        </fieldset>
-        {groups.map((group) => (
-          <fieldset key={group}>
-            <legend className="display">{group}</legend>
-            <div className="pairs">
-              {template.fields
-                .filter((f) => f.group === group)
-                .map((f) => {
-                  const value = draft.details[f.id] ?? "";
-                  const problem = problemWith(f, value);
-                  return <Entry key={f.id} f={f} value={value} language={language} problem={tried || (left.includes(f.id) && value.trim()) ? problem : ""} onLeave={() => setLeft([...left, f.id])} />;
-                })}
-            </div>
-          </fieldset>
-        ))}
-        <p className="aside">Everything you type stays in this browser tab. Nothing is sent.</p>
+        {phone && open && (
+          <ol className="marks" role="list">
+            {list.map((c) => (
+              <li key={c.id}>
+                <button type="button" aria-current={c === open ? "step" : undefined} data-done={c.done ? "" : undefined} data-wrong={tried && c.wrong ? "" : undefined} onClick={() => turnTo(c.id)}>
+                  <span data-fresh={fresh === c.id ? "" : undefined}>
+                    {c.short}
+                    {c.done && c !== open && <Tick />}
+                  </span>
+                  {c.done && <span className="sr-only">, finished</span>}
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+        <div ref={box} className="chapters" data-one={open ? "" : undefined}>
+          {list.map((c) => (
+            <Chapter
+              key={c.id}
+              chapter={c}
+              template={template}
+              draft={draft}
+              details={draft.details}
+              language={language}
+              tried={tried}
+              on={c === open}
+              fresh={fresh === c.id}
+              lost={lost}
+              next={next}
+              onOpen={() => turnTo(c.id)}
+            />
+          ))}
+        </div>
       </form>
+      <div className="kept">
+        <p>Your words stay in this browser tab.{template.photos && " Your photos stay on this device, for up to 24 hours."} Nothing is sent anywhere.</p>
+        <Forgetting onRemoved={onRemoved} />
+      </div>
     </>
-  );
-}
-
-function Entry({ f, value, language, problem, onLeave }: { f: Field; value: string; language: Language; problem: string; onLeave: () => void }) {
-  const id = useId();
-  const code = languageOf(language).code;
-  const words = f.kind === "text" || f.kind === "long";
-  const length = lengthOf(value.trim());
-  const shared = {
-    id,
-    name: f.id,
-    value,
-    "aria-required": !f.optional,
-    "aria-invalid": !!problem,
-    "aria-describedby": [`${id}-hint`, words && `${id}-limit`, problem && `${id}-problem`].filter(Boolean).join(" "),
-    onBlur: onLeave,
-  };
-  return (
-    <div className="entry" data-kind={f.kind} data-problem={problem ? "" : undefined}>
-      <label htmlFor={id}>
-        {f.label}
-        {f.optional && <span> (optional)</span>}
-      </label>
-      {words && (
-        <p id={`${id}-limit`} className="limit">
-          {length} of {f.max}
-          <span className="sr-only"> letters used</span>
-        </p>
-      )}
-      <p id={`${id}-hint`} className="hint">
-        Example: {f.example ? <span lang={code}>{f.example[code]}</span> : f.kind === "date" ? "20 Feb 2027" : "7:00 pm"}
-      </p>
-      {f.kind === "long" ? (
-        <textarea {...shared} rows={2} onChange={(e) => saveDetail(f.id, e.target.value)} />
-      ) : (
-        <input {...shared} type={words || f.kind === "number" ? "text" : f.kind} inputMode={f.kind === "number" ? "numeric" : undefined} onChange={(e) => saveDetail(f.id, e.target.value)} />
-      )}
-      {problem && (
-        <p id={`${id}-problem`} className="problem">
-          {problem}
-        </p>
-      )}
-    </div>
   );
 }

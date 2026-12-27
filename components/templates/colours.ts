@@ -11,4 +11,4 @@ const colours = [
 ];
 
 /** Every template keeps its colour, and the next one in the list always has another. */
-export const colourOf = (t: Template) => colours[Math.max(0, templates.indexOf(t)) % colours.length];
+export const colourOf = (t: Template) => colours[templates.findIndex((o) => o.slug === t.slug) % colours.length];

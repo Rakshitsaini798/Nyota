@@ -1,59 +1,52 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { type Template, videoOf } from "@/content/templates";
-import { colourOf } from "./colours";
-import { Drawing } from "./Drawing";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 /** The sound stays as the customer left it when they look at another template. */
 let loud = false;
 
-/**
- * A template's video on the Create page. Until there is one, its frame is a flat colour with a small
- * drawing for the occasion, in the real shape of the video.
- *
- * "card" plays silently while `play` is on, "stage" has play, pause and sound, and "thumb" is a still.
- */
-export function Reel({ template, kind, play = false }: { template: Template; kind: "card" | "stage" | "thumb"; play?: boolean }) {
-  const video = videoOf(template);
+type Props = { kind: "card" | "stage" | "thumb"; title: string; src: string; poster: string; play: boolean; children: ReactNode };
+
+/** The video in a Reel. If it cannot be loaded, the drawing in `children` takes its place. */
+export function Film({ kind, children, play, ...video }: Props) {
   const [failed, setFailed] = useState(false);
-  const { back, line } = colourOf(template);
+  const onFail = () => setFailed(true);
+  if (!failed) return kind === "stage" ? <Player {...video} play={play} onFail={onFail} /> : <Still {...video} onFail={onFail} />;
   return (
-    <div className="reel" data-shape={template.shape} data-kind={kind} style={{ background: back, color: line }}>
-      {video.src && !failed ? (
-        kind === "stage" ? (
-          <Player key={video.src} {...video} play={play} onFail={() => setFailed(true)} />
-        ) : (
-          <Silent key={video.src} {...video} play={play} onFail={() => setFailed(true)} />
-        )
-      ) : (
-        <>
-          <Drawing of={template.occasion} />
-          {failed && kind !== "thumb" && <p>This video could not load</p>}
-        </>
-      )}
-    </div>
+    <>
+      {children}
+      {kind !== "thumb" && <p>This video could not load</p>}
+    </>
   );
 }
 
-type Part = { title: string; src: string; poster: string; play: boolean; onFail: () => void };
+type Part = { title: string; src: string; poster: string; onFail: () => void };
 
-/** On a card: a still that plays, without sound, while the mouse is on it. */
-function Silent({ title, src, poster, play, onFail }: Part) {
+/** A still that plays, without sound, while the mouse is on it. */
+function Still({ title, src, poster, onFail }: Part) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const el = ref.current!;
-    if (play && !matchMedia("(prefers-reduced-motion: reduce)").matches) el.play().catch(() => {});
-    else if (!el.paused) {
+    const around = el.closest("[data-plays]");
+    if (!around || !matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) return;
+    const play = () => el.play().catch(() => {});
+    const rest = () => {
       el.pause();
       el.currentTime = 0;
-    }
-  }, [play]);
+    };
+    around.addEventListener("pointerenter", play);
+    around.addEventListener("pointerleave", rest);
+    return () => {
+      rest();
+      around.removeEventListener("pointerenter", play);
+      around.removeEventListener("pointerleave", rest);
+    };
+  }, []);
   return <video ref={ref} src={src} poster={poster || undefined} aria-label={title} muted loop playsInline preload={poster ? "none" : "metadata"} onError={onFail} />;
 }
 
 /** The large preview. It starts by itself, without sound, and only while it can be seen. */
-function Player({ title, src, poster, play, onFail }: Part) {
+function Player({ title, src, poster, play, onFail }: Part & { play: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [seen, setSeen] = useState(false);
   /** Loaded once it has been seen, and then kept. */

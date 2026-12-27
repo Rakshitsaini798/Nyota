@@ -1,24 +1,23 @@
 "use client";
 
+import Link from "next/link";
 import { useLayoutEffect, useRef } from "react";
+import { addressOf } from "@/components/create/steps";
 import { showDialog } from "@/components/showDialog";
 import { languageNames } from "@/content/languages";
 import { occasionOf } from "@/content/occasions";
-import { shapeOf, type Template } from "@/content/templates";
+import { priceOf, type Template } from "@/content/templates";
 import { Reel } from "./Reel";
 
 type Props = {
   /** The template being watched. It stays in place while the window fades out. */
   template: Template;
   open: boolean;
-  chosen: boolean;
-  onChoose: () => void;
-  onContinue: () => void;
   onClose: () => void;
 };
 
-/** One template's video, large, over the dimmed page, with the button to choose it beside it. */
-export function Watch({ template: t, open, chosen, onChoose, onContinue, onClose }: Props) {
+/** One template's video, large, over the dimmed page, with the button to use it beside it. */
+export function Watch({ template: t, open, onClose }: Props) {
   const box = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const el = box.current!;
@@ -30,7 +29,6 @@ export function Watch({ template: t, open, chosen, onChoose, onContinue, onClose
     <dialog
       ref={box}
       className="watch"
-      data-shape={t.shape}
       aria-labelledby="watch-name"
       // Closed by the Escape key, or by the browser
       onClose={() => box.current?.open || onClose()}
@@ -53,11 +51,14 @@ export function Watch({ template: t, open, chosen, onChoose, onContinue, onClose
           <p>
             {occasionOf(t.occasion).name}. {languageNames(t.languages)}.
           </p>
-          <p>{shapeOf(t).use}</p>
+          {priceOf(t) && <p>{priceOf(t)}</p>}
           {!t.video && <p className="watch-note">The video for this template is still to come.</p>}
-          <button type="button" className="btn btn-big" onClick={chosen ? onContinue : onChoose}>
-            {chosen ? "Continue with this template" : "Choose this template"}
-          </button>
+          <Link href={addressOf(t.slug)} className="btn btn-big" onNavigate={onClose}>
+            Use this template
+          </Link>
+          <Link href={`/templates/${t.slug}`} className="text-link" onNavigate={onClose}>
+            See all its details
+          </Link>
         </div>
       </div>
     </dialog>

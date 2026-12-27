@@ -38,7 +38,7 @@ export function Peek({ open, onClose, ...stage }: StageProps & { open: boolean; 
               ...next,
               go: () => {
                 onClose();
-                next.go?.();
+                next.go();
               },
             }
           }

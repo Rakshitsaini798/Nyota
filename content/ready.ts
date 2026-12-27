@@ -14,7 +14,8 @@ const pages: Record<string, boolean> = {
   ...Object.fromEntries(templates.map((t) => [`/templates/${t.slug}`, !t.placeholder])),
   "/occasions": true,
   ...Object.fromEntries(occasions.map((o) => [`/occasions/${o.slug}`, real(templates.filter((t) => t.occasion === o.slug))])),
-  "/create": true,
+  // Without a template in the address, it leads to the templates
+  "/create": false,
   "/how-it-works": true,
   "/faq": !!(details.deliveryTime && details.freeChanges && details.refundRule),
   "/contact": !!(details.whatsapp || details.email),

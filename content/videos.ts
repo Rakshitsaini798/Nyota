@@ -5,16 +5,15 @@
  * for example  src: "/videos/hero.mp4". That is all that is needed.
  *
  * `poster` is optional: a still shown while the video loads.
- * `ratio` is "9:16" (upright) or "16:9" (wide) and reserves the right space.
+ * Every video on this website is made for phones: 1080 x 1920 pixels, or the same shape in another size.
  */
 export type Video = {
   title: string;
   src: string;
   poster: string;
-  ratio: "9:16" | "16:9";
 };
 
 export const videos = {
-  hero: { title: "Hero video", src: "", poster: "", ratio: "9:16" },
-  personalise: { title: "Personalised video", src: "", poster: "", ratio: "9:16" },
+  hero: { title: "Hero video", src: "", poster: "" },
+  personalise: { title: "Personalised video", src: "", poster: "" },
 } satisfies Record<string, Video>;

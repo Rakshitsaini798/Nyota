@@ -4,10 +4,11 @@ import { Create } from "@/components/create/Create";
 import { Wait } from "@/components/create/Wait";
 import "@/components/pages.css";
 import "@/components/create/create.css";
+import "@/components/create/details.css";
 import { brand } from "@/content/brand";
 import { meta } from "@/content/meta";
 
-export const metadata = meta("/create", "Create your invitation video", "Choose a template, add your names, date and venue in English, Hindi or Marathi, and see them on a sample invitation.");
+export const metadata = meta("/create", "Create your invitation video", "Add your names, date, venue and photos in English, Hindi or Marathi, and see them on a sample invitation.");
 
 const links = [
   ["FAQ", "/faq"],

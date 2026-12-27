@@ -1,9 +1,8 @@
-/* eslint-disable @next/next/no-img-element -- template pictures of unknown size, already the right shape */
-import type { Video } from "@/content/videos";
+/* eslint-disable @next/next/no-img-element -- template pictures of unknown size, already 9:16 like the video */
 
 /** One still picture from a template's video. Empty until the template has one. */
-export const SceneSlot = ({ src, name, n, ratio }: { src: string; name: string; n: number; ratio: Video["ratio"] }) => (
-  <div className="scene-slot" style={{ aspectRatio: ratio.replace(":", " / ") }}>
+export const SceneSlot = ({ src, name, n }: { src: string; name: string; n: number }) => (
+  <div className="scene-slot">
     {src ? (
       <img src={src} alt={`Scene ${n} of ${name}`} loading="lazy" />
     ) : (

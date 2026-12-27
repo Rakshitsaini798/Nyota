@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { occasions } from "@/content/occasions";
 import { Play } from "../art";
+import { choosing } from "../create/steps";
 import { Logo } from "../Logo";
 import { showDialog } from "../showDialog";
 import { isCurrent, pages } from "./pages";
@@ -71,7 +72,7 @@ export function PhoneMenu({ path }: { path: string }) {
             ))}
           </ul>
         </nav>
-        <Link href="/create" className="btn-play menu-create" onNavigate={close}>
+        <Link href={choosing.begin} className="btn-play menu-create" onNavigate={close}>
           <Play />
           Create your video
         </Link>

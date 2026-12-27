@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Play } from "@/components/art";
+import { choosing } from "@/components/create/steps";
 import { hindi, marathi } from "@/components/deva";
 import { Guide } from "@/components/help/Guide";
 import { HelpShell } from "@/components/help/HelpShell";
@@ -16,8 +17,8 @@ export const metadata = meta(
 );
 
 const steps = [
-  ["Choose a template", "Look through the designs for your occasion. Each one shows its video shape and the languages it is made in."],
-  ["Add your details", "Type the names, date, time and venue once. If you change your template later, they are still there."],
+  ["Choose a template", "Look through the designs for your occasion, watch the ones you like, and press “Use this template” on your favourite."],
+  ["Add your details", "Type the names, date, time and venue once, and add your own photos if you like. You can change the design later, and everything stays."],
   ["Preview", "See your words on a sample invitation, then read them once more in large type. It shows the layout, not the final video."],
   ["Review", "Check everything in one list. “Edit” takes you straight to the line you want to change."],
 ] as const;
@@ -46,7 +47,7 @@ export default function Page() {
             <b aria-hidden="true">{steps.length + 1}</b>
             <h2 className="display">Receive and share</h2>
             <p className="tag">Not open yet</p>
-            <p>Ordering is still being built. The finished video is meant for WhatsApp and Instagram, so guests can watch it on their phones.</p>
+            <p>Ordering is still being built. The finished video is made for phones, ready for WhatsApp and Instagram.</p>
           </li>
         </ol>
       </section>
@@ -99,7 +100,7 @@ export default function Page() {
             Try it with <em>your own names</em>
           </h2>
           <p>You can choose, fill in, preview and review today.</p>
-          <Link href="/create" className="btn-play">
+          <Link href={choosing.begin} className="btn-play">
             <Play />
             <span>Create your video</span>
           </Link>

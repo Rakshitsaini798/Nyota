@@ -6,22 +6,22 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { showDialog } from "@/components/showDialog";
 import { languageNames, languages, languageOf } from "@/content/languages";
 import { occasionOf, occasions, type OccasionSlug } from "@/content/occasions";
-import { shapeOf, shapes, styles, type Template, templates } from "@/content/templates";
+import { styles, type Template, templates } from "@/content/templates";
 import { Gallery } from "./Gallery";
+import { Top } from "./Top";
 
-type Key = "occasion" | "language" | "style" | "shape";
+type Key = "occasion" | "language" | "style";
 type Filter = { key: Key; name: string; any: string; options: [value: string, name: string][]; has: (t: Template, value: string) => boolean };
 
 const filters: Filter[] = [
   { key: "occasion", name: "Occasion", any: "Any occasion", options: occasions.map((o) => [o.slug, o.name]), has: (t, v) => t.occasion === v },
   { key: "language", name: "Language", any: "Any language", options: languages.map((l) => [l.slug, l.name]), has: (t, v) => (t.languages as string[]).includes(v) },
   { key: "style", name: "Style", any: "Any style", options: styles.map((s) => [s.toLowerCase(), s]), has: (t, v) => t.style.toLowerCase() === v },
-  { key: "shape", name: "Video shape", any: "Any shape", options: shapes.map((s) => [s.slug, `${s.name}, ${s.ratio}`]), has: (t, v) => shapeOf(t).slug === v },
 ];
 
 const words = (t: Template) => {
   const o = occasionOf(t.occasion);
-  return [t.name, o.name, o.one, o.line, languageNames(t.languages), ...t.languages.map((l) => languageOf(l).own), t.style, shapeOf(t).name].join(" ").toLowerCase();
+  return [t.name, o.name, o.one, o.line, languageNames(t.languages), ...t.languages.map((l) => languageOf(l).own), t.style].join(" ").toLowerCase();
 };
 
 /** The web address holds the filters, so the back button, a refresh and a shared link all bring them back. */
@@ -35,11 +35,22 @@ function go(changes: Partial<Record<Key | "q", string>>, how: "pushState" | "rep
   if (next !== location.search) history[how](null, "", next || location.pathname);
 }
 
+const everything = (
+  <span>
+    See all <em>{templates.length} templates</em>
+  </span>
+);
 const count = (n: number) => `${n} ${n === 1 ? "template" : "templates"}`;
 
-/** The templates of one occasion (`only`), or all of them with search and every filter. */
+/** The templates of one occasion (`only`), or all of them with their heading, search and every filter. */
 export function Browse({ only }: { only?: OccasionSlug }) {
-  return <List only={only} search={useSearchParams().toString()} />;
+  const params = useSearchParams();
+  return (
+    <>
+      {!only && <Top to={params.get("to")} />}
+      <List only={only} search={params.toString()} />
+    </>
+  );
 }
 
 /** `search` is the part of the address after "?". The page is made in advance without one. */
@@ -66,7 +77,7 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
   const clear = () => {
     clearTimeout(typing.current);
     if (box.current) box.current.value = "";
-    go({ q: "", occasion: "", language: "", style: "", shape: "" });
+    go({ q: "", occasion: "", language: "", style: "" });
   };
 
   // The search box follows the address, except while someone is typing in it
@@ -159,13 +170,20 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
           list={list}
           // Only the first set comes up as the page is scrolled. After that, changes are at once
           rise={search === first}
+          only={!!only}
+          // With filters on, "Clear filters" is above the gallery already
+          spare={!only}
           end={
-            only && (
+            only ? (
               <Link href="/templates" className="gallery-all display">
-                <span>
-                  See all <em>{templates.length} templates</em>
-                </span>
+                {everything}
               </Link>
+            ) : (
+              list.length < all.length && (
+                <button type="button" className="gallery-all display" onClick={clear}>
+                  {everything}
+                </button>
+              )
             )
           }
         />

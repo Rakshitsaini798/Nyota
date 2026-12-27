@@ -1,7 +1,7 @@
 import { useSearchParams } from "next/navigation";
 import { templateOf } from "@/content/templates";
-import { problemsIn, useDraft } from "./draft";
-import { type Step, steps } from "./steps";
+import { begun, photoProblem, problemsIn, useDraft } from "./draft";
+import { addressOf, type Step, steps } from "./steps";
 
 /**
  * Where the customer is on the Create page. The address says which step is open, so the browser's
@@ -14,20 +14,22 @@ export function useWhere() {
   const asked = params.get("template");
   /** The template in the address. */
   const named = templateOf(asked);
-  const wanted: Step = steps.find((s) => s.slug === (params.get("step") ?? "details"))?.slug ?? "details";
-  // On the first step, the one chosen earlier in this tab counts too
-  const template = named ?? templateOf(draft.template);
-  const ready = !!template && !problemsIn(template, draft.details).length;
-  const step: Step = !named ? "template" : ready || wanted === "template" ? wanted : "details";
+  // Without one, the invitation that was begun earlier in this tab can go on
+  const template = named ?? (begun(draft) ? templateOf(draft.template) : undefined);
+  const ready = !!template && !problemsIn(template, draft.details).length && !photoProblem(template, draft);
+  const wanted = steps.find((s) => s.slug === params.get("step"))?.slug;
+  const step: Step = (ready && named && wanted) || "details";
   return {
     draft,
     template,
     step,
     /** The last step that can be opened now: 0 is the first. */
-    reach: !template ? 0 : ready ? 3 : 1,
+    reach: ready ? steps.length - 1 : 0,
+    /** No template in the address, so there is no step to show. */
+    lost: !named,
     /** The address asks for a template that does not exist. */
     missing: !!asked && !named,
-    /** The address asks for a step that cannot be shown yet. */
-    early: !!named && wanted !== step,
+    /** The right address, where the one that was opened asks for a step that cannot be shown. */
+    better: named && params.get("step") && wanted !== step ? addressOf(named.slug, step) : null,
   };
 }

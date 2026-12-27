@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { addressOf } from "@/components/create/steps";
 import { FaqLink } from "@/components/FaqLink";
 import { OwnButton } from "@/components/header/OwnButton";
 import { PageShell } from "@/components/PageShell";
-import { Gallery } from "@/components/templates/Gallery";
+import { Card } from "@/components/templates/Card";
+import { Reel } from "@/components/templates/Reel";
 import { SceneSlot } from "@/components/templates/SceneSlot";
-import { VideoSlot } from "@/components/VideoSlot";
 import { partsOf } from "@/content/fields";
 import { languageNames } from "@/content/languages";
 import { meta } from "@/content/meta";
 import { occasionOf } from "@/content/occasions";
-import { priceOf, related, shapeOf, templateOf, templates, videoOf } from "@/content/templates";
+import { priceOf, related, templateOf, templates } from "@/content/templates";
 
 // Every template is a finished page made in advance, so there is no loading state to show
 export const instant = false;
@@ -34,10 +35,9 @@ export default async function Page({ params }: Props) {
   const t = templateOf((await params).slug);
   if (!t) notFound();
   const occasion = occasionOf(t.occasion);
-  const shape = shapeOf(t);
   return (
     <PageShell className="detail">
-      <section className={`band band-top band-end film film-${shape.slug}`}>
+      <section className="band band-top band-end film">
         <nav aria-label="Breadcrumb" className="crumbs">
           <ol role="list">
             <li>
@@ -53,9 +53,7 @@ export default async function Page({ params }: Props) {
           {t.placeholder && <p className="tag">Placeholder name and video</p>}
         </div>
         <div className="film-video">
-          <div className="card-frame">
-            <VideoSlot video={videoOf(t)} label="Template video" />
-          </div>
+          <Reel template={t} kind="stage" />
         </div>
         <div className="film-facts">
           <dl>
@@ -68,10 +66,8 @@ export default async function Page({ params }: Props) {
               <dd>{languageNames(t.languages)}</dd>
             </div>
             <div>
-              <dt>Video shape</dt>
-              <dd>
-                {shape.name}, {shape.ratio}. {shape.use}
-              </dd>
+              <dt>Made for</dt>
+              <dd>Phones, ready for WhatsApp and Instagram</dd>
             </div>
             <div>
               <dt>You can change</dt>
@@ -91,7 +87,7 @@ export default async function Page({ params }: Props) {
           </dl>
           <div className="film-use">
             <OwnButton>
-              <Link href={`/create?template=${t.slug}`} className="btn btn-big">
+              <Link href={addressOf(t.slug)} className="btn btn-big">
                 Use this template
               </Link>
             </OwnButton>
@@ -112,9 +108,9 @@ export default async function Page({ params }: Props) {
             <li>The language you want it in</li>
           </ul>
         </div>
-        <div className={`stills stills-${shape.slug}`} role="group" aria-label="Scenes from the video" data-rise="">
+        <div className="stills" role="group" aria-label="Scenes from the video" data-rise="">
           {t.scenes.map((src, i) => (
-            <SceneSlot key={i} src={src} name={t.name} n={i + 1} ratio={t.shape} />
+            <SceneSlot key={i} src={src} name={t.name} n={i + 1} />
           ))}
         </div>
       </section>
@@ -123,7 +119,11 @@ export default async function Page({ params }: Props) {
         <h2 id="alike" className="display" data-rise="">
           More <em>like this</em>
         </h2>
-        <Gallery list={related(t)} rise />
+        <ul role="list" className="gallery">
+          {related(t).map((o) => (
+            <Card key={o.slug} t={o} rise />
+          ))}
+        </ul>
       </section>
     </PageShell>
   );

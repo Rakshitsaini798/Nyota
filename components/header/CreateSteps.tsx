@@ -17,7 +17,7 @@ export function StepsHere({ tell }: { tell: (state: StepsState) => void }) {
   return null;
 }
 
-/** The four steps of the Create page, in the place of the menu and with the same highlight. */
+/** The three steps of the Create page, in the place of the menu and with the same highlight. */
 export function CreateSteps({ step, reach, template, on }: StepsState & { on: boolean }) {
   const { box, shape } = useGlide(on ? step : null, pill);
   const now = steps.findIndex((s) => s.slug === step);
@@ -43,7 +43,7 @@ export function CreateSteps({ step, reach, template, on }: StepsState & { on: bo
             );
             return (
               <li key={s.slug} data-option={s.slug} data-state={i < now ? "done" : i === now ? "now" : undefined}>
-                {i !== now && i <= reach ? (
+                {template && i !== now && i <= reach ? (
                   <button type="button" onClick={() => history.pushState(null, "", addressOf(template, s.slug))}>
                     {inside}
                   </button>

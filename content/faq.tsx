@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Detail } from "@/components/Detail";
+import { choosing } from "@/components/create/steps";
 import { languageNames, languages } from "./languages";
 import { priceOf, templates } from "./templates";
 
@@ -19,8 +20,8 @@ export const faq: { name: string; questions: Question[] }[] = [
         q: "How do I make an invitation video?",
         a: (
           <>
-            Choose a template, type your details, preview them on a sample invitation and review everything in one list. That is as far as you can go today: ordering is not open yet.{" "}
-            <Link href="/how-it-works">See every step</Link>
+            Choose a design in <Link href={choosing.begin}>Templates</Link> and press “Use this template”. Then add your details, preview them on a sample invitation and review everything in one list.
+            That is as far as you can go today: ordering is not open yet. <Link href="/how-it-works">See every step</Link>
           </>
         ),
       },
@@ -30,9 +31,9 @@ export const faq: { name: string; questions: Question[] }[] = [
         a: "Yes. While you type, your words appear on a sample invitation for your occasion. It shows the layout and the language. It is not the final video.",
       },
       {
-        id: "video-shape",
-        q: "Should I choose an upright or a wide video?",
-        a: "Upright (9:16) fills a phone screen, so it suits WhatsApp and Instagram Stories. Wide (16:9) fits a television or laptop, and plays sideways on a phone. Every template shows its shape.",
+        id: "sharing",
+        q: "How will my guests watch it?",
+        a: "On their phones. Every video fills the screen of a phone held upright, and is ready for WhatsApp and Instagram.",
       },
     ],
   },
@@ -61,10 +62,11 @@ export const faq: { name: string; questions: Question[] }[] = [
       },
       {
         id: "my-details",
-        q: "What happens to the details I type?",
+        q: "What happens to my details and photos?",
         a: (
           <>
-            They stay in your browser tab. They are not sent to us, and they are never put in the web address. Closing the tab clears them. <Link href="/privacy">Read about your privacy</Link>
+            They stay on your device and are not sent to us. What you type is cleared when you close the tab. Photos are deleted after 24 hours, or as soon as you press “Remove all my details”.{" "}
+            <Link href="/privacy">Read about your privacy</Link>
           </>
         ),
       },
@@ -76,8 +78,8 @@ export const faq: { name: string; questions: Question[] }[] = [
       { id: "delivery-time", q: "How long will my video take?", a: <Detail of="deliveryTime" /> },
       {
         id: "change-details",
-        q: "Can I change my template or details?",
-        a: "Yes, as often as you like while the tab is open. Go back to any step, or press “Edit” next to a line. If you choose another template, the details you have typed are kept.",
+        q: "Can I change my design or details?",
+        a: "Yes, as often as you like while the tab is open. Press “Change design” above your details, or “Edit” next to a line. Everything you have filled in is kept. If the new design has room for fewer photos, you choose which ones stay.",
       },
       { id: "changes-after-delivery", q: "Can I ask for changes after I get my video?", a: <Detail of="freeChanges" /> },
     ],

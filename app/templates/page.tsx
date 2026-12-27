@@ -12,12 +12,6 @@ export default function Page() {
   return (
     <PageShell>
       <section className="band band-top band-end">
-        <div className="top">
-          <h1 className="display">
-            All <em>templates</em>
-          </h1>
-          <p>Find a design for your occasion, then make it yours with your names, date and venue.</p>
-        </div>
         <BrowsePart />
       </section>
     </PageShell>

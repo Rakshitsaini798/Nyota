@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Newsreader } from "next/font/google";
 import { Suspense } from "react";
+import { Forget } from "@/components/Forget";
 import { SiteHeader } from "@/components/header/SiteHeader";
 import { brand } from "@/content/brand";
 import "./globals.css";
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <script dangerouslySetInnerHTML={{ __html: 'try{if(sessionStorage.getItem("nyota-hero"))document.documentElement.dataset.seen=""}catch{}' }} />
           <SiteHeader />
           {children}
+          <Forget />
         </body>
       </html>
     </Suspense>

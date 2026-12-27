@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Play } from "@/components/art";
+import { choosing } from "@/components/create/steps";
 import { Envelope } from "./Envelope";
 
 export function Closing() {
@@ -10,7 +11,7 @@ export function Closing() {
           Ready to make <em>yours?</em>
         </h2>
         <p>Pick a template, add your details and send the finished video to your guests.</p>
-        <Link href="/create" className="btn-play">
+        <Link href={choosing.begin} className="btn-play">
           <Play />
           <span>Create your video</span>
         </Link>

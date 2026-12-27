@@ -5,8 +5,9 @@ import { and, withExamples, writeInvitation } from "@/content/invitation";
 import { occasionOf } from "@/content/occasions";
 
 const fields: Field[] = fieldsFor.weddings;
+const example = (id: Field["id"]) => fields.find((f) => f.id === id)!.example!.en;
 // The same examples and the same words as in Create, so this never promises more than Create does
-const typed = withExamples(fields, { place: fields.find((f) => f.id === "place")!.example!.en }, "en");
+const typed = withExamples(fields, { family1: example("family1"), family2: example("family2"), place: example("place") }, "en");
 const w = writeInvitation({ occasion: "weddings", fields }, typed, "en");
 const label = (id: Field["id"]) => fields.find((f) => f.id === id)!.label;
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { type MouseEvent, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { Play } from "../art";
+import { addressOf, choosing } from "../create/steps";
 import { Logo } from "../Logo";
 import { CreateSteps, StepsHere, type StepsState } from "./CreateSteps";
 import { MainMenu } from "./MainMenu";
@@ -50,14 +51,14 @@ const letGo = (e: MouseEvent) => {
  *
  *   homepage        the menu, and a quiet link until the hero's own button has left the screen
  *   template page   the menu, and "Use this template" once the page's own button is out of view
- *   Create          the four steps, and "Save and exit"
- *   the others      the menu, and "Create your video"
+ *   Create          the three steps, and "Save and exit"
+ *   the others      the menu, and "Create your video", which begins with choosing a design
  */
 export function Header({ path }: { path: string }) {
   const float = useFloat();
   useMoved(path);
   const [open, setOpen] = useState(false);
-  const [steps, setSteps] = useState<StepsState>({ step: "template", reach: 0 });
+  const [steps, setSteps] = useState<StepsState>({ step: "details", reach: 0 });
   const own = useOwnButton();
 
   const creating = path === "/create";
@@ -84,7 +85,7 @@ export function Header({ path }: { path: string }) {
             )}
           </div>
           <div className="head-end">
-            <Link href={use ? `/create?template=${template}` : "/create"} className="btn-play head-create" data-on={on(!creating)} data-quiet={on(quiet)}>
+            <Link href={use ? addressOf(template) : choosing.begin} className="btn-play head-create" data-on={on(!creating)} data-quiet={on(quiet)}>
               <Play />
               <span className="head-words">
                 <span data-on={on(!use)}>

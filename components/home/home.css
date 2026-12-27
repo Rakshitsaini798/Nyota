@@ -15,25 +15,24 @@
 .occ { --foot: calc(min(100svh, 62 * var(--k)) - 62.5 * var(--k) + 104px); padding-block: max(0px, calc(var(--space-in) + var(--space-out) - var(--foot))) var(--space-out); scroll-margin-top: -40px; }
 
 /* ---- Featured templates ----
-   The main video on the left; the heading and the two upright ones fill the space beside it */
-.tpl { display: grid; grid-template-columns: var(--wide) 1fr 1fr; grid-template-rows: auto 1fr auto; column-gap: var(--gap); background: var(--color-blush); }
-.tpl ul { display: contents; }
-.tpl h2 { grid-area: 1 / 2 / 2 / 4; margin-top: 0.02em; }
+   Three phone videos on one line, the first one larger, beside the heading */
+.tpl { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto; column-gap: calc(4 * var(--u)); background: var(--color-blush); }
+.tpl h2 { margin-top: 0.02em; }
 .tpl h2 em { display: block; }
-.tpl li { position: relative; grid-row: 2 / 4; align-self: end; margin-top: var(--space-head); }
-.tpl li:nth-child(1) { grid-area: 1 / 1 / 3 / 2; align-self: start; margin-top: 0; }
-.tpl-frame { border: 2px solid var(--color-plum); border-radius: 18px; padding: 8px; background: #fff; transition: transform 220ms var(--ease-out), border-color 220ms ease; }
-.tpl-frame > div { border-radius: 10px; }
-.tpl h3 { margin-top: 16px; font-size: max(20px, calc(1.75 * var(--u))); line-height: 1.1; }
-.tpl li:first-child h3 { font-size: max(24px, calc(3 * var(--u))); }
+/* --t is how tall the first one is: as much as the window has room for, with its name */
+.tpl ul { --t: max(360px, min(41 * var(--u), 100svh - 180px)); display: grid; grid-area: 1 / 2 / 3 / 3; grid-template-columns: calc(var(--t) * 9 / 16) repeat(2, calc(var(--t) * 0.76 * 9 / 16)); align-items: end; column-gap: calc(2.4 * var(--u)); }
+.tpl li { position: relative; min-width: 0; }
+.tpl-frame { transition: transform 220ms var(--ease-out); }
+.tpl-frame .reel { border-radius: 18px; }
+.tpl h3 { margin-top: 18px; font-size: max(20px, calc(1.8 * var(--u))); line-height: 1.1; }
 .tpl h3 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .tpl h3 a:focus-visible { outline: 0; }
 .tpl h3 a:focus-visible::after { outline: 2px solid var(--color-ink); outline-offset: 6px; border-radius: 18px; }
 .tpl li > p { margin-top: 5px; font-size: 15px; line-height: 1.4; }
-.tpl-more { grid-area: 3 / 1; display: flex; flex-wrap: wrap; align-items: center; align-self: end; gap: 12px 24px; margin-top: 24px; font-size: 15px; }
-.tpl li:has(a:focus-visible) .tpl-frame { transform: translateY(-4px); border-color: var(--color-festive); }
+.tpl-more { grid-area: 2 / 1; display: grid; justify-items: start; gap: 14px; font-size: 15px; }
+.tpl li:has(a:focus-visible) .tpl-frame { transform: translateY(-4px); }
 @media (hover: hover) and (pointer: fine) {
-  .tpl li:hover .tpl-frame { transform: translateY(-4px); border-color: var(--color-festive); }
+  .tpl li:hover .tpl-frame { transform: translateY(-4px); }
 }
 
 /* ---- How it works ----
@@ -95,18 +94,12 @@
   .occ { --foot: calc(100svh - 78.5 * min(2.55vw, 1.2svh)); }
 }
 
-/* Tablets and small windows: the three videos in one row of equal height */
+/* Tablets and small windows: the heading above, and the three across the page */
 @media (width < 1100px) {
-  .tpl { --f: calc((100% - 92px) * 0.19378 + 20px); grid-template-columns: 1fr var(--f) var(--f); grid-template-rows: none; column-gap: 16px; }
-  .tpl h2 { grid-area: 1 / 1 / 2 / 4; margin-bottom: var(--space-head); }
+  .tpl { display: block; }
   .tpl h2 em { display: inline; }
-  .tpl li, .tpl li:nth-child(1) { grid-area: 2 / auto; align-self: start; margin-top: 0; }
-  .tpl-more { grid-area: 3 / 1 / 4 / 4; margin-top: 28px; }
-}
-/* Here the large name and the small ones stand beside each other, so they share a line */
-@media (700px <= width < 1100px) {
-  .tpl { --less: calc(max(24px, 3 * var(--u)) - max(20px, 1.75 * var(--u))); }
-  .tpl li:not(:first-child) h3 { margin-top: calc(16px + 0.78 * var(--less)); padding-bottom: calc(0.32 * var(--less)); }
+  .tpl ul { margin-top: var(--space-head); grid-template-columns: 1.32fr 1fr 1fr; column-gap: 28px; }
+  .tpl-more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 36px; }
 }
 @media (width < 1000px) {
   .how ol { --col: 28px; }
@@ -125,13 +118,16 @@
   .occ, .tpl, .how, .own, .end { padding-inline: 20px; }
   :is(.occ, .tpl, .how, .own, .end) h2 { font-size: 13.2vw; }
 
-  .tpl { grid-template-columns: 1fr 1fr; gap: 28px 14px; }
-  .tpl h2 { grid-area: 1 / 1 / 2 / 3; margin-bottom: calc(var(--space-head) - 28px); }
+  /* The large one stands beside its name, and the two others share the row below */
   .tpl h2 em { display: block; }
-  .tpl li { grid-area: 3 / auto; }
-  .tpl li:nth-child(1) { grid-area: 2 / 1 / 3 / 3; }
-  .tpl h3 { margin-top: 14px; font-size: min(21px, 5.2vw); }
-  .tpl-more { grid-area: 4 / 1 / 5 / 3; margin-top: 0; }
+  .tpl ul { grid-template-columns: 1fr 1fr; gap: 32px 16px; }
+  .tpl li:first-child { display: grid; grid-column: 1 / -1; grid-template: 1fr auto auto / 58fr 42fr; column-gap: 18px; }
+  .tpl li:first-child .tpl-frame { grid-row: 1 / 4; }
+  .tpl li:first-child h3 { grid-row: 2; margin: 0; font-size: min(32px, 8.4vw); line-height: 1.02; }
+  .tpl li:first-child > p { grid-row: 3; margin: 8px 0 4px; }
+  .tpl-frame .reel { border-radius: 14px; }
+  .tpl h3 { margin-top: 13px; font-size: min(21px, 5.4vw); }
+  .tpl-more { margin-top: 30px; }
 
   /* The timeline turns and runs down the left side */
   .how-lead { margin-top: 10px; }

@@ -5,28 +5,28 @@ import type { Video } from "@/content/videos";
 
 type Props = {
   video: Video;
-  /** What the empty slot says, e.g. "Hero video". The ratio is added. */
+  /** What the empty slot says, e.g. "Hero video". */
   label: string;
   className?: string;
 };
 
 /**
- * One video frame. Empty until the video has a `src`; the space is reserved
- * either way, so nothing moves when a video is added.
+ * One video frame, 9:16 like every video of Nyota. Empty until the video has a `src`;
+ * the space is reserved either way, so nothing moves when a video is added.
  */
 export function VideoSlot({ video, label, className = "" }: Props) {
   const [failed, setFailed] = useState(false);
   const empty = !video.src || failed;
 
   return (
-    <div className={`relative w-full overflow-hidden rounded-xl border border-rim bg-blush ${className}`} style={{ aspectRatio: video.ratio.replace(":", " / ") }}>
+    <div className={`relative aspect-9/16 w-full overflow-hidden rounded-xl border border-rim bg-blush ${className}`}>
       {empty ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-3 text-center">
           <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="var(--color-wine-deep)" aria-hidden="true">
             <circle cx="24" cy="24" r="23" strokeWidth="1" />
             <path d="M20 16.5L32 24L20 31.5Z" strokeWidth="1.25" strokeLinejoin="round" />
           </svg>
-          <p className="text-[13px] leading-snug text-balance text-wine-deep">{failed ? "This video could not load" : `${label}, ${video.ratio}`}</p>
+          <p className="text-[13px] leading-snug text-balance text-wine-deep">{failed ? "This video could not load" : label}</p>
         </div>
       ) : (
         <Player key={video.src} video={video} onFail={() => setFailed(true)} />
