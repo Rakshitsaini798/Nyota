@@ -10,15 +10,16 @@ type Props = {
   note: string;
   /** Opens the large preview, from the thumbnail and the words. */
   onLook: () => void;
-  /** The button to go on. Without one, the bar offers the card. */
+  /** The button to go on. Without one, the bar offers the card, or the story of several events. */
   next: Next;
+  story: boolean;
 };
 
 /**
  * Phones and tablets: the floating bar at the bottom, with the large preview and the button to go on.
  * It keeps its own place at the end of the page, so it never covers the last row or the footer.
  */
-export const Dock = ({ template, name, note, onLook, next }: Props) => (
+export const Dock = ({ template, name, note, onLook, next, story }: Props) => (
   <div className="dock">
     <div className="dock-in">
       <button type="button" className="dock-look" aria-haspopup="dialog" onClick={onLook}>
@@ -35,7 +36,7 @@ export const Dock = ({ template, name, note, onLook, next }: Props) => (
         </button>
       ) : (
         <button type="button" className="btn btn-line" onClick={onLook}>
-          See card
+          {story ? "See story" : "See card"}
         </button>
       )}
     </div>

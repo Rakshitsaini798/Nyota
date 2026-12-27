@@ -1,6 +1,6 @@
 /**
- * The six occasions, in the order of the folding invitation.
- * `line` is the short text on the homepage panels, `intro` opens the occasion's own page
+ * The four events, in the order of the folding invitation on the homepage.
+ * `line` is the short text on the homepage panels, `intro` opens the event's own page
  * and `about` is what Google and link previews show for it.
  */
 export const occasions = [
@@ -8,8 +8,8 @@ export const occasions = [
     slug: "weddings",
     name: "Weddings",
     one: "Wedding",
-    line: "From the haldi to the reception.",
-    intro: "One video for the whole guest list, from the haldi to the reception. Both names and both families have their place in it.",
+    line: "The day everyone has been waiting for.",
+    intro: "One video for the whole guest list, with both names and both families in it, and the day, the time and the place.",
     about: "Wedding invitation videos with both names, both families, the date and the venue. Made to share on WhatsApp and Instagram.",
   },
   {
@@ -21,36 +21,20 @@ export const occasions = [
     about: "Engagement and ring ceremony invitation videos. Add both names, the date and the venue, then share with both families.",
   },
   {
-    slug: "birthdays",
-    name: "Birthdays",
-    one: "Birthday",
-    line: "From the first to the sixtieth.",
-    intro: "For a first birthday or a sixtieth. Add a name, an age if you want it shown, and where the cake will be cut.",
-    about: "Birthday invitation videos for children and grown-ups. Add the name, age, date and venue, and send it to your guests.",
+    slug: "haldi",
+    name: "Haldi",
+    one: "Haldi",
+    line: "Turmeric, marigolds and laughter.",
+    intro: "Call everyone close to the haldi. Invite for the two of you together, or for one of you, if each family holds its own.",
+    about: "Haldi ceremony invitation videos, for the couple or for one of them. Add the names, the date and the venue, and send it to family and friends.",
   },
   {
-    slug: "parties",
-    name: "Parties",
-    one: "Party",
-    line: "Diwali nights and reunions.",
-    intro: "Diwali evenings, reunions and dinners at home. Give the party a name and tell people when to arrive.",
-    about: "Party invitation videos for Diwali evenings, reunions and get-togethers. Add your party's name, the date and the place.",
-  },
-  {
-    slug: "housewarmings",
-    name: "Housewarmings",
-    one: "Housewarming",
-    line: "Griha pravesh, and the first chai.",
-    intro: "Call family and neighbours to the griha pravesh. The new address is in the video, so nobody loses their way.",
-    about: "Housewarming and griha pravesh invitation videos. Add your family's name, the date, the time and your new address.",
-  },
-  {
-    slug: "anniversaries",
-    name: "Anniversaries",
-    one: "Anniversary",
-    line: "One year together, or fifty.",
-    intro: "One year together, or fifty. Add both names and the years, and tell everyone where to meet.",
-    about: "Anniversary invitation videos. Add both names, the years together, the date and the venue, and share it with everyone.",
+    slug: "receptions",
+    name: "Receptions",
+    one: "Reception",
+    line: "An evening with everyone you love.",
+    intro: "For the evening when everyone comes to wish you well. Tell your guests when it starts and where the lights are on.",
+    about: "Wedding reception invitation videos with both names, the date, the time and the venue. Made to share on WhatsApp and Instagram.",
   },
 ] as const;
 
@@ -58,3 +42,12 @@ export type Occasion = (typeof occasions)[number];
 export type OccasionSlug = Occasion["slug"];
 
 export const occasionOf = (slug: OccasionSlug) => occasions.find((o) => o.slug === slug)!;
+
+/** The last panel of the folding invitation, and the quiet line in the menu and on /occasions. Nothing leads there yet. */
+export const soon = { name: "Coming soon", line: "Birthdays, parties and more", more: "More celebrations coming soon" } as const;
+
+/** Pages and templates that were on the website before. Their addresses lead to /occasions (next.config.ts). */
+export const gone = {
+  occasions: ["birthdays", "parties", "housewarmings", "anniversaries"],
+  templates: ["paper-garlands", "candle-count", "evening-lights", "dhol-night", "open-door", "first-chai", "years-together", "garden-swing"],
+};

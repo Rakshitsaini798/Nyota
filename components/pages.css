@@ -25,6 +25,14 @@
 }
 .tag { width: max-content; border: 1.5px solid var(--color-rose); border-radius: 99px; padding: 0.35em 0.95em; background: #fff; font-size: 14px; font-weight: 600; line-height: 1.4; }
 
+/* ---- One event, or all of them in one video ---- */
+.events-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: clamp(24px, calc(2.4 * var(--u)), 44px); }
+.events-choice > div { display: flex; border-radius: 99px; padding: 4px; background: var(--color-blush); box-shadow: inset 0 0 0 1px var(--color-rim); }
+.events-choice button { min-height: 46px; border-radius: 99px; padding-inline: 24px; color: var(--color-slate); font-size: 16.5px; font-weight: 600; transition: background-color 180ms ease, color 180ms ease; }
+.events-choice button[aria-pressed="true"] { background: var(--color-wine); color: #fff; }
+.events-choice p { max-width: 34em; color: var(--color-slate); font-size: 16px; line-height: 1.45; text-wrap: pretty; }
+.events-choice + .tools { margin-top: 20px; }
+
 /* ---- Search and filters ---- */
 .tools { display: flex; gap: 10px; margin-top: clamp(22px, calc(2.4 * var(--u)), 44px); }
 .tools form { position: relative; flex: 1; }
@@ -98,6 +106,7 @@
   .chip:hover { background: var(--color-soft); }
   .chip[aria-pressed="true"]:hover { background: var(--color-wine-deep); }
   .tools select:hover, .tools-open:hover { background-color: var(--color-blush); }
+  .events-choice button:not([aria-pressed="true"]):hover { color: var(--color-red); }
 }
 /* Without a mouse the word is always there */
 @media (hover: none) {
@@ -157,24 +166,24 @@
 .spread-words p { max-width: 25em; margin-top: calc(1.3 * var(--u)); font-size: clamp(16px, calc(1.25 * var(--u)), 21px); line-height: 1.5; text-wrap: pretty; }
 .scene { --on: 1; position: relative; display: block; overflow: hidden; }
 .scene svg { position: absolute; bottom: 0; left: 50%; width: auto; height: 100%; aspect-ratio: 720 / 500; overflow: visible; transform: translateX(-50%); }
-.scene .do-door { transform: scaleX(0.76); transform-origin: 288px 0; transform-box: view-box; }
 .spread .scene { border-left: 2px solid var(--color-gold); }
 
 /* The occasions as a list */
-.six { border-top: 1.5px solid var(--color-plum); }
-.six a { display: grid; min-height: 72px; grid-template-columns: max(17.5em, 21.5 * var(--u)) 1fr auto; align-content: center; align-items: baseline; column-gap: 20px; border-bottom: 1.5px solid var(--color-plum); padding-block: calc(1.2 * var(--u)); font-size: 16px; transition: color 200ms ease; }
-.six .display { font-size: clamp(28px, calc(2.7 * var(--u)), 50px); line-height: 1; }
-.six svg { align-self: center; transition: transform 220ms var(--ease-out); }
+.lines { border-top: 1.5px solid var(--color-plum); }
+.lines a { display: grid; min-height: 72px; grid-template-columns: max(17.5em, 21.5 * var(--u)) 1fr auto; align-content: center; align-items: baseline; column-gap: 20px; border-bottom: 1.5px solid var(--color-plum); padding-block: calc(1.2 * var(--u)); font-size: 16px; transition: color 200ms ease; }
+.lines .display { font-size: clamp(28px, calc(2.7 * var(--u)), 50px); line-height: 1; }
+.later { margin-top: 20px; color: var(--color-slate); font-size: 16px; }
+.lines svg { align-self: center; transition: transform 220ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
-  .six a:hover, .crumbs a:hover { color: var(--color-red); }
-  .six a:hover svg { transform: translateX(6px); }
+  .lines a:hover, .crumbs a:hover { color: var(--color-red); }
+  .lines a:hover svg { transform: translateX(6px); }
 }
 
 /* ---- One template ---- */
 .crumbs { grid-area: crumbs; margin-bottom: max(24px, 1.8 * var(--u)); font-size: 15px; font-weight: 500; }
 .crumbs ol { display: flex; margin-block: -11px; }
 .crumbs li + li::before { content: "/"; margin-inline: 9px; color: var(--color-slate); }
-.crumbs a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-decoration-color: var(--color-rose); text-decoration-thickness: 2px; text-underline-offset: 5px; transition: color 200ms ease; }
+.crumbs a { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; text-decoration: underline; text-decoration-color: var(--color-rose); text-decoration-thickness: 2px; text-underline-offset: 5px; transition: color 200ms ease; }
 /* The whole video can be seen at once: it is as tall as the window, less the header and the line above it */
 .film { --h: clamp(400px, 100svh - var(--head) - 124px, 60 * var(--u)); display: grid; grid-template: "crumbs crumbs" auto "video name" auto "video facts" 1fr / auto 1fr; column-gap: calc(5.5 * var(--u)); padding-top: clamp(20px, calc(1.8 * var(--u)), 36px); }
 .film-video { grid-area: video; align-self: start; }
@@ -272,6 +281,10 @@
   .band h2.display { font-size: min(42px, 11.4vw); }
   .top p { margin-top: 12px; }
 
+  .events-choice { margin-top: 20px; }
+  .events-choice > div { width: 100%; }
+  .events-choice button { flex: 1 1 auto; padding-inline: 10px; font-size: 15.5px; }
+  .events-choice p { font-size: 15px; }
   .tools:not(.tools-few) { flex-wrap: nowrap; margin-top: 20px; }
   .tools:not(.tools-few) form { flex: 1; min-width: 0; }
   .tools:not(.tools-few) .tools-selects { display: none; }
@@ -314,10 +327,11 @@
   .spread h1 { font-size: 42px; }
   .spread-words p { margin-top: 10px; }
 
-  .six a { grid-template-columns: 1fr auto; row-gap: 5px; padding-block: 15px; }
-  .six a > :nth-child(2) { grid-area: 2 / 1; line-height: 1.4; }
-  .six svg { grid-area: 1 / 2 / 3 / 3; }
-  .six .display { font-size: 29px; }
+  .lines a { grid-template-columns: 1fr auto; row-gap: 5px; padding-block: 15px; }
+  .lines a > :nth-child(2) { grid-area: 2 / 1; line-height: 1.4; }
+  .lines svg { grid-area: 1 / 2 / 3 / 3; }
+  .lines .display { font-size: 29px; }
+  .later { margin-top: 16px; }
 
   .film { grid-template: "crumbs" auto "name" auto "video" auto "facts" auto / 1fr; }
   .film-video { justify-self: center; width: min(100%, max(380px, 100svh - 340px) * 9 / 16); margin-top: 22px; }
@@ -342,6 +356,6 @@
   .page [data-rise="go"] { transition: opacity var(--arrive) var(--wait, 0ms), transform var(--arrive) var(--wait, 0ms); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .card .card-frame, .six svg { transform: none !important; }
+  .card .card-frame, .lines svg { transform: none !important; }
   .drawer, .drawer::backdrop, .watch, .watch[open], .watch::backdrop, .card-watch > span:first-child { transition: none; }
 }

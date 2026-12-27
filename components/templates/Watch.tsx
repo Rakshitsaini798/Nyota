@@ -5,8 +5,7 @@ import { useLayoutEffect, useRef } from "react";
 import { addressOf } from "@/components/create/steps";
 import { showDialog } from "@/components/showDialog";
 import { languageNames } from "@/content/languages";
-import { occasionOf } from "@/content/occasions";
-import { priceOf, type Template } from "@/content/templates";
+import { isSeveral, madeFor, priceOf, roomOf, type Template } from "@/content/templates";
 import { Reel } from "./Reel";
 
 type Props = {
@@ -49,7 +48,7 @@ export function Watch({ template: t, open, onClose }: Props) {
             {t.name}
           </h2>
           <p>
-            {occasionOf(t.occasion).name}. {languageNames(t.languages)}.
+            {isSeveral(t) ? roomOf(t) : madeFor(t)}. {languageNames(t.languages)}.
           </p>
           {priceOf(t) && <p>{priceOf(t)}</p>}
           {!t.video && <p className="watch-note">The video for this template is still to come.</p>}

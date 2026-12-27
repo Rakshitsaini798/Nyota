@@ -28,17 +28,12 @@
 .sitter:last-child { grid-column: 3; }
 .sitter .niche { width: var(--face); }
 .sitter > :is(.whom, .scribe, .extra) { width: min(100%, 300px); }
-/* Who invites to an anniversary, under both of them */
-.duo-host { display: grid; justify-items: center; margin-top: 14px; text-align: center; }
-.duo-host > .scribe { width: min(100%, 320px); }
 .duo-and { position: relative; display: grid; width: 104px; height: calc(var(--face) * 1.369); grid-area: 1 / 2; align-self: start; place-items: center; pointer-events: none; }
 .duo-and i { color: var(--color-red); font-family: var(--font-newsreader), "Tiro Devanagari Hindi", serif; font-size: 116px; letter-spacing: -0.02em; line-height: 1; }
 .duo-and i:is(:lang(hi), :lang(mr)) { font-size: 54px; font-style: normal; letter-spacing: 0; }
-.duo-and .stamp { position: absolute; top: 0; pointer-events: auto; }
 /* One photo together: the double arch, with both names under it */
 .duo-both { position: relative; display: grid; grid-area: 1 / 1 / 2 / -1; justify-self: center; }
 .duo-both .niche { width: calc(var(--face) * 1.923); }
-.duo-both .stamp { position: absolute; top: -10px; left: 50%; translate: -50% 0; }
 .duo[data-way="one"] .sitter { grid-row: 2; }
 .duo[data-way="one"] .duo-and { width: 74px; height: 62px; grid-area: 2 / 2; margin-top: 44px; }
 .duo[data-way="one"] .duo-and i { font-size: 56px; }
@@ -53,7 +48,11 @@
 .duo[data-way="none"] .duo-and i:is(:lang(hi), :lang(mr)) { font-size: 46px; }
 .duo[data-way="none"] .scribe[data-kind="name"] { width: 100%; }
 .duo[data-way="none"] .scribe[data-kind="name"] .scribe-box { --most: 62; --least: 42; }
-.duo[data-way="none"] .duo-and .stamp { position: relative; }
+
+/* A haldi for one of the two: one portrait, a little larger */
+.duo[data-one] { grid-template-columns: minmax(0, 1fr); }
+.duo[data-one] .sitter, .duo[data-one] .sitter:last-child { grid-column: 1; }
+.duo[data-one]:not([data-way="none"]) { --face: clamp(236px, 32svh, 280px); }
 
 /* ---- A frame ---- */
 .niche { position: relative; }
@@ -110,46 +109,9 @@
 .scribe-box:focus-within { background: linear-gradient(rgb(253 226 221 / 0.55), #fbe0db); box-shadow: inset 0 -2px 0 var(--color-wine); }
 .scribe[data-kind="line"] { margin-top: 10px; }
 .scribe[data-kind="line"] .scribe-box { --most: 19; --least: 17; --floor: 16; --size: 19px; --tall: 44px; --line: 1.32em; font-style: normal; }
-.scribe[data-kind="title"] .scribe-box { --most: 58; --least: 40; --size: 58px; --tall: 82px; }
 .scribe[data-problem] .scribe-box { box-shadow: inset 0 -2px 0 var(--color-red); }
 .scribe .problem { margin-top: 7px; }
 .extra { min-height: 44px; margin-top: 4px; color: var(--color-wine); font-size: 15.5px; font-weight: 600; }
-
-/* ---- A gold seal, with the age or the years ---- */
-.stamp { position: relative; z-index: 1; display: grid; width: 92px; height: 92px; align-content: center; justify-items: center; color: var(--color-plum); cursor: text; font-size: 14px; font-weight: 600; line-height: 1.1; }
-.stamp svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stamp > :not(svg) { position: relative; }
-.stamp-in { width: 58px; border-radius: 8px; background: none; color: var(--color-plum); caret-color: var(--color-red); font-family: var(--font-newsreader), serif; font-size: 33px; font-weight: 500; letter-spacing: -0.02em; line-height: 36px; outline: 0; text-align: center; scroll-margin-block: 180px 150px; }
-.stamp > .stamp-ask { position: absolute; inset: 0; display: grid; place-content: center; opacity: 0; font-size: 15.5px; line-height: 1.15; text-align: center; pointer-events: none; }
-.stamp[data-empty]:not(:focus-within) > .stamp-ask { opacity: 1; }
-.stamp[data-empty]:not(:focus-within) > :not(svg, .stamp-ask, .stamp-in) { opacity: 0; }
-.stamp:focus-within { border-radius: 50%; outline: 2px solid var(--color-wine); outline-offset: 2px; }
-.stamp[data-problem] { border-radius: 50%; outline: 2.5px solid var(--color-red); outline-offset: 2px; }
-
-/* ---- One name ---- */
-.lone { display: grid; justify-items: center; margin-top: 4px; }
-.lone > .scribe { width: min(100%, 520px); margin-top: 8px; }
-.lone-frame { position: relative; }
-/* The birthday star: one large rosette, with the age in the seal on its edge */
-.lone-star .niche { width: clamp(270px, 36svh, 320px); }
-.lone-star .stamp { position: absolute; right: -14px; bottom: 6px; width: 104px; height: 104px; }
-.lone-star .stamp-in { font-size: 38px; line-height: 40px; }
-.lone-star[data-bare] .stamp { position: relative; inset: auto; }
-.lone-star .niche[data-adjusting] + .stamp { opacity: 0.25; pointer-events: none; }
-.lone-star > .scribe { margin-top: 40px; }
-/* The new home: a wide frame, and the family's name like the plate under it */
-.lone-home .niche { width: min(100cqw - 2 * var(--pad-x), 500px); }
-.lone-home > .scribe { margin-top: 44px; }
-.lone[data-bare] > .scribe { margin-top: 18px; }
-.lone[data-bare] .scribe[data-kind="title"] .scribe-box { --most: 72; --least: 46; --size: 72px; --tall: 96px; }
-/* A party: its name is the picture, and a photo may stand beside it */
-.lone-party { grid-template-columns: minmax(0, 1fr) auto; align-items: center; justify-items: stretch; gap: clamp(28px, 6cqw, 60px); padding-top: 10px; }
-.lone-party .niche { width: 236px; margin-bottom: 8px; }
-.lone-party .scribe[data-kind="title"] .scribe-box { --most: 76; --least: 54; --floor: 26; --size: 76px; --tall: 104px; --line: 1em; }
-.lone-party .scribe[data-kind="title"] .scribe-box:is(:lang(hi), :lang(mr)) { --line: 1.3em; }
-.lone-party .scribe[data-kind="name"] { width: min(100%, 320px); margin: 26px auto 0; }
-.lone-party .scribe[data-kind="name"] .scribe-box { --most: 28; --least: 23; --size: 28px; }
-.lone-party[data-bare] { grid-template-columns: minmax(0, 620px); justify-content: center; }
 
 /* ---- What there is to know, and the other ways ---- */
 .portraits-said { max-width: 36em; margin-inline: auto; font-size: 15.5px; line-height: 1.5; text-wrap: balance; }
@@ -172,16 +134,11 @@
   .portraits { --face: clamp(190px, 34cqw, 232px); }
   .duo-and { width: clamp(46px, 9cqw, 74px); }
   .duo-and i { font-size: clamp(62px, 13cqw, 88px); }
-  .duo-and .stamp { width: 74px; height: 74px; font-size: 13.5px; }
-  .duo-and .stamp-in { width: 48px; font-size: 27px; line-height: 28px; }
   .inviter { grid-template-columns: 1fr 1fr; }
   .inviter legend { justify-self: start; }
   .inviter > div { grid-area: 2 / 1 / 3 / 3; justify-self: stretch; }
   .inviter label { flex: 1; padding-inline: 8px; }
   .inviter .swap-two { justify-self: end; }
-  .lone-party { gap: 26px; }
-  .lone-party .niche { width: 200px; }
-  .lone-party .scribe[data-kind="title"] .scribe-box { --most: 58; --least: 42; --size: 58px; }
 }
 
 /* ---- Phones: the two stay side by side while both names are easy to read ---- */
@@ -210,22 +167,11 @@
   .duo[data-way="none"] .scribe[data-kind="name"] .scribe-box { --most: 46; --least: 34; }
   .scribe-box { --most: 28; --least: 21; --size: 28px; --tall: 52px; --side: 2px; }
   .scribe[data-kind="line"] .scribe-box { --most: 17; --least: 16; --size: 17px; }
-  .scribe[data-kind="title"] .scribe-box, .lone[data-bare] .scribe[data-kind="title"] .scribe-box { --most: 44; --least: 33; --size: 44px; --tall: 70px; }
   .niche-pill { min-height: 32px; padding: 4px 13px; font-size: 14.5px; }
   /* The menu of a narrow frame is as wide as its words */
   .sitter .niche-menu { width: 142px; }
   .sitter:last-child .whom-words { right: 0; left: auto; translate: 0; }
   .sitter:not(:last-child) .whom-words { left: 0; translate: 0; }
-  .duo-both .stamp { width: 74px; height: 74px; font-size: 13.5px; }
-  .duo-both .stamp-in { width: 48px; font-size: 27px; line-height: 28px; }
-  .duo-and .stamp { width: 62px; height: 62px; font-size: 12.5px; }
-  .duo-and .stamp-in { width: 40px; font-size: 22px; line-height: 23px; }
-  .lone-star .niche { width: min(100cqw - 70px, 300px); }
-  .lone-home .niche { width: calc(100cqw - 24px); }
-  .lone-party { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 30px; }
-  .lone-party > div:first-child { width: 100%; }
-  .lone-party .niche { width: 200px; }
-  .lone-party .scribe[data-kind="title"] .scribe-box { --most: 54; --least: 40; --size: 54px; --tall: 80px; }
 
   /* Long names: one under the other below the double arch, or one portrait at a time */
   .duo[data-way="one"][data-narrow] { grid-template-columns: minmax(0, 1fr); }

@@ -1,22 +1,26 @@
 "use client";
 
+import { eventTypeOf } from "@/content/events";
 import { languageOf } from "@/content/languages";
 import { notes, notesChecked } from "@/content/notes";
 import type { Template } from "@/content/templates";
-import { saveDetail } from "../draft";
+import { type Draft, saveDetail } from "../draft";
 import { type Asked, Entry } from "./Entry";
 import type { ChapterNow } from "./useChapters";
 
-export function Note({ chapter, template, ...asked }: Asked & { chapter: ChapterNow; template: Template }) {
+export function Note({ chapter, template, draft, ...asked }: Asked & { chapter: ChapterNow; template: Template; draft: Draft }) {
   const { code, name } = languageOf(asked.language);
   const field = chapter.fields[0];
+  // Lines for the one event, or for all of them together
+  const [first, ...others] = draft.events;
+  const about = others.length || !first ? (others.length ? "all" : template.occasion) : (eventTypeOf(first.type)?.occasion ?? "all");
   return (
     <>
-      <Entry f={field} {...asked} />
+      <Entry f={field} value={asked.details.note ?? ""} onSave={(note) => saveDetail("note", note)} {...asked} />
       <div className="starts" role="group" aria-label="Lines to start from">
         <p>Or start from one of these, and make it your own.</p>
         <ul role="list" lang={code}>
-          {notes[template.occasion][code].map((line) => (
+          {notes[about][code].map((line) => (
             <li key={line}>
               <button
                 type="button"

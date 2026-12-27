@@ -1,0 +1,137 @@
+/* The second chapter of Details: "Your events". First the pictures to choose from, then a paper card for each event,
+   on a thin gold line with small knobs, like the line under the film in the hero. The cards are the only paper here. */
+.chapter[data-chapter="events"] .chapter-page { margin: 18px 0 48px; padding: 0; background: none; box-shadow: none; }
+.chapter[data-chapter="events"] .chapter-page::before { display: none; }
+.events { --pad: clamp(18px, 4.4cqw, 34px); }
+
+/* ---- Which events ---- */
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 2cqw, 18px); }
+.tile { position: relative; display: grid; width: 100%; height: 100%; grid-template-rows: auto 1fr; align-items: center; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: inset 0 0 0 1px var(--color-rim), 0 10px 22px -16px rgb(110 30 55 / 0.4); text-align: center; transition: background-color 220ms ease, color 220ms ease, box-shadow 220ms ease, transform 160ms var(--ease-out); }
+.tile:active { transform: scale(0.98); }
+.tile-pic { display: block; aspect-ratio: 1 / 0.94; overflow: hidden; }
+.tile-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--at, 60%); }
+.tile[data-type="wedding"] { --at: 26%; }
+.tile-name { padding: 11px 6px 13px; font-size: clamp(20px, 3.3cqw, 24px); line-height: 1.1; }
+.tile-own { margin-top: -10px; padding: 0 6px 12px; font-family: "Tiro Devanagari Hindi", var(--font-deva), serif; font-size: 16px; line-height: 1.3; }
+.tile-tick { position: absolute; top: 11px; right: 11px; display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; background: var(--color-gold); box-shadow: 0 0 0 1.5px var(--color-plum); color: var(--color-plum); opacity: 0; transform: scale(0.8); transition: opacity 160ms ease, transform 200ms var(--ease-out); }
+.tile[aria-pressed="true"] { background: var(--tone); box-shadow: 0 0 0 2px var(--color-plum), 0 14px 26px -16px rgb(110 30 55 / 0.55); color: var(--text); }
+.tile[aria-pressed="true"] .tile-tick { opacity: 1; transform: none; }
+.draft-tag { width: fit-content; border-radius: 8px; padding: 5px 11px; background: #fdebc4; color: #5c3d06; font-size: 14px; font-weight: 500; line-height: 1.45; }
+.tiles-tag { margin-top: 14px; }
+.events-room { margin-top: 14px; color: var(--color-slate); font-size: 15.5px; line-height: 1.45; text-wrap: pretty; }
+.events-room[data-tried] { color: var(--color-red); font-weight: 600; }
+
+/* More events than the design has room for */
+.fits { margin-top: 18px; border-radius: 16px; padding: 18px 22px 8px; background: var(--color-glide); font-size: 16px; line-height: 1.5; }
+.fits:not(:has(ul)) { padding-bottom: 18px; }
+.fits p { max-width: 42em; text-wrap: pretty; }
+.fits ul { margin-top: 10px; }
+.fits li { display: flex; align-items: center; gap: 16px; padding-block: 10px; }
+.fits .reel { width: 40px; flex: none; border-radius: 7px; }
+.fits li > span { display: grid; flex: 1; min-width: 0; }
+.fits li strong { font-size: 21px; line-height: 1.15; }
+.fits small { font-size: 14.5px; }
+.fits .btn { min-height: 46px; flex: none; padding-inline: 20px; font-size: 15.5px; }
+
+/* ---- The cards on their line ---- */
+.agenda { --rail: 38px; display: grid; padding-bottom: 14px; grid-template-columns: minmax(0, 1fr); row-gap: 14px; margin-top: 26px; padding-left: var(--rail); overflow-anchor: none; }
+.agenda > li { position: relative; }
+.agenda > li:not(:last-child)::before { content: ""; position: absolute; top: 32px; bottom: -46px; left: calc(8px - var(--rail)); width: 2.5px; border-radius: 2px; background: var(--color-gold); }
+.agenda > li::after { content: ""; position: absolute; top: 24px; left: calc(1.5px - var(--rail)); width: 15px; height: 15px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px var(--color-plum); transition: background-color 260ms ease; }
+.agenda > li[data-done]::after { background: var(--color-gold); }
+.event { position: relative; container-type: inline-size; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgb(110 30 55 / 0.08), 0 12px 26px -20px rgb(110 30 55 / 0.45); }
+.event[data-open] { box-shadow: 0 1px 2px rgb(110 30 55 / 0.07), 0 18px 40px -22px rgb(110 30 55 / 0.4); }
+/* One thin gold line inside while it is open, as on the other chapters */
+.event::before { content: ""; position: absolute; inset: 8px; border: 1.5px solid var(--color-gold); border-radius: 7px; opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+.event[data-open]::before { opacity: 1; }
+.event > * { position: relative; }
+.event-head { display: grid; min-height: 63px; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; align-content: center; column-gap: 0.55em; padding: 12px var(--pad); font-size: 16.5px; line-height: 1.4; }
+.event-head h3 { font-size: 26px; line-height: 1.15; outline: 0; overflow-wrap: anywhere; }
+.event[data-open] .event-head { padding-top: 26px; }
+.event-said { color: var(--color-plum); overflow-wrap: anywhere; }
+.event-said span::before { content: "· "; }
+.event-said span::after { content: " "; }
+.event-missing { color: var(--color-slate); }
+.event-missing[data-tried] { color: var(--color-red); font-weight: 600; }
+.event-acts { display: flex; grid-column: 3; gap: 22px; padding-left: 12px; font-size: 16px; }
+.event-acts .event-out { color: var(--color-slate); font-weight: 500; }
+.event .pleat { margin-top: -1px; }
+.event[data-open] .event-page { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 300ms var(--ease-out), opacity 240ms ease 40ms; }
+.event-body { padding: 14px var(--pad) 34px; }
+.event-name { max-width: 24em; margin-bottom: 26px; }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.event-place { margin-top: 26px; }
+.event-place .same { margin-bottom: 18px; }
+.event .chapter-next { margin-top: 28px; }
+.events > .chapter-next { margin: 26px 0 0 38px; }
+/* "Same day as Haldi": copies it, and lets go of it again */
+.same { display: flex; width: fit-content; min-height: 44px; align-items: center; border-radius: 99px; padding: 6px 17px; background: var(--color-blush); color: var(--color-wine); font-size: 15.5px; font-weight: 600; line-height: 1.3; text-align: left; transition: background-color 180ms ease, color 180ms ease; }
+.same[aria-pressed="true"] { background: var(--color-glide); color: var(--color-ink); }
+.same[aria-pressed="true"]::before { content: ""; width: 14px; height: 11px; flex: none; margin-right: 9px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 13' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 7L5.7 11.2L14.5 1.8'/%3E%3C/svg%3E") center / contain no-repeat; }
+.day-side .same { margin-top: 12px; }
+.advice { max-width: 34em; border-radius: 12px; padding: 9px 14px; background: #fdf0d2; color: #5c3d06; font-size: 15.5px; line-height: 1.45; text-wrap: pretty; }
+.day-side .advice { margin-top: 14px; }
+.event > .advice { margin: -2px var(--pad) 16px; }
+.really { padding: 0 var(--pad) 20px; }
+.really p { outline: 0; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.really > div { display: flex; gap: 10px; margin-top: 12px; }
+.really .btn { min-height: 46px; padding-inline: 22px; font-size: 15.5px; }
+.tiles ~ .really { margin-top: 18px; border-radius: 16px; padding: 18px 22px 20px; background: var(--color-glide); }
+
+/* The line ends in a plus */
+.agenda-more::after { display: none; }
+.agenda-more button { display: grid; min-height: 63px; align-content: center; justify-items: start; gap: 2px; font-size: 15.5px; line-height: 1.4; text-align: left; }
+.agenda-more button::before { content: ""; position: absolute; top: 50%; left: calc(-4px - var(--rail)); width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(var(--color-plum) 0 0) center / 11px 2px no-repeat, linear-gradient(var(--color-plum) 0 0) center / 2px 11px no-repeat, var(--color-gold); box-shadow: 0 0 0 1.5px var(--color-plum); translate: 0 -50%; }
+.agenda-more strong { font-size: 18px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-rose); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.agenda-more span { color: var(--color-slate); }
+
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover { box-shadow: inset 0 0 0 1px var(--color-rim), 0 0 0 2px var(--color-rose), 0 14px 26px -16px rgb(110 30 55 / 0.5); }
+  .tile[aria-pressed="true"]:hover { box-shadow: 0 0 0 2px var(--color-plum), 0 16px 28px -14px rgb(110 30 55 / 0.6); }
+  .same:not([aria-pressed="true"]):hover { background: var(--color-glide); }
+  .agenda-more button:hover strong { color: var(--color-red); }
+}
+
+/* Narrow cards: the name first, and under it when and where */
+@container (width < 560px) {
+  .event-head { display: flex; flex-wrap: wrap; column-gap: 10px; }
+  .event-head h3 { flex: 0 1 auto; font-size: clamp(22.5px, 7.6cqw, 25px); }
+  .event-acts { order: 1; gap: 16px; margin-left: auto; padding-left: 0; font-size: 15.5px; }
+  .event-said { order: 2; flex: 1 0 100%; margin-top: 5px; }
+  /* Only "Add" is seen, so that the longest name keeps its links beside it */
+  .event-more { font-size: 0; }
+  .event-said span:first-child::before, .event-said .event-where::before { content: none; }
+  .event-said .event-where { display: block; }
+}
+@media (width < 700px) {
+  .chapter[data-chapter="events"] .chapter-page { margin: 26px 0 24px; }
+  .chapter[data-chapter="events"] .chapter-page > h2 { font-size: 34px; }
+  .tiles { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tile-pic { aspect-ratio: 1 / 0.76; }
+  .tile { --at: 72%; }
+  .tile[data-type="wedding"] { --at: 9%; }
+  .tile-name { font-size: 21px; }
+  .agenda { --rail: 27px; }
+  .events { --pad: 18px; }
+  .agenda > li::after { left: calc(0.5px - var(--rail)); width: 13px; height: 13px; top: 25px; }
+  .agenda > li:not(:last-child)::before { left: calc(5.75px - var(--rail)); }
+  .agenda-more button::before { left: calc(-4px - var(--rail)); width: 22px; height: 22px; }
+  .event .event-page { transition: grid-template-rows 260ms var(--ease-out), opacity 160ms ease; }
+  .event[data-open] .event-page { transition: grid-template-rows 280ms var(--ease-out), opacity 220ms ease 30ms; }
+  .event-body { padding-bottom: 26px; }
+  .fits { padding: 16px 16px 6px; }
+  .fits li { gap: 12px; }
+  .fits .btn { padding-inline: 16px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A new card comes up softly on its line */
+  @starting-style {
+    .event { opacity: 0; transform: translateY(10px); }
+  }
+  .event { transition: opacity 260ms ease, transform 300ms var(--ease-out), box-shadow 200ms ease; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .event .event-page, .event[data-open] .event-page { transition: opacity 160ms ease; }
+  .tile, .tile-tick { transition: background-color 220ms ease, opacity 160ms ease; }
+}

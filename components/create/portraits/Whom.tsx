@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { OccasionSlug } from "@/content/occasions";
 import { type Person, saveDraft } from "../draft";
 import { inSight } from "./inSight";
 
+const words = ["Bride", "Groom", "Partner"];
+
 /** "Bride" above a name. A press opens the other words to choose from, or the customer's own one, so that every couple is at home here. */
-export function Whom({ who, role, roles, occasion }: { who: Person; role: string; roles: { first?: string; second?: string }; occasion: OccasionSlug }) {
+export function Whom({ who, role, roles }: { who: Person; role: string; roles: { first?: string; second?: string } }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const words = occasion === "anniversaries" ? ["Wife", "Husband", "Partner"] : ["Bride", "Groom", "Partner"];
   const set = (word: string) => saveDraft({ roles: { ...roles, [who]: word } });
   const close = () => {
     setOpen(false);
@@ -17,9 +17,9 @@ export function Whom({ who, role, roles, occasion }: { who: Person; role: string
   };
   useEffect(() => {
     if (!open) return;
-    const words = box.current!.querySelector<HTMLElement>(".whom-words")!;
-    (words.querySelector<HTMLElement>("[aria-pressed='true']") ?? words.querySelector("button"))?.focus({ preventScroll: true });
-    inSight(words);
+    const list = box.current!.querySelector<HTMLElement>(".whom-words")!;
+    (list.querySelector<HTMLElement>("[aria-pressed='true']") ?? list.querySelector("button"))?.focus({ preventScroll: true });
+    inSight(list);
     const away = (e: Event) => e.target instanceof Node && !box.current?.contains(e.target) && setOpen(false);
     addEventListener("pointerdown", away);
     addEventListener("focusin", away);

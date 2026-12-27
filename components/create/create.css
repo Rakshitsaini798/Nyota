@@ -22,6 +22,8 @@
 .studio-body[data-step] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: clamp(72px, 7vw, 116px); padding-bottom: 96px; }
 .stage { --h: clamp(340px, calc(100svh - var(--head) - 258px), 660px); --w: calc(var(--h) * 9 / 16); position: sticky; top: calc(var(--head) + 22px); }
 .stage-in { display: grid; min-width: 300px; justify-items: center; }
+/* The dots under a story take their room from the phone */
+.stage:has([data-story]) { --h: clamp(320px, calc(100svh - var(--head) - 300px), 640px); }
 .stage-switch { display: flex; border-radius: 99px; padding: 3px; background: var(--color-blush); box-shadow: inset 0 0 0 1px var(--color-rim); font-size: 14.5px; font-weight: 600; }
 .stage-switch button { position: relative; min-height: 36px; border-radius: 99px; padding-inline: 17px; color: var(--color-slate); transition: background-color 180ms ease, color 180ms ease; }
 .stage-switch button::before { content: ""; position: absolute; inset: -5px 0; }
@@ -51,7 +53,7 @@
 .invite-words { position: relative; z-index: 1; display: grid; align-content: center; gap: 0.7em; padding: 1em 1.3em 1.9em; font-size: calc(clamp(10px, 4.7cqw, 21px) * var(--fit, 1)); line-height: 1.34; text-align: center; }
 /* With photos: the occasion, the frames, and right under them the names */
 .invite[data-photos] { --tall: 65cqw; grid-template-rows: auto minmax(50cqw, var(--tall)) auto; align-content: space-evenly; }
-.invite[data-photos="1"]:is([data-form="arch"], [data-form="rosette"], [data-form="bulbs"]) { --tall: 84cqw; }
+.invite[data-photos="1"][data-form="arch"] { --tall: 84cqw; }
 .invite[data-photos] > .invite-head { padding: 3cqw 6cqw 0; font-size: calc(clamp(10px, 4.7cqw, 21px) * 1.1); line-height: 1.3; text-align: center; }
 .invite[data-photos] .invite-words { padding-top: 0.5em; }
 /* Hides the faint line where the picture meets the words */
@@ -66,7 +68,7 @@
 /* The word between two names can be small, so it needs more contrast than the homepage accent */
 .invite.tone-weddings { --mark: var(--color-soft); }
 .invite.tone-engagements { --mark: var(--color-wine); }
-.invite.tone-anniversaries { --mark: var(--color-red); }
+.invite.tone-receptions { --mark: var(--color-soft); }
 .invite:is(:lang(hi), :lang(mr)) .invite-names { line-height: 1.3; letter-spacing: 0; }
 .invite:is(:lang(hi), :lang(mr)) .invite-names i { font-size: 0.6em; font-style: normal; }
 .invite:is(:lang(hi), :lang(mr)) .invite-words { line-height: 1.46; }
@@ -77,28 +79,21 @@
 /* An example, until the customer has typed their own */
 .invite p span { transition: opacity 200ms ease, background-color 220ms ease, box-shadow 220ms ease; }
 .invite [data-faint] { opacity: 0.74; }
-.invite.tone-housewarmings [data-faint] { opacity: 0.85; }
 /* What is being filled in right now */
 .invite p span[data-lit] { width: fit-content; margin-inline: auto; border-radius: 0.2em; background: var(--lit); box-shadow: 0 0 0 0.18em var(--lit); }
 .invite .invite-names span[data-lit] { width: auto; margin: 0; box-shadow: 0 0 0 0.09em var(--lit); }
 .invite { --lit: rgb(246 182 58 / 0.34); }
-.invite.tone-weddings { --lit: rgb(255 255 255 / 0.17); }
+.invite:is(.tone-weddings, .tone-receptions, .tone-other) { --lit: rgb(255 255 255 / 0.17); }
+.invite.tone-haldi { --lit: rgb(255 255 255 / 0.42); }
 .invite-art { position: relative; min-width: 0; min-height: 0; }
-/* The photos in their frames, as large as the room above the words allows. A seal lies on them */
+/* The photos in their frames, as large as the room above the words allows */
 .faces { --between: 3.2cqw; position: absolute; inset: 0; display: grid; place-items: center; padding: 4.4cqw 4.4cqw 1.6cqw; container-type: size; }
 .faces > div { position: relative; display: flex; height: min(100cqh, (100cqw - var(--between) * (var(--count) - 1)) / var(--ratio) / var(--count)); gap: var(--between); }
-.faces > div > span:not(.faces-seal) { height: 100%; aspect-ratio: var(--ratio); transition: opacity 220ms ease, filter 220ms ease; }
-.faces [data-lit]:not(.faces-seal) { filter: drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 12px var(--glow)); }
+.faces > div > span { height: 100%; aspect-ratio: var(--ratio); transition: opacity 220ms ease, filter 220ms ease; }
+.faces [data-lit] { filter: drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 12px var(--glow)); }
 .faces [data-unlit] { opacity: 0.62; }
-.faces-seal { position: absolute; display: grid; width: 21cqw; aspect-ratio: 1; align-content: center; justify-items: center; color: var(--color-plum); font-size: 3.4cqw; line-height: 1.05; text-align: center; transition: filter 220ms ease; }
-.faces-seal svg { position: absolute; inset: 0; width: 100%; }
-.faces-seal > :not(svg) { position: relative; }
-.faces-seal b { font-size: 2.5em; font-weight: 500; line-height: 0.95; letter-spacing: -0.03em; }
-.faces-seal[data-lit] { filter: drop-shadow(0 0 9px var(--glow)); }
-.invite[data-form="rosette"] .faces-seal { right: -3cqw; bottom: -1cqw; width: 26cqw; font-size: 4cqw; }
-.invite:is([data-form="double"], [data-form="arch"]) .faces-seal { top: -2.5cqw; left: 50%; translate: -50% 0; }
 .invite { --glow: rgb(255 255 255 / 0.8); }
-.invite:is(.tone-birthdays, .tone-anniversaries, .tone-engagements) { --glow: rgb(212 81 106 / 0.62); }
+.invite:is(.tone-engagements, .tone-haldi, .tone-all) { --glow: rgb(212 81 106 / 0.62); }
 
 /* Without photos: the hero's arch around the names, which are the picture */
 .invite[data-plain] { grid-template-rows: 1fr; }
@@ -108,9 +103,9 @@
 .mehrab-mark { fill: var(--mark); stroke: var(--mark); }
 .invite { --wall: var(--color-wine-deep); }
 .invite.tone-engagements { --wall: var(--color-rose); }
-.invite:is(.tone-birthdays, .tone-anniversaries) { --wall: var(--color-soft); }
-.invite.tone-parties { --wall: #371829; }
-.invite.tone-housewarmings { --wall: #92243f; }
+.invite.tone-haldi { --wall: #f2b04b; }
+.invite:is(.tone-receptions, .tone-other) { --wall: var(--color-wine-deep); }
+.invite.tone-all { --wall: var(--color-rose); }
 .invite[data-plain] .invite-words { gap: 1em; padding: 37cqw 1.7em 9cqw; }
 .invite[data-plain] .invite-words::before { display: none; }
 .invite[data-plain] .invite-names { --s: 4.3em; display: grid; justify-items: center; margin-block: 0.05em 0.12em; font-size: max(1.15em, min(var(--s), 27em / var(--word))); line-height: 0.98; }
@@ -127,6 +122,47 @@
 .framed-ground { fill: #fbdad7; transition: fill 180ms ease; }
 .strip { display: inline-flex; height: 46px; align-items: center; gap: 8px; vertical-align: middle; }
 .strip .framed { width: auto; }
+
+/* ---- Several events: a short story, one scene beside the other ----
+   Every scene fills the phone. It is swiped, or tapped on its right or left side */
+.story { display: flex; width: 100%; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.story::-webkit-scrollbar { display: none; }
+.story-scene { min-width: 0; flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+/* An event: its scene from the folding invitation, and the words on its own colour */
+.invite-event { grid-template-rows: minmax(48cqw, 1fr) auto; }
+.invite-scene { position: relative; min-height: 0; overflow: hidden; }
+.invite-scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.invite-event .invite-words { padding: 0.9em 1.3em 2.2em; font-size: calc(clamp(11px, 5.2cqw, 23px) * var(--fit, 1)); }
+.invite-event .invite-names { --s: 2.5em; margin-block: 0 0.1em; }
+.invite-event .invite-names[data-size="m"] { --s: 2.05em; }
+.invite-event .invite-names[data-size="s"] { --s: 1.7em; }
+/* The opening with photos: no day or place under the names, so they are written larger, one under the other */
+.invite[data-opening][data-photos] { --tall: 60cqw; align-content: center; row-gap: 4.5cqw; }
+.invite[data-opening][data-photos="1"] { --tall: 74cqw; }
+.invite[data-opening][data-photos] > .invite-head { padding-top: 5cqw; }
+.invite[data-opening][data-photos] .invite-words { gap: 1.1em; padding-block: 0 5cqw; }
+.invite[data-opening][data-photos] .invite-names { --s: 3.5em; display: grid; justify-items: center; line-height: 1; }
+.invite[data-opening][data-photos] .invite-names[data-size="m"] { --s: 2.9em; }
+.invite[data-opening][data-photos] .invite-names:is([data-size="s"], [data-size="xs"]) { --s: 2.1em; }
+.invite[data-opening][data-photos] .invite-second { display: grid; justify-items: center; }
+.invite[data-opening][data-photos] .invite-names i { font-size: 0.82em; line-height: 1.05; }
+.invite[data-opening][data-photos]:is(:lang(hi), :lang(mr)) .invite-names { line-height: 1.24; }
+.invite[data-opening][data-photos]:is(:lang(hi), :lang(mr)) .invite-names i { font-size: 0.5em; line-height: 1.5; }
+/* The last scene: a few words, and the names under them */
+.invite.invite-close .invite-words { gap: 1.7em; }
+.invite-last { font-size: 1.85em; font-style: italic; line-height: 1.25; }
+.invite-close:is(:lang(hi), :lang(mr)) .invite-last { font-size: 1.6em; font-style: normal; line-height: 1.5; }
+.invite-sign { font-size: 1.75em; line-height: 1.3; }
+.invite .invite-sign > span { display: inline; }
+.invite-sign > span + span::before { content: " "; }
+.invite-sign i { color: var(--mark); }
+.invite-sign i:is(:lang(hi), :lang(mr)) { font-style: normal; }
+.dots { display: flex; max-width: 100%; align-items: center; justify-content: center; margin: 8px auto -10px; }
+.dots[data-away] { visibility: hidden; }
+.dots button { display: grid; flex: 0 1 44px; min-width: 32px; height: 44px; place-items: center; }
+.dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--edge); transition: background-color 180ms ease, scale 180ms var(--ease-out); }
+.dots [aria-current] { flex: none; min-width: 0; padding-inline: 5px; }
+.dots span { overflow: hidden; max-width: 9.5em; border-radius: 99px; padding: 5px 13px; background: var(--color-glide); font-size: 14.5px; font-weight: 600; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- Coming back without a template in the address ---- */
 .go-on { align-self: center; }
@@ -189,6 +225,7 @@
 @media (hover: hover) and (pointer: fine) {
   .slim a:hover { color: var(--color-red); }
   .peek-close:hover { background: var(--color-soft); }
+  .dots button:hover i { background: var(--color-wine); scale: 1.25; }
 }
 
 /* A low window: the phone keeps its size, and what belongs to it moves beside it */

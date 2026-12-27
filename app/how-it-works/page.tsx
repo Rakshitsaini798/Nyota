@@ -5,7 +5,7 @@ import { hindi, marathi } from "@/components/deva";
 import { Guide } from "@/components/help/Guide";
 import { HelpShell } from "@/components/help/HelpShell";
 import { Trail } from "@/components/help/Trail";
-import { fieldsFor } from "@/content/fields";
+import { usual } from "@/content/fields";
 import { and } from "@/content/invitation";
 import { languages } from "@/content/languages";
 import { meta } from "@/content/meta";
@@ -13,17 +13,17 @@ import { meta } from "@/content/meta";
 export const metadata = meta(
   "/how-it-works",
   "How it works, from template to finished invitation",
-  "Choose a template, add your details, preview them on a sample invitation and review everything. See what you can personalise for each occasion.",
+  "Choose a template, add your details, preview them on a sample invitation and review everything. See what you can personalise, for one event or for several in one video.",
 );
 
 const steps = [
-  ["Choose a template", "Look through the designs for your occasion, watch the ones you like, and press “Use this template” on your favourite."],
-  ["Add your details", "Type the names, date, time and venue once, and add your own photos if you like. You can change the design later, and everything stays."],
-  ["Preview", "See your words on a sample invitation, then read them once more in large type. It shows the layout, not the final video."],
+  ["Choose a template", "Look through the designs for your event, or the ones that show all of your events in one video. Then press “Use this template” on your favourite."],
+  ["Add your details", "Add the names and photos once, and then the day and the venue of each event. You can change the design later, and everything stays."],
+  ["Preview", "See your words on a sample invitation. Several events become a short story, with a scene for each. It shows the layout, not the final video."],
   ["Review", "Check everything in one list. “Edit” takes you straight to the line you want to change."],
 ] as const;
 
-const [first, second] = fieldsFor.weddings;
+const [first, second] = usual;
 
 export default function Page() {
   return (
@@ -70,7 +70,7 @@ export default function Page() {
           <h2 id="guide" className="display">
             What you <em>can personalise</em>
           </h2>
-          <p>Create asks only for what your occasion needs.</p>
+          <p>Create asks only for what your guests need to know.</p>
         </div>
         <Guide />
       </section>

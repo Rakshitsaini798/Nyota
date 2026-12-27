@@ -32,7 +32,7 @@ export function SiteFooter() {
       <div className="footer-top">
         <div className="footer-about">
           <Logo />
-          <p>Video invitations for weddings and celebrations.</p>
+          <p>Video invitations for wedding celebrations.</p>
         </div>
         <nav aria-label="Footer">
           {groups.map(([name, links]) => (

@@ -9,7 +9,7 @@ import "./globals.css";
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const newsreader = Newsreader({ variable: "--font-newsreader", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz"] });
 
-const title = "Nyota | Video invitations for weddings and celebrations";
+const title = "Nyota | Video invitations for wedding celebrations";
 const description = "Choose a template, add your names, date and venue, and share the finished video on WhatsApp and Instagram.";
 
 export const metadata: Metadata = {

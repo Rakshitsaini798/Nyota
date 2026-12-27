@@ -6,12 +6,11 @@ import { and } from "@/content/invitation";
 import { languageOf } from "@/content/languages";
 import type { Template } from "@/content/templates";
 import type { Asked } from "../chapters/Entry";
-import { type Draft, familyOf, orderOf, type Person, roleOf, saveDraft, wayOf } from "../draft";
+import { aloneIn, type Draft, familyOf, orderOf, type Person, roleOf, saveDraft, wayOf } from "../draft";
 import { figureOf } from "../photos/Faces";
 import { cornerIn, GLIDE, useGlide } from "../photos/useGlide";
 import { PHONE, useMedia } from "../useMedia";
 import { type FrameWork, Portrait } from "./Portrait";
-import { Stamp } from "./Stamp";
 import { widthOf } from "./useWriting";
 import { Whom } from "./Whom";
 import { Extra, Written } from "./Written";
@@ -20,22 +19,21 @@ import { Extra, Written } from "./Written";
 export const hints = { en: "Add name", hi: "नाम लिखें", mr: "नाव लिहा" };
 const familyOfPerson = { first: "family1", second: "family2" } as const;
 
-/** Two people, each one a portrait with the name written under it, joined by the red "&". */
+/** Two people, each one a portrait with the name written under it, joined by the red "&". Or one of them, for a haldi that is held separately. */
 export function Couple({ template, draft, work, ...asked }: Asked & { template: Template; draft: Draft; work: FrameWork }) {
   const { details, language } = asked;
   const { code } = languageOf(language);
   const way = wayOf(template, draft);
-  const order = orderOf(draft);
+  const order = orderOf(template, draft);
+  const one = order.length === 1;
   const field = (id: FieldId) => template.fields.find((f) => f.id === id) as Field;
-  const years = field("years");
-  const hosts = field("hosts");
   const box = useRef<HTMLDivElement>(null);
   const phone = useMedia(PHONE);
 
   const alone = way === "each" && work.adjusting ? (work.adjusting as Person) : null;
   const narrow = useNarrow(box, order.map((who) => details[who]?.trim() ?? "").join("\n"), phone);
   /** On a phone: one of the two at a time, while the names need the room, or while a photo is adjusted. */
-  const single = phone && way === "each" && (narrow || !!alone);
+  const single = phone && !one && way === "each" && (narrow || !!alone);
   const [near, setNear] = useState(0);
   const seeFirst = order[0];
   const show = (who: Person, smooth: boolean) => {
@@ -50,8 +48,8 @@ export function Couple({ template, draft, work, ...asked }: Asked & { template: 
     if (box.current!.scrollLeft) box.current!.scrollTo({ left: 0, behavior: "instant" });
   }, [seeFirst]);
 
-  useGlide(box, `${order[0]} ${way}`);
-  useJoin(box, single ? null : way);
+  useGlide(box, `${order} ${way}`);
+  useJoin(box, single || one ? null : way);
 
   // The "&" settles once, when the second of the two names has been written
   const both = !!details.first?.trim() && !!details.second?.trim();
@@ -92,6 +90,7 @@ export function Couple({ template, draft, work, ...asked }: Asked & { template: 
         ref={box}
         className="duo"
         data-way={way ?? "none"}
+        data-one={one ? "" : undefined}
         data-single={single ? "" : undefined}
         data-still={alone ? "" : undefined}
         data-narrow={phone && narrow ? "" : undefined}
@@ -101,16 +100,16 @@ export function Couple({ template, draft, work, ...asked }: Asked & { template: 
           if (single) setNear(Math.round(el.scrollLeft / el.clientWidth));
         }}
       >
-        <div className="duo-and" data-glide="and" data-glide-size="">
-          {years && way !== "one" && <Stamp f={years} details={details} tried={asked.tried} after="years" ask="years" />}
-          <i lang={code} aria-hidden="true">
-            {and[code]}
-          </i>
-        </div>
+        {!one && (
+          <div className="duo-and" data-glide="and" data-glide-size="">
+            <i lang={code} aria-hidden="true">
+              {and[code]}
+            </i>
+          </div>
+        )}
         {way === "one" && (
           <div className="duo-both" data-who="pair" data-glide="pair">
             <Portrait seat="pair" form="double" figure="couple" photo={draft.photos.pair} of="the two of you" work={work} />
-            {years && <Stamp f={years} details={details} tried={asked.tried} after="years" ask="years" />}
           </div>
         )}
         {order.map((who) => {
@@ -119,7 +118,7 @@ export function Couple({ template, draft, work, ...asked }: Asked & { template: 
           return (
             <div key={who} className="sitter" data-who={who} data-glide={who} data-glide-by=".whom">
               {way === "each" && <Portrait seat={who} form="arch" figure={figureOf(role)} photo={draft.photos[who]} of={nameOf(who)} work={work} />}
-              <Whom who={who} role={role} roles={draft.roles} occasion={template.occasion} />
+              <Whom who={who} role={role} roles={draft.roles} />
               <Written f={field(who)} kind="name" label={`${role}: name`} quiet hint={hints[code]} {...asked} />
               {family && (
                 <Extra add={<>Add family{<span className="sr-only"> of {nameOf(who)}</span>}</>} f={family} label={familyOf(template, draft, who)} hint={family.example?.[code] ?? ""} {...asked} />
@@ -128,43 +127,54 @@ export function Couple({ template, draft, work, ...asked }: Asked & { template: 
           );
         })}
       </div>
-      {hosts && (
-        <div className="duo-host">
-          <Extra add="Add who is hosting" f={hosts} label={hosts.label} hint={hosts.example?.[code] ?? ""} {...asked} />
-        </div>
-      )}
     </>
   );
 }
 
-/** Whose name comes first: the side that invites, or for both of them, as they like. */
+/** Whose name comes first: the side that invites, or for both of them, as they like. A haldi for one of them asks whose it is instead. */
 export function Inviter({ template, draft }: { template: Template; draft: Draft }) {
-  const options = [
-    ["first", familyOf(template, draft, "first")],
-    ["second", familyOf(template, draft, "second")],
-    ["both", "Both of us"],
-  ] as const;
+  const alone = aloneIn(template, draft);
+  const named = (who: Person) => {
+    const role = roleOf(template, draft, who);
+    return role === roleOf(template, draft, who === "first" ? "second" : "first") ? `${role} ${who === "first" ? 1 : 2}` : role;
+  };
+  const { legend, name, now, options } = alone
+    ? { legend: "The haldi of", name: "alone", now: alone, options: [["first", named("first")] as const, ["second", named("second")] as const, ["both", "Both of us"] as const] }
+    : {
+        legend: "Invitation from",
+        name: "from",
+        now: draft.from,
+        options: [["first", familyOf(template, draft, "first")] as const, ["second", familyOf(template, draft, "second")] as const, ["both", "Both of us"] as const],
+      };
   return (
     <fieldset className="inviter">
-      <legend>Invitation from</legend>
+      <legend>{legend}</legend>
       <div>
-        {options.map(([from, name]) => (
-          <label key={from}>
-            <input type="radio" name="from" value={from} checked={draft.from === from} onChange={() => saveDraft({ from, turned: from === "both" ? draft.turned : from === "second" })} />
-            <span>{name}</span>
+        {options.map(([who, text]) => (
+          <label key={who}>
+            <input
+              type="radio"
+              name={name}
+              value={who}
+              checked={now === who}
+              onChange={() => saveDraft(alone ? { alone: who === "both" ? "" : who } : { from: who, turned: who === "both" ? draft.turned : who === "second" })}
+            />
+            <span>{text}</span>
           </label>
         ))}
       </div>
-      <Swap turned={draft.turned} away={draft.from !== "both"} />
+      <button
+        type="button"
+        className="text-link swap-two"
+        data-away={alone || draft.from !== "both" ? "" : undefined}
+        disabled={!!alone || draft.from !== "both"}
+        onClick={() => saveDraft({ turned: !draft.turned })}
+      >
+        Swap order
+      </button>
     </fieldset>
   );
 }
-
-export const Swap = ({ turned, away }: { turned: boolean; away?: boolean }) => (
-  <button type="button" className="text-link swap-two" data-away={away ? "" : undefined} disabled={away} onClick={() => saveDraft({ turned: !turned })}>
-    Swap order
-  </button>
-);
 
 /** The smallest writing that is still easy to read under a portrait on a phone, and the narrowest portrait. */
 const READABLE = 20;

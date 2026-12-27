@@ -4,8 +4,8 @@ import { meta } from "@/content/meta";
 
 export const metadata = meta(
   "/templates",
-  "Video invitation templates for weddings, birthdays and more",
-  "Browse invitation video templates for weddings, engagements, birthdays, parties, housewarmings and anniversaries, in English, Hindi and Marathi.",
+  "Video invitation templates for every wedding event",
+  "Browse invitation video templates for weddings, engagements, haldi ceremonies and receptions, or for all events in one video, in English, Hindi and Marathi.",
 );
 
 export default function Page() {

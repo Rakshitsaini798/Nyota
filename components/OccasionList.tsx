@@ -3,7 +3,7 @@ import { type Occasion, occasions } from "@/content/occasions";
 
 /** Links to the occasions, one line each. Leaves out the one whose page this is. */
 export const OccasionList = ({ without }: { without?: Occasion["slug"] }) => (
-  <ul role="list" className="six">
+  <ul role="list" className="lines">
     {occasions
       .filter((o) => o.slug !== without)
       .map((o) => (

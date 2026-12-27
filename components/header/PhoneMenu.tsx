@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { occasions } from "@/content/occasions";
+import { occasions, soon } from "@/content/occasions";
 import { Play } from "../art";
 import { choosing } from "../create/steps";
 import { Logo } from "../Logo";
@@ -12,11 +12,11 @@ import { isCurrent, pages } from "./pages";
 /** Phones and touch tablets: a full-screen menu with every page of the header in it. */
 export function PhoneMenu({ path }: { path: string }) {
   const menu = useRef<HTMLDialogElement>(null);
-  const [six, setSix] = useState(false);
+  const [listed, setListed] = useState(false);
   const close = () => menu.current?.close();
   const open = () => {
     // On an occasion's page the names are already there
-    setSix(path.startsWith("/occasions"));
+    setListed(path.startsWith("/occasions"));
     showDialog(menu.current);
   };
 
@@ -45,21 +45,22 @@ export function PhoneMenu({ path }: { path: string }) {
               <li key={href}>
                 {name === "Occasions" ? (
                   <>
-                    <button type="button" className="menu-page" aria-expanded={six} aria-controls="menu-six" aria-current={isCurrent(href, path) && "true"} onClick={() => setSix(!six)}>
+                    <button type="button" className="menu-page" aria-expanded={listed} aria-controls="menu-list" aria-current={isCurrent(href, path) && "true"} onClick={() => setListed(!listed)}>
                       {name}
                       <svg viewBox="0 0 20 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                         <path d="M2 2L10 10L18 2" />
                       </svg>
                     </button>
-                    <div id="menu-six" className="menu-six" data-open={six ? "" : undefined} inert={!six}>
+                    <div id="menu-list" className="menu-list" data-open={listed ? "" : undefined} inert={!listed}>
                       <ul role="list">
                         {[...occasions.map((o) => [o.name, `/occasions/${o.slug}`]), ["All occasions", href]].map(([name, href]) => (
-                          <li key={href}>
+                          <li key={href} className={name === "All occasions" ? "menu-all" : undefined}>
                             <Link href={href} aria-current={path === href ? "page" : undefined} onNavigate={close}>
                               {name}
                             </Link>
                           </li>
                         ))}
+                        <li className="menu-soon">{soon.more}</li>
                       </ul>
                     </div>
                   </>

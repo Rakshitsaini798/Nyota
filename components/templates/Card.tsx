@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { addressOf } from "@/components/create/steps";
 import { languageNames } from "@/content/languages";
-import { occasionOf } from "@/content/occasions";
-import { priceOf, type Template } from "@/content/templates";
+import { isSeveral, madeFor, priceOf, roomOf, type Template } from "@/content/templates";
 import { Reel } from "./Reel";
 
 type Props = {
@@ -37,7 +36,7 @@ export const Card = ({ t, rise, only, watch }: Props) => (
       <h3 className="display">
         <Link href={`/templates/${t.slug}`}>{t.name}</Link>
       </h3>
-      {!only && <p>{occasionOf(t.occasion).name}</p>}
+      {!only && <p>{isSeveral(t) ? roomOf(t) : madeFor(t)}</p>}
       <p>{languageNames(t.languages)}</p>
       {priceOf(t) && <p className="card-price">{priceOf(t)}</p>}
       {watch && (

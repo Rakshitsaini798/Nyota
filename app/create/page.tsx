@@ -6,6 +6,7 @@ import "@/components/pages.css";
 import "@/components/create/create.css";
 import "@/components/create/details.css";
 import "@/components/create/portraits.css";
+import "@/components/create/events.css";
 import { brand } from "@/content/brand";
 import { meta } from "@/content/meta";
 

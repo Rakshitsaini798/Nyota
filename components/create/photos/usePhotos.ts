@@ -33,7 +33,7 @@ export function usePhotos(template: Template) {
     if (!files.length) return [];
     const now = draftNow();
     const seats = seatsOf(template, now);
-    const form = formOf(template.occasion, wayOf(template, now) ?? "one");
+    const form = formOf(wayOf(template, now) ?? "one");
     const free = seats.filter((s) => !now.photos[s] && !busy.current.has(s) && s !== to);
     const places = (to ? [to, ...free] : free.length ? free : seats.length === 1 ? seats : []).slice(0, files.length);
     setSaid([]);
@@ -57,7 +57,7 @@ export function usePhotos(template: Template) {
         const old = draftNow().photos[seat];
         const photo: Placed = { id, w, h, x: 0.5, y: 0.4, zoom: 1 };
         // A portrait is of the clearest face, and a photo together of everyone
-        put(seat, faces.length ? aimed(form, photo, middleOf(form === "arch" || form === "rosette" ? faces.slice(0, 1) : faces)) : photo);
+        put(seat, faces.length ? aimed(form, photo, middleOf(form === "arch" ? faces.slice(0, 1) : faces)) : photo);
         if (old) forgetPhotos([old.id]);
         n++;
         busy.current.delete(seat);

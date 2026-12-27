@@ -9,8 +9,9 @@ import { Chapter, Tick } from "./chapters/Chapter";
 import type { Chapters } from "./chapters/useChapters";
 import { type Aim, useUnfold } from "./chapters/useUnfold";
 import { type Draft, photosIn, saveDraft } from "./draft";
+import type { Cards } from "./events/useEvents";
 import { Forgetting } from "./Forgetting";
-import { choosing } from "./steps";
+import { changeFor } from "./steps";
 import { PHONE, useMedia } from "./useMedia";
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
   draft: Draft;
   language: Language;
   chapters: Chapters;
+  cards: Cards;
   /** The chapter that has just been finished. */
   fresh: string | null;
   tried: boolean;
@@ -32,7 +34,7 @@ type Props = {
 };
 
 /** The invitation, filled in chapter by chapter. One is open at a time, and they can be opened in any order. */
-export function DetailsStep({ template, draft, language, chapters, fresh, tried, lost, removed, aim, next, onAt, onRemoved }: Props) {
+export function DetailsStep({ template, draft, language, chapters, cards, fresh, tried, lost, removed, aim, next, onAt, onRemoved }: Props) {
   const { list, open, turnTo } = chapters;
   const phone = useMedia(PHONE);
   const box = useRef<HTMLDivElement>(null);
@@ -50,7 +52,7 @@ export function DetailsStep({ template, draft, language, chapters, fresh, tried,
         <Reel key={template.slug} template={template} kind="thumb" />
         <p>
           <strong className="display">{template.name}</strong>
-          <Link href={choosing.change} className="text-link">
+          <Link href={changeFor(draft.events.length)} className="text-link">
             Change design
           </Link>
         </p>
@@ -102,9 +104,9 @@ export function DetailsStep({ template, draft, language, chapters, fresh, tried,
         onKeyDown={(e) => {
           // Enter goes to the next field, and from the last one to the next chapter
           const field = e.target as HTMLElement;
-          if (e.key !== "Enter" || e.nativeEvent.isComposing || !field.matches("input.fill, .scribe-in, .stamp-in")) return;
+          if (e.key !== "Enter" || e.nativeEvent.isComposing || !field.matches("input.fill, .scribe-in")) return;
           e.preventDefault();
-          const fields = [...field.closest(".chapter-page")!.querySelectorAll<HTMLElement>(".fill:is(input, select, textarea), .scribe-in, .stamp-in")];
+          const fields = [...field.closest(".event-body, .chapter-page")!.querySelectorAll<HTMLElement>(".fill:is(input, select, textarea), .scribe-in")];
           const following = fields[fields.indexOf(field) + 1];
           if (following) following.focus();
           else next.go();
@@ -138,7 +140,7 @@ export function DetailsStep({ template, draft, language, chapters, fresh, tried,
               on={c === open}
               fresh={fresh === c.id}
               lost={lost}
-              next={next}
+              {...{ cards, aim, next }}
               onOpen={() => turnTo(c.id)}
             />
           ))}

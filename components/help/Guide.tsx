@@ -1,53 +1,62 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
-import { type Field, fieldsFor, partsOf } from "@/content/fields";
-import { occasions } from "@/content/occasions";
+import { allEvents } from "@/components/create/steps";
+import { type ChapterId, chapters } from "@/content/chapters";
+import { eventFields, type Field, usual } from "@/content/fields";
 
-const all = occasions.map((o) => fieldsFor[o.slug] as Field[]);
-/** Asked for in the same words on every occasion, so it is said once. */
-const shared = partsOf(all[0]).filter((part) => all.every((fields) => partsOf(fields).includes(part)));
-
+const fields: Field<string>[] = [...usual, ...Object.values(eventFields).filter((f) => f.id !== "name")];
 const list = (parts: string[]) =>
-  parts
+  [...new Set(parts)]
     .join(", ")
     .toLowerCase()
     .replace(/^./, (a) => a.toUpperCase());
+/** What is asked in one chapter: what has to be filled in, or what is up to the customer. */
+const asked = (group: ChapterId, optional: boolean) => list(fields.filter((f) => f.group === group && !!f.optional === optional).map((f) => f.part));
 
-const row = (fields: Field[], keep: (part: string) => boolean) => {
-  const needed = partsOf(fields, "needed").filter(keep);
-  return { needed: list(needed), extra: list(partsOf(fields).filter((part) => keep(part) && !needed.includes(part))) };
+const names: Record<ChapterId, string> = { names: "The two of you", events: "Each event", note: "A personal note" };
+/** What is not a field, but belongs in the list. */
+const also: Partial<Record<ChapterId, ReactNode>> = {
+  names: "Your own photos. A haldi can also be for one of you",
+  events: (
+    <>
+      Several events, with a design{" "}
+      <Link href={allEvents} className="text-link">
+        made for all of them
+      </Link>
+    </>
+  ),
 };
 
-const rows = [
-  { name: "Every occasion", href: "", ...row(all[0], (part) => shared.includes(part)) },
-  ...occasions.map((o, i) => ({ name: o.name as string, href: `/occasions/${o.slug}`, ...row(all[i], (part) => !shared.includes(part)) })),
-];
-
-/** What can be personalised for each occasion. It is read from the fields of Create (content/fields.ts), so it always matches them. */
+/** What can be personalised, chapter by chapter. It is read from the fields of Create (content/fields.ts), so it always matches them. */
 export const Guide = () => (
   <table className="guide" data-rise="">
     <thead>
       <tr>
-        <th scope="col">Occasion</th>
+        <th scope="col">Part</th>
         <th scope="col">You fill in</th>
         <th scope="col">If you like</th>
       </tr>
     </thead>
     <tbody>
-      {rows.map((r) => (
-        <tr key={r.name}>
-          <th scope="row" className="display">
-            {r.href ? <Link href={r.href}>{r.name}</Link> : r.name}
-          </th>
-          <td>
-            <small aria-hidden="true">You fill in</small>
-            {r.needed}
-          </td>
-          <td data-empty={r.extra ? undefined : ""}>
-            <small aria-hidden="true">If you like</small>
-            {r.extra || <span className="sr-only">Nothing more</span>}
-          </td>
-        </tr>
-      ))}
+      {chapters.map(({ id }) => {
+        const needed = asked(id, false);
+        return (
+          <tr key={id}>
+            <th scope="row" className="display">
+              {names[id]}
+            </th>
+            <td data-empty={needed ? undefined : ""}>
+              <small aria-hidden="true">You fill in</small>
+              {needed || <span className="sr-only">Nothing</span>}
+            </td>
+            <td>
+              <small aria-hidden="true">If you like</small>
+              {asked(id, true)}
+              {also[id] && <>. {also[id]}</>}.
+            </td>
+          </tr>
+        );
+      })}
     </tbody>
   </table>
 );

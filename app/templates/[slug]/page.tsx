@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { addressOf } from "@/components/create/steps";
+import { addressOf, allEvents } from "@/components/create/steps";
 import { FaqLink } from "@/components/FaqLink";
 import { OwnButton } from "@/components/header/OwnButton";
 import { PageShell } from "@/components/PageShell";
@@ -12,7 +12,7 @@ import { partsOf } from "@/content/fields";
 import { languageNames } from "@/content/languages";
 import { meta } from "@/content/meta";
 import { occasionOf } from "@/content/occasions";
-import { priceOf, related, templateOf, templates } from "@/content/templates";
+import { isSeveral, madeFor, priceOf, related, templateOf, templates } from "@/content/templates";
 
 // Every template is a finished page made in advance, so there is no loading state to show
 export const instant = false;
@@ -23,18 +23,28 @@ type Props = PageProps<"/templates/[slug]">;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = templateOf((await params).slug);
   if (!t) return { title: "Page not found | Nyota" };
+  const languages = languageNames(t.languages).replace(/, (?=\w+$)/, " and ");
+  const style = t.style.toLowerCase();
+  if (t.occasion === "all")
+    return meta(
+      `/templates/${t.slug}`,
+      `${t.name}, all events in one invitation video`,
+      `${t.name} is a ${style} invitation video for up to ${t.events} events, such as the haldi, engagement, wedding and reception, in ${languages}. Add your own details and share it on WhatsApp.`,
+    );
   const one = occasionOf(t.occasion).one.toLowerCase();
   return meta(
     `/templates/${t.slug}`,
     `${t.name}, ${/^[aeiou]/.test(one) ? "an" : "a"} ${one} invitation video`,
-    `${t.name} is a ${t.style.toLowerCase()} ${one} invitation video in ${languageNames(t.languages).replace(/, (?=\w+$)/, " and ")}. Add your own details and share it on WhatsApp.`,
+    `${t.name} is ${/^[aeiou]/.test(style) ? "an" : "a"} ${style} ${one} invitation video in ${languages}. Add your own details and share it on WhatsApp.`,
   );
 }
 
 export default async function Page({ params }: Props) {
   const t = templateOf((await params).slug);
   if (!t) notFound();
-  const occasion = occasionOf(t.occasion);
+  const several = isSeveral(t);
+  /** "Date" is asked for each of several events. */
+  const need = partsOf("needed").map((part) => (several && part !== "Both names" ? `${part} of each event` : part));
   return (
     <PageShell className="detail">
       <section className="band band-top band-end film">
@@ -44,7 +54,7 @@ export default async function Page({ params }: Props) {
               <Link href="/templates">Templates</Link>
             </li>
             <li>
-              <Link href={`/occasions/${occasion.slug}`}>{occasion.name}</Link>
+              <Link href={t.occasion === "all" ? allEvents : `/occasions/${t.occasion}`}>{madeFor(t)}</Link>
             </li>
           </ol>
         </nav>
@@ -58,8 +68,19 @@ export default async function Page({ params }: Props) {
         <div className="film-facts">
           <dl>
             <div>
-              <dt>Occasion</dt>
-              <dd>{occasion.name}</dd>
+              <dt>Events</dt>
+              <dd>
+                {several ? (
+                  `Up to ${t.events} in one video, each with its own scene: haldi, engagement, wedding, reception, or one of your own`
+                ) : (
+                  <>
+                    One, made for {t.occasion === "haldi" ? "a haldi" : madeFor(t).toLowerCase()}.{" "}
+                    <Link href={allEvents} className="text-link">
+                      Designs for more than one
+                    </Link>
+                  </>
+                )}
+              </dd>
             </div>
             <div>
               <dt>Languages</dt>
@@ -72,7 +93,7 @@ export default async function Page({ params }: Props) {
             <div>
               <dt>You can change</dt>
               <dd>
-                {partsOf(t.fields)
+                {partsOf()
                   .join(", ")
                   .toLowerCase()
                   .replace(/^./, (a) => a.toUpperCase())}
@@ -102,7 +123,7 @@ export default async function Page({ params }: Props) {
             What <em>you’ll need</em>
           </h2>
           <ul className="need">
-            {partsOf(t.fields, "needed").map((part) => (
+            {need.map((part) => (
               <li key={part}>{part}</li>
             ))}
             <li>The language you want it in</li>

@@ -16,8 +16,8 @@ const parts: Part[] = [
     text: (
       <>
         <p>
-          Names, families, the date, the time, the venue and your message stay in your browser tab. They are kept there so that nothing is lost when you change a step or refresh the page. They are not
-          sent to us or to anyone else.
+          Names, families, your events with their days, times and venues, and your message stay in your browser tab. They are kept there so that nothing is lost when you change a step or refresh the
+          page. They are not sent to us or to anyone else.
         </p>
         <p>Closing the tab clears them. If you ask your browser to bring back a closed tab, it may bring them back too.</p>
       </>
@@ -46,8 +46,8 @@ const parts: Part[] = [
     name: "What the web address shows",
     text: (
       <p>
-        The address of a page can hold the template you chose, the step you are on, whether you came to choose or change a design, and the words and filters you used to search the templates. It never
-        holds a name, a date or a venue from Create. Please don’t type personal details in the search box.
+        The address of a page can hold the template you chose, the step you are on, whether you came to choose or change a design, whether you look for one event or for several, and the words and
+        filters you used to search the templates. It never holds a name, a date or a venue from Create. Please don’t type personal details in the search box.
       </p>
     ),
   },

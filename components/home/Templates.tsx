@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Reel } from "@/components/templates/Reel";
-import { occasionOf } from "@/content/occasions";
-import { featured } from "@/content/templates";
+import { featured, madeFor } from "@/content/templates";
 
 /** Three phone videos that stand on one line, the first one larger. */
 export function Templates() {
@@ -20,7 +19,7 @@ export function Templates() {
             <h3 className="display">
               <Link href={`/templates/${t.slug}`}>{t.name}</Link>
             </h3>
-            <p>{occasionOf(t.occasion).name}</p>
+            <p>{madeFor(t)}</p>
           </li>
         ))}
       </ul>

@@ -1,23 +1,18 @@
 import { f1, foil } from "@/components/art";
-import type { OccasionSlug } from "@/content/occasions";
 import type { Way } from "@/content/photos";
 import type { Placed } from "../draft";
 
 /**
- * The frames for photos, drawn with the lines of the hero. Each occasion has its own:
+ * The frames for photos, drawn with the lines of the hero:
  *   arch     one portrait, in the scalloped arch of the hero
- *   double   the same two arches joined into one
- *   rosette  the birthday star, round like a rosette
- *   window   the family or the new home, wide
- *   bulbs    a party, with small lights around it
+ *   double   the same two arches joined into one, for a photo of both
  *
  * `out` is the outside, `open` the opening, and `hole` the box that a photo has to fill.
  */
-export type Form = "arch" | "double" | "rosette" | "window" | "bulbs";
+export type Form = "arch" | "double";
 export type Shape = { w: number; h: number; out: string; open: string; hole: { x: number; y: number; w: number; h: number } };
 
-export const formOf = (occasion: OccasionSlug, way: Way): Form =>
-  way === "each" ? "arch" : ({ weddings: "double", engagements: "double", anniversaries: "double", birthdays: "rosette", housewarmings: "window", parties: "bulbs" } as const)[occasion];
+export const formOf = (way: Way): Form => (way === "each" ? "arch" : "double");
 
 /** Soft lobes from one point to the next. */
 const lobes = (points: [number, number][]) =>
@@ -28,22 +23,16 @@ const lobes = (points: [number, number][]) =>
       return `A${r} ${r} 0 0 1 ${f1(x)} ${f1(y)}`;
     })
     .join("");
-/** Points on an arch or a ring, from one angle to another, clockwise. */
+/** Points on an arch, from one angle to another, clockwise. */
 const along = (cx: number, cy: number, rx: number, ry: number, n: number, from: number, to: number): [number, number][] =>
   Array.from({ length: n + 1 }, (_, i) => {
     const a = ((from + ((to - from) * i) / n) * Math.PI) / 180;
     return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)];
   });
-const start = ([[x, y]]: [number, number][]) => `${f1(x)} ${f1(y)}`;
 
 // The two arches overlap a little and meet high up, because that is where a couple put their heads together
 const left = along(142, 142, 118, 118, 8, 180, 336.2);
 const right = along(358, 142, 118, 118, 8, 203.8, 360);
-const wide = along(250, 132, 226, 100, 11, 180, 360);
-const ring = along(165, 165, 149, 149, 22, 0, 360);
-/** A box with its corners bitten off, like an old ticket. */
-const ticket = (x: number, y: number, w: number, h: number, r: number) =>
-  `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 0 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 0 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 0 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 0 ${x + r} ${y}Z`;
 
 export const shapes: Record<Form, Shape> = {
   arch: {
@@ -60,36 +49,7 @@ export const shapes: Record<Form, Shape> = {
     open: `M24 354V142${lobes(left)}${lobes(right)}V354Z`,
     hole: { x: 11, y: 12, w: 478, h: 342 },
   },
-  rosette: {
-    w: 330,
-    h: 330,
-    out: `M${start(ring)}${lobes(ring)}Z`,
-    open: "M39 165A126 126 0 1 1 291 165A126 126 0 1 1 39 165Z",
-    hole: { x: 39, y: 39, w: 252, h: 252 },
-  },
-  window: {
-    w: 500,
-    h: 340,
-    out: "M2 338V96C2 40 90 2 250 2S498 40 498 96V338Z",
-    open: `M24 338V132${lobes(wide)}V338Z`,
-    hole: { x: 12, y: 20, w: 476, h: 318 },
-  },
-  bulbs: {
-    w: 270,
-    h: 330,
-    out: ticket(2, 2, 266, 326, 24),
-    open: ticket(28, 28, 214, 274, 14),
-    hole: { x: 28, y: 28, w: 214, h: 274 },
-  },
 };
-
-/** Where the lights of a party stand, on the middle of the band. */
-export const lights: [number, number][] = [
-  ...Array.from({ length: 8 }, (_, i): [number, number] => [f1(37 + i * 28), 15]),
-  ...Array.from({ length: 10 }, (_, i): [number, number] => [255, f1(39 + i * 28)]),
-  ...Array.from({ length: 8 }, (_, i): [number, number] => [f1(37 + i * 28), 315]),
-  ...Array.from({ length: 10 }, (_, i): [number, number] => [15, f1(39 + i * 28)]),
-];
 
 /** Where a photo lies behind the opening: it always fills it. `scale` is one pixel of the photo. */
 export function lay(form: Form, p: Placed) {

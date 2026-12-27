@@ -1,8 +1,8 @@
 import { Choose, Fill, Share } from "./steps";
 
 const steps = [
-  ["Choose a template", "Pick a design made for your occasion.", Choose],
-  ["Add your details", "Your names, the date and the venue.", Fill],
+  ["Choose a template", "Pick a design for one event, or for all of them.", Choose],
+  ["Add your details", "Your names, the dates and the venues.", Fill],
   ["Share your video", "Send it on WhatsApp or post it on Instagram.", Share],
 ] as const;
 

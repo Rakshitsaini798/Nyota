@@ -1,7 +1,7 @@
-import { Marigolds, pen } from "@/components/art";
+import { pen } from "@/components/art";
 
 /** Who stands in a frame that has no photo yet. */
-export type Figure = "woman" | "man" | "anyone" | "couple" | "child" | "home" | "friends";
+export type Figure = "woman" | "man" | "anyone" | "couple";
 
 /** The hero's figures without faces, in its pinks, so that an empty frame is already a picture. */
 const cloth = "#e8929f";
@@ -46,9 +46,8 @@ const Man = () => (
   </>
 );
 
-const Anyone = ({ long = false }: { long?: boolean }) => (
+const Anyone = () => (
   <>
-    {long && <path d="M100 12C56 12 48 54 52 96C54 130 46 156 42 176C64 190 136 190 158 176C154 156 146 130 148 96C152 54 144 12 100 12Z" fill={hair} />}
     <path d="M12 420C18 270 22 186 60 152C80 138 120 138 140 152C178 186 182 270 188 420Z" fill={light} {...ink} />
     <path d="M85 106V138Q100 154 115 138V106" fill={skin} {...ink} />
     <path d="M100 26C74 26 66 52 68 78C70 103 84 123 100 123C116 123 130 103 132 78C134 52 126 26 100 26Z" fill={skin} {...ink} />
@@ -57,76 +56,9 @@ const Anyone = ({ long = false }: { long?: boolean }) => (
   </>
 );
 
-const Child = () => (
-  <>
-    <path d="M18 420C24 270 30 188 66 156C84 144 116 144 134 156C170 188 176 270 182 420Z" fill={light} {...ink} />
-    <path d="M86 128V146Q100 158 114 146V128" fill={skin} {...ink} />
-    <circle cx="100" cy="96" r="47" fill={skin} {...ink} />
-    <path d="M100 42C66 42 48 66 52 102C60 84 80 78 90 66C106 76 134 80 148 102C152 66 134 42 100 42Z" fill={hair} />
-    <path d="M100 -22L132 54C112 62 88 62 68 54Z" fill={cloth} {...ink} />
-    <path d="M88 8L118 20M79 30L128 46" stroke={gold} strokeWidth="4.5" strokeLinecap="round" />
-    <circle cx="100" cy="-24" r="8.5" fill={gold} {...ink} strokeWidth="1.3" />
-    <path d="M72 160Q100 190 128 160" fill="none" stroke={gold} strokeWidth="4" strokeDasharray="1 7" strokeLinecap="round" />
-  </>
-);
-
-const Home = () => (
-  <>
-    <path d="M118 340V150L250 70L382 150V340Z" fill={light} {...ink} />
-    <path d="M92 164L250 62L408 164L394 180L250 88L106 180Z" fill={cloth} {...ink} />
-    <path d="M208 340V212A42 42 0 0 1 292 212V340Z" fill={cloth} {...ink} />
-    <path d="M250 171V340" {...ink} strokeWidth="1.3" />
-    <circle cx="241" cy="262" r="3.6" fill={gold} />
-    <circle cx="259" cy="262" r="3.6" fill={gold} />
-    {[146, 318].map((x) => (
-      <g key={x}>
-        <path d={`M${x} 256V216A18 18 0 0 1 ${x + 36} 216V256Z`} fill={skin} {...ink} />
-        <path d={`M${x + 18} 198V256M${x} 230H${x + 36}`} {...ink} strokeWidth="1.2" />
-      </g>
-    ))}
-    <circle cx="250" cy="130" r="13" fill={skin} {...ink} />
-    <Marigolds
-      r={5.4}
-      at={[
-        [208, 196],
-        [214, 204],
-        [223, 210],
-        [233, 213],
-        [243, 214],
-        [254, 214],
-        [265, 213],
-        [276, 210],
-        [285, 204],
-        [292, 196],
-      ]}
-    />
-  </>
-);
-
 /** Where each one stands in the opening of its frame. */
 const at = (x: number, y: number, s: number) => ({ transform: `translate(${x} ${y}) scale(${s})` });
 export function Silhouette({ of }: { of: Figure }) {
-  if (of === "home") return <Home />;
-  if (of === "child")
-    return (
-      <g {...at(55, 84, 1.1)}>
-        <Child />
-      </g>
-    );
-  if (of === "friends")
-    return (
-      <>
-        <g {...at(6, 122, 0.7)}>
-          <Anyone long />
-        </g>
-        <g {...at(124, 114, 0.7)}>
-          <Anyone />
-        </g>
-        <g {...at(63, 156, 0.74)}>
-          <Anyone long />
-        </g>
-      </>
-    );
   if (of === "couple")
     return (
       <>

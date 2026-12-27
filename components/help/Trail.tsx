@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
 import { Scene } from "@/components/Scene";
-import { type Field, fieldsFor } from "@/content/fields";
-import { and, withExamples, writeInvitation } from "@/content/invitation";
+import type { Event } from "@/content/events";
+import { type EventFieldId, eventFields, type FieldId, usual } from "@/content/fields";
+import { and, eventWithExamples, fixed, withExamples, writeEvent, writeInvitation } from "@/content/invitation";
 import { occasionOf } from "@/content/occasions";
 
-const fields: Field[] = fieldsFor.weddings;
-const example = (id: Field["id"]) => fields.find((f) => f.id === id)!.example!.en;
+const empty: Event = { id: "", type: "wedding", name: "", date: "", time: "", venue: "", city: "" };
 // The same examples and the same words as in Create, so this never promises more than Create does
-const typed = withExamples(fields, { family1: example("family1"), family2: example("family2"), place: example("place") }, "en");
-const w = writeInvitation({ occasion: "weddings", fields }, typed, "en");
-const label = (id: Field["id"]) => fields.find((f) => f.id === id)!.label;
+const typed = withExamples(usual, {}, "en", ["family1", "family2"]);
+const event = eventWithExamples(empty, "en", ["time", "city"]);
+const w = writeInvitation(usual, typed, "en");
+const e = writeEvent(event, "en");
+const label = (id: FieldId | EventFieldId) => (id in eventFields ? eventFields[id as EventFieldId] : usual.find((f) => f.id === id)!).label;
 
 /** What is typed, and where it stands on the invitation. Each pair shares a row, and a thread. */
 const rows = [
@@ -32,18 +34,18 @@ const rows = [
   {
     key: "when",
     form: [
-      ["date", w.date.replace(/^\w+, /, "")],
-      ["time", w.time],
+      ["date", e.date.replace(/^\w+, /, "")],
+      ["time", e.time],
     ] as const,
-    card: [w.date, w.time],
+    card: [e.date, e.time],
   },
   {
     key: "where",
     form: [
-      ["venue", typed.venue],
-      ["place", typed.place],
+      ["venue", event.venue],
+      ["city", event.city],
     ] as const,
-    card: [w.venue, w.place],
+    card: [e.venue, e.city],
   },
 ];
 
@@ -74,7 +76,7 @@ export const Trail = ({ children }: { children: ReactNode }) => (
       </h3>
       <div className="trail-top">
         <Scene of={occasionOf("weddings").name} />
-        <p>{w.heading}</p>
+        <p>{fixed.en.of(e.name)}</p>
       </div>
       {rows.map((r) => (
         <p key={r.key} className={`trail-${r.key}`}>

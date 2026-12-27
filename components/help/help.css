@@ -54,11 +54,9 @@
 .guide tbody tr:first-child { border-top: 1.5px solid var(--color-plum); }
 .guide tbody tr:last-child { border-bottom: 1.5px solid var(--color-plum); }
 .guide tbody th { width: 31%; font-size: clamp(23px, calc(1.9 * var(--u)), 36px); font-weight: 400; line-height: 1.15; }
-.guide tbody tr:first-child th { color: var(--color-red); font-style: italic; }
 .guide td { width: 38%; }
 .guide td + td { width: 31%; padding-right: 0; }
 .guide td small { display: none; }
-.guide a { display: block; margin-block: -10px; padding-block: 10px; transition: color 200ms ease; }
 
 /* The languages */
 .tongue-band { padding-bottom: var(--space-in); }
@@ -131,7 +129,7 @@
 .legal-text dt { font-weight: 600; }
 
 @media (hover: hover) and (pointer: fine) {
-  .ask summary:hover, .ask-copy:hover, .guide a:hover, .help :is(.ask-body, .ask-more, .legal-text, .reach-more) a:hover { color: var(--color-red); }
+  .ask summary:hover, .ask-copy:hover, .help :is(.ask-body, .ask-more, .legal-text, .reach-more) a:hover { color: var(--color-red); }
   .legal-list a:hover { color: var(--color-red); text-decoration-color: var(--color-rose); }
 }
 

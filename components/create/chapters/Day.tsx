@@ -1,40 +1,46 @@
 "use client";
 
 import { type ReactNode, useId, useState } from "react";
-import type { Field } from "@/content/fields";
+import { type Event, eventTypeOf } from "@/content/events";
+import { eventFields, type Field } from "@/content/fields";
 import { writeDate, writeTime } from "@/content/invitation";
-import { problemWith, saveDetail, today } from "../draft";
+import { problemWith, saveEvent, today } from "../draft";
 import { TOUCH, useMedia } from "../useMedia";
 import { Calendar } from "./Calendar";
 import { readDay } from "./days";
-import { Around, type Asked } from "./Entry";
-import type { ChapterNow } from "./useChapters";
+import { Around } from "./Entry";
 
-/** The day and the time. With a mouse there is a calendar, with a finger the device's own pickers. */
-export function Day({ chapter, details, tried }: Asked & { chapter: ChapterNow }) {
+/** The day and the time of an event. With a mouse there is a calendar, with a finger the device's own pickers. `children` stands under the chosen day. */
+export function Day({ event, tried, children }: { event: Event; tried: boolean; children?: ReactNode }) {
   const touch = useMedia(TOUCH);
-  const [date, time] = chapter.fields;
-  const [day, clock] = [details.date ?? "", details.time ?? ""];
+  const { date, time } = eventFields;
+  const [day, clock] = [event.date, event.time];
+  const save = (change: Partial<Event>) => saveEvent(event.id, change);
   return (
     <div className="day" data-touch={touch ? "" : undefined}>
-      {!touch && <Calendar value={day} today={today()} onPick={(iso) => saveDetail("date", iso)} />}
+      {!touch && <Calendar value={day} today={today()} onPick={(iso) => save({ date: iso })} />}
       <div className="day-side">
-        <Chosen day={day} clock={clock} />
+        <div>
+          <Chosen day={day} clock={clock} />
+          {children}
+        </div>
         {touch ? (
           <div className="day-own">
-            <Own f={date} value={day} shown={day && shortDate(day)} empty="Pick a day" tried={tried} min={today()} />
-            <Own f={time} value={clock} shown={clock && writeTime(clock, "en")} empty="Pick a time" tried={tried} />
+            <Own f={date} value={day} shown={day && shortDate(day)} empty="Pick a day" tried={tried} onSave={(v) => save({ date: v })} />
+            <Own f={time} value={clock} shown={clock && writeTime(clock, "en")} empty="Pick a time" tried={tried} onSave={(v) => save({ time: v })} />
           </div>
         ) : (
           <>
-            <Typed f={date} value={day} tried={tried} />
-            <Clock f={time} value={clock} tried={tried} />
+            <Typed f={date} value={day} tried={tried} onSave={(v) => save({ date: v })} />
+            <Clock f={time} value={clock} about={eventTypeOf(event.type)?.usual} onSave={(v) => save({ time: v })} />
           </>
         )}
       </div>
     </div>
   );
 }
+
+type Answer = { f: Field<string>; value: string; onSave: (value: string) => void };
 
 /** The large line above says it in full. */
 const shortDate = (iso: string) => {
@@ -59,7 +65,7 @@ function Chosen({ day, clock }: { day: string; clock: string }) {
 }
 
 /** The day as text. What can be read as a day is taken over at once. */
-function Typed({ f, value, tried }: { f: Field; value: string; tried: boolean }) {
+function Typed({ f, value, tried, onSave }: Answer & { tried: boolean }) {
   const id = useId();
   /** What is being typed, or null when the field simply shows the chosen day. */
   const [text, setText] = useState<string | null>(null);
@@ -88,7 +94,7 @@ function Typed({ f, value, tried }: { f: Field; value: string; tried: boolean })
         onChange={(e) => {
           setText(e.target.value);
           setLeft(false);
-          saveDetail("date", readDay(e.target.value, today()));
+          onSave(readDay(e.target.value, today()));
         }}
         onBlur={() => {
           setLeft(true);
@@ -104,36 +110,23 @@ const two = (n: number) => String(n).padStart(2, "0");
 const fives = Array.from({ length: 12 }, (_, i) => i * 5);
 const others = Array.from({ length: 60 }, (_, i) => i).filter((n) => n % 5);
 
-/** Hour, minute, am or pm. The hour decides: until it is chosen there is no time yet. */
-function Clock({ f, value, tried }: { f: Field; value: string; tried: boolean }) {
+/** Hour, minute, am or pm. The hour decides: without one there is no time, and `about` when it usually begins is only the example. */
+function Clock({ f, value, about = "19:00", onSave }: Answer & { about?: string }) {
   const id = useId();
   const [h, m] = value ? value.split(":").map(Number) : [];
   const [minute, setMinute] = useState(m ?? 0);
-  const [late, setLate] = useState(h === undefined || h >= 12);
-  const problem = tried ? problemWith(f, value) : "";
+  const [late, setLate] = useState((h ?? +about.slice(0, 2)) >= 12);
   const save = (hour: number | undefined, min: number, pm: boolean) => {
     setMinute(min);
     setLate(pm);
-    if (hour !== undefined) saveDetail("time", `${two((hour % 12) + (pm ? 12 : 0))}:${two(min)}`);
+    if (hour !== undefined) onSave(hour ? `${two((hour % 12) + (pm ? 12 : 0))}:${two(min)}` : "");
   };
   const hour = h === undefined ? undefined : h % 12 || 12;
   return (
-    <Around f={f} id={id} problem={problem}>
+    <Around f={f} id={id} problem="">
       <div className="clock">
-        <select
-          id={id}
-          name={f.id}
-          className="fill"
-          value={hour ?? ""}
-          data-empty={hour ? undefined : ""}
-          aria-label={`${f.label}: hour`}
-          aria-invalid={!!problem}
-          aria-describedby={problem ? `${id}-problem` : undefined}
-          onChange={(e) => save(+e.target.value, minute, late)}
-        >
-          <option value="" disabled>
-            7
-          </option>
+        <select id={id} name={f.id} className="fill" value={hour ?? ""} data-empty={hour ? undefined : ""} aria-label={`${f.label}: hour`} onChange={(e) => save(+e.target.value, minute, late)}>
+          <option value="">{hour ? "None" : +about.slice(0, 2) % 12 || 12}</option>
           {hours.map((n) => (
             <option key={n}>{n}</option>
           ))}
@@ -168,7 +161,7 @@ function Clock({ f, value, tried }: { f: Field; value: string; tried: boolean })
 }
 
 /** The device's own picker, under a field that looks like the others. */
-function Own({ f, value, shown, empty, tried, min }: { f: Field; value: string; shown: ReactNode; empty: string; tried: boolean; min?: string }) {
+function Own({ f, value, shown, empty, tried, onSave }: Answer & { shown: ReactNode; empty: string; tried: boolean }) {
   const id = useId();
   const problem = tried || value ? problemWith(f, value) : "";
   return (
@@ -179,12 +172,11 @@ function Own({ f, value, shown, empty, tried, min }: { f: Field; value: string; 
           id={id}
           name={f.id}
           type={f.kind}
-          min={min}
           value={value}
-          aria-required
+          aria-required={!f.optional}
           aria-invalid={!!problem}
           aria-describedby={problem ? `${id}-problem` : undefined}
-          onChange={(e) => saveDetail(f.id, e.target.value.slice(0, f.kind === "time" ? 5 : 10))}
+          onChange={(e) => onSave(e.target.value.slice(0, f.kind === "time" ? 5 : 10))}
           onClick={(e) => {
             // Some browsers only open it from its small icon
             try {

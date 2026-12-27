@@ -43,11 +43,14 @@ export const Choose = () => (
         ].map(([x, y]) => (
           <circle key={x} cx={x} cy={y + 5} r="4.6" fill={c.butter} />
         ))}
-        <path d="M50 150H122V188H50ZM62 116H110V150H62Z" fill={c.deep} {...fine} />
-        <path d="M50 150H122V160A9 9 0 0 1 104 160A9 9 0 0 1 86 160A9 9 0 0 1 68 160A9 9 0 0 1 50 160ZM62 116H110V124A8 8 0 0 1 94 124A8 8 0 0 1 78 124A8 8 0 0 1 62 124Z" fill={c.paper} {...fine} />
-        <path d="M86 116V98" stroke={c.soft} strokeWidth="5" />
-        <path d="M86 96C80 91 82 84 86 78C90 84 92 91 86 96Z" fill={c.gold} />
-        <path d="M44 188H128" stroke={c.gold} strokeWidth="4" strokeLinecap="round" />
+        {/* A reception: the chair on its stage */}
+        <path d="M54 190V168M112 190V168" stroke={c.gold} strokeWidth="6" strokeLinecap="round" />
+        <path d="M54 152V114C54 100 70 94 83 84C96 94 112 100 112 114V152Z" fill={c.gold} {...fine} />
+        <path d="M62 152V117C62 107 74 103 83 95C92 103 104 107 104 117V152Z" fill={c.deep} {...fine} />
+        <path d="M72 122L83 133L94 122M72 144L83 133L94 144" stroke={c.wine} strokeWidth="1.4" strokeLinecap="round" />
+        <rect x="48" y="150" width="70" height="11" rx="5.5" fill={c.soft} {...fine} />
+        <path d="M46 161H120V170H46Z" fill={c.gold} {...fine} />
+        <path d="M34 192H124" stroke={c.gold} strokeWidth="4" strokeLinecap="round" />
       </Card>
       <rect x="109" y="25" width="174" height="291" rx="12" fill={c.paper} stroke={c.wine} strokeWidth="4" />
       <Card at="translate(118 34)" w={156} h={273} fill={c.paper}>

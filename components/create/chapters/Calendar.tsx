@@ -10,11 +10,12 @@ const inWords = (iso: string) => new Intl.DateTimeFormat("en-IN", { dateStyle: "
 
 /**
  * One month at a time. The arrow keys move by a day or a week, Page Up and Page Down by a month,
- * and only one day at a time can be reached with Tab.
+ * and only one day at a time can be reached with Tab. Days that have passed are quieter, but can be chosen:
+ * the customer is told about it (adviceOn in draft.ts), and never held up.
  */
 export function Calendar({ value, today, onPick }: { value: string; today: string; onPick: (iso: string) => void }) {
-  const last = `${+today.slice(0, 4) + 5}-12-31`;
-  const start = value >= today && value <= last ? value : today;
+  const [early, last] = [`${+today.slice(0, 4) - 1}-01-01`, `${+today.slice(0, 4) + 5}-12-31`];
+  const start = value >= early && value <= last ? value : today;
   /** The day that Tab reaches. Its month is the one that is shown. */
   const [at, setAt] = useState(start);
   // A day that was typed turns the page to its month
@@ -31,7 +32,7 @@ export function Calendar({ value, today, onPick }: { value: string; today: strin
   const title = useId();
 
   const go = (iso: string, focus = false) => {
-    const to = iso < today ? today : iso > last ? last : iso;
+    const to = iso < early ? early : iso > last ? last : iso;
     setAt(to);
     if (focus) requestAnimationFrame(() => grid.current?.querySelector<HTMLElement>(`[data-day="${to}"]`)?.focus());
   };
@@ -58,7 +59,7 @@ export function Calendar({ value, today, onPick }: { value: string; today: strin
   return (
     <div className="calendar" role="group" aria-labelledby={title}>
       <div className="calendar-top">
-        {turner(-1, "Earlier month", isoOf(y, m, 1) <= today)}
+        {turner(-1, "Earlier month", isoOf(y, m, 1) <= early)}
         <p id={title} className="display" aria-live="polite">
           {monthName(y, m)}
         </p>
@@ -86,10 +87,10 @@ export function Calendar({ value, today, onPick }: { value: string; today: strin
               type="button"
               data-day={iso}
               data-today={iso === today ? "" : undefined}
+              data-past={iso < today ? "" : undefined}
               aria-pressed={iso === value}
               aria-label={inWords(iso)}
               title={days[(first + i) % 7]}
-              disabled={iso < today || iso > last}
               tabIndex={iso === at ? 0 : -1}
               style={i ? undefined : { gridColumnStart: first + 1 }}
               onClick={() => onPick(iso)}

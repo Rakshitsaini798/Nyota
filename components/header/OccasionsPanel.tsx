@@ -1,7 +1,7 @@
-/* eslint-disable @next/next/no-img-element -- six small pictures, already cut to size */
+/* eslint-disable @next/next/no-img-element -- small pictures, already cut to size */
 import Link from "next/link";
 import { useState } from "react";
-import { occasions } from "@/content/occasions";
+import { occasions, soon } from "@/content/occasions";
 
 type Props = {
   open: boolean;
@@ -11,7 +11,7 @@ type Props = {
   onGo: () => void;
 };
 
-/** Opens from "Occasions": the six names, and one picture that follows the name that is pointed at. */
+/** Opens from "Occasions": the names, and one picture that follows the name that is pointed at. */
 export function OccasionsPanel({ open, near, path, onGo }: Props) {
   const here = occasions.find((o) => path === `/occasions/${o.slug}`)?.slug;
   const [picked, setPicked] = useState<string | null>(null);
@@ -47,6 +47,7 @@ export function OccasionsPanel({ open, near, path, onGo }: Props) {
             <path d="M1 6H16.5M11.8 1.2L16.6 6L11.8 10.8" />
           </svg>
         </Link>
+        <p className="panel-soon">{soon.more}</p>
       </div>
       {/* The same link as the name beside it, for the mouse */}
       <Link href={`/occasions/${shown}`} className="panel-picture" tabIndex={-1} aria-hidden="true" onNavigate={onGo}>

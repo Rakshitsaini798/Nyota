@@ -14,6 +14,7 @@ export const c = {
   wine: "#8e3b4e",
   gold: "#f6b63a",
   butter: "#fee3a6",
+  turmeric: "#fbd27a",
   teal: "#17707a",
   leaf: "#6f9f5e",
   coral: "#e6754d",
@@ -21,6 +22,7 @@ export const c = {
   skin: "#cf9169",
   dusk: "#a96846",
   hair: "#33202c",
+  night: "#331829",
 } as const;
 
 export const pen = { stroke: c.line, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;

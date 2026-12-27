@@ -5,6 +5,9 @@ import type { Draft } from "./draft";
 import { InvitationCard } from "./InvitationCard";
 import { Phone } from "./Phone";
 import type { Step } from "./steps";
+import { Dots } from "./story/Dots";
+import { isStory } from "./story/scenes";
+import { Story } from "./story/Story";
 
 export type View = "video" | "card";
 /** What the one button of a step does. `quiet` while another button on the page comes first, and `short` is its name in the bar at the bottom. */
@@ -25,16 +28,21 @@ export type StageProps = {
   lit: string[];
   /** Empty frames are shown on the card too. */
   posing: boolean;
+  /** Which scene of the story is shown, when there are several events. */
+  scene: string;
+  setScene: (id: string) => void;
 };
 
 /** The large preview beside every step, on a phone, with the button to press next. */
-export function Stage({ template, step, draft, language, view, setView, next, wrong, lit, posing }: StageProps) {
+export function Stage({ template, step, draft, language, view, setView, next, wrong, lit, posing, scene, setScene }: StageProps) {
   const card = view === "card";
+  const story = isStory(template, draft);
+  const sample = { template, language, draft, filling: step === "details", lit, posing };
   return (
-    <div className="stage-in">
+    <div className="stage-in" data-story={story ? "" : undefined}>
       <div className="stage-switch" role="group" aria-label="Show in the preview">
         <button type="button" aria-pressed={card} onClick={() => setView("card")}>
-          Your card
+          {story ? "Your story" : "Your card"}
         </button>
         <button type="button" aria-pressed={!card} onClick={() => setView("video")}>
           Template video
@@ -46,9 +54,10 @@ export function Stage({ template, step, draft, language, view, setView, next, wr
             <Reel key={template.slug} template={template} kind="stage" play={!card} />
           </div>
           <div className="stage-face" data-on={card ? "" : undefined} inert={!card}>
-            <InvitationCard template={template} language={language} draft={draft} filling={step === "details"} lit={lit} posing={posing} />
+            {story ? <Story {...sample} scene={scene} onScene={setScene} /> : <InvitationCard {...sample} />}
           </div>
         </Phone>
+        {story && <Dots draft={draft} scene={scene} onScene={setScene} away={!card} />}
         {/* The other line is only for the eye: it keeps the place, so nothing moves */}
         <figcaption>{card ? "Sample layout, not your final video" : template.video ? "The template, with its own sample names" : "The video for this template is still to come"}</figcaption>
       </figure>

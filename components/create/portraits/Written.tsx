@@ -9,8 +9,8 @@ import { useWriting } from "./useWriting";
 
 type Props = Asked & {
   f: Field;
-  /** How large it is written: a name, the one name of a party or a birthday, or a small line. */
-  kind: "name" | "title" | "line";
+  /** How large it is written: a name, or a small line. */
+  kind: "name" | "line";
   /** What it asks for. `quiet` when that is already said above it. */
   label: string;
   quiet?: boolean;

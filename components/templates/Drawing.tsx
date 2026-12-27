@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import type { OccasionSlug } from "@/content/occasions";
 
-/** One small line drawing for each occasion, for as long as a template has no video. */
+/** One small line drawing for each event, for as long as a template has no video. */
+
+type Of = OccasionSlug | "all";
 
 const petals = (x: number, y: number, r: number) => (
   <g key={`${x} ${y}`} transform={`translate(${x} ${y})`}>
@@ -10,7 +12,7 @@ const petals = (x: number, y: number, r: number) => (
   </g>
 );
 
-const drawings: Record<OccasionSlug, ReactNode> = {
+const drawings: Record<Of, ReactNode> = {
   // The garland the couple exchange
   weddings: (
     <>
@@ -41,51 +43,49 @@ const drawings: Record<OccasionSlug, ReactNode> = {
       <path d="M82 14V24M77 19H87M16 34V42M12 38H20" />
     </>
   ),
-  birthdays: (
+  // The bowl of haldi, with its leaves
+  haldi: (
     <>
-      <path d="M48 8C52.5 13 53 16 53 18A5 5 0 0 1 43 18C43 16 43.5 13 48 8Z" />
-      <path d="M48 23V36M45 36V28H51V36" />
-      <path d="M28 58V40A4 4 0 0 1 32 36H64A4 4 0 0 1 68 40V58" />
-      <path d="M28 43C31.3 50 36.7 50 40 43C43.3 50 52.7 50 56 43C59.3 50 64.7 50 68 43" />
-      <path d="M17 84V62A4 4 0 0 1 21 58H75A4 4 0 0 1 79 62V84" />
-      <path d="M17 66C21.4 74 28.1 74 32.5 66C36.9 74 43.6 74 48 66C52.4 74 59.1 74 63.5 66C67.9 74 74.6 74 79 66" />
-      <path d="M9 84H87" />
+      <path d="M16 50H80Q83 50 82 54Q80 58 76 58H20Q16 58 14 54Q13 50 16 50Z" />
+      <path d="M21 58C23 74 33 82 48 82C63 82 73 74 75 58" />
+      <path d="M34 82H62L66 88H30Z" />
+      <path d="M22 50C25 36 36 39 42 33C48 27 57 28 61 34C67 39 73 40 74 50" />
+      <path d="M36 44C44 38 58 38 60 43C61 47 50 47 48 43.5" />
+      <path d="M27 38C16 34 10 25 9 13C21 17 28 26 29 37M69 38C80 34 86 25 87 13C75 17 68 26 67 37" />
+      <path d="M14 20L25 34M82 20L71 34" />
+      <path d="M28 68Q48 76 68 68" />
     </>
   ),
-  // A lit diya
-  parties: (
+  // The lights over the evening
+  receptions: (
     <>
-      <path d="M48 17C57 29 60 36 60 42A12 12 0 0 1 36 42C36 36 39 29 48 17Z" />
-      <path d="M48 34C51 39 52.4 42 52.4 44.6A4.4 4.4 0 0 1 43.6 44.6C43.6 42 45 39 48 34Z" />
-      <path d="M8 56C24 62 72 62 88 56C86 74 70 84 48 84C26 84 10 74 8 56Z" />
-      <path d="M22 70C36 76 60 76 74 70" />
-      <path d="M48 4V9M24 14L27.5 18M72 14L68.5 18M13 34L18 36M83 34L78 36" />
+      <path d="M48 5V28M42 28H54L51 38C58 46 57 56 48 62C39 56 38 46 45 38Z" />
+      <path d="M48 62V71M45 71A3 3 0 1 0 51 71A3 3 0 1 0 45 71" />
+      <path d="M14 48C14 68 32 68 40 56M82 48C82 68 64 68 56 56M29 46C29 57 37 58 42 52M67 46C67 57 59 58 54 52" />
+      <path d="M9 48H19M77 48H87M25 46H33M63 46H71M14 48V40M82 48V40M29 46V38M67 46V38" />
+      <path d="M14 38C10.5 34 11.5 30 14 26C16.5 30 17.5 34 14 38ZM82 38C78.5 34 79.5 30 82 26C84.5 30 85.5 34 82 38ZM29 36C25.5 32 26.5 28 29 24C31.5 28 32.5 32 29 36ZM67 36C63.5 32 64.5 28 67 24C69.5 28 70.5 32 67 36Z" />
+      <path d="M20 86H76M30 80V86M48 78V86M66 80V86" />
     </>
   ),
-  // The door of the new home, with its string of leaves
-  housewarmings: (
+  // Several days on one garland
+  all: (
     <>
-      <path d="M20 88V40A28 28 0 0 1 76 40V88" />
-      <path d="M28 88V41A20 20 0 0 1 68 41V88M48 45V88M10 88H86" />
-      <path d="M28 41H68" />
-      <path d="M31 41Q35 50 35 52Q31.4 50 31 41ZM39.5 41Q43.5 50 41.5 54Q37.5 50 39.5 41ZM56.5 41Q58.5 50 54.5 54Q52.5 50 56.5 41ZM65 41Q64.6 50 61 52Q61 50 65 41Z" />
-      <circle cx="43.5" cy="68" r="1.6" />
-      <circle cx="52.5" cy="68" r="1.6" />
-    </>
-  ),
-  // Two rings that hold each other
-  anniversaries: (
-    <>
-      <path d="M53.6 35.5A24 24 0 1 0 53.6 66.5" />
-      <path d="M50 39.8A18.5 18.5 0 1 0 50 62.2" />
-      <circle cx="62" cy="51" r="24" />
-      <circle cx="62" cy="51" r="18.5" />
-      <path d="M48 6C44 1 36 5 39 11.5L48 19L57 11.5C60 5 52 1 48 6Z" />
+      <path d="M8 14C14 34 24 50 40 58M88 14C82 34 72 50 56 58" />
+      {[
+        [11, 24, 6.5],
+        [22, 45, 8],
+        [85, 24, 6.5],
+        [74, 45, 8],
+      ].map(([x, y, r]) => petals(x, y, r))}
+      <circle cx="48" cy="60" r="13" />
+      <circle cx="48" cy="60" r="5.4" />
+      <path d="M48 47V54.6M48 65.4V73M35 60H42.6M53.4 60H61M38.8 50.8L44.2 56.2M51.8 63.8L57.2 69.2M57.2 50.8L51.8 56.2M44.2 63.8L38.8 69.2" />
+      <path d="M43 72L39 88M48 73V91M53 72L57 88" />
     </>
   ),
 };
 
-export const Drawing = ({ of }: { of: OccasionSlug }) => (
+export const Drawing = ({ of }: { of: Of }) => (
   <svg className="reel-drawing" viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     {drawings[of]}
   </svg>

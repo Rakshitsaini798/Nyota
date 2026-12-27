@@ -3,20 +3,25 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { languageOf } from "@/content/languages";
+import { templateOf } from "@/content/templates";
+import { bringIn } from "./chapters/bringIn";
 import { useChapters } from "./chapters/useChapters";
 import type { Aim } from "./chapters/useUnfold";
 import { DetailsStep } from "./DetailsStep";
 import { Dock } from "./Dock";
-import { draftNow, languageFor, photosIn, problemsIn, problemWith, saveDraft, useDraftRead } from "./draft";
+import { callEvent, languageFor, overBy, photosIn, problemsIn, problemsOf, problemWith, saveDraft, sortEvents, takeDesign, useDraftRead } from "./draft";
+import { useEvents } from "./events/useEvents";
 import { GoOn } from "./GoOn";
 import { Peek } from "./Peek";
 import { useKeeping } from "./photos/useKeeping";
 import { PreviewStep } from "./PreviewStep";
 import { ReviewStep } from "./ReviewStep";
 import { type Next, Stage, type StageProps, type View } from "./Stage";
+import { useScene } from "./story/useScene";
 import { addressOf, choosing, type Go, type Spot, type Step } from "./steps";
+import { isStory } from "./story/scenes";
 import { useKeyboard } from "./useKeyboard";
-import { PHONE, useMedia } from "./useMedia";
+import { PHONE, TOUCH, useMedia } from "./useMedia";
 import { Wait } from "./Wait";
 import { useWhere } from "./where";
 
@@ -41,9 +46,12 @@ function Studio() {
   const go: Go = (next, field) => {
     if (!template) return;
     jump.current = field ?? null;
-    // "Edit" opens the chapter the field is in
-    const chapter = field === "photos" || field === "from" ? "names" : template.fields.find((f) => f.id === field)?.group;
-    if (chapter) saveDraft({ open: chapter });
+    // "Edit" opens the chapter the field is in, and the card of the event
+    if (typeof field === "object") saveDraft({ open: "events", card: field.event });
+    else {
+      const chapter = field === "photos" || field === "from" ? "names" : template.fields.find((f) => f.id === field)?.group;
+      if (chapter) saveDraft({ open: chapter });
+    }
     history.pushState(null, "", addressOf(template.slug, next));
   };
 
@@ -52,10 +60,8 @@ function Studio() {
     if (better) history.replaceState(null, "", better);
   }, [better]);
   useEffect(() => {
-    if (!slug || lost) return;
-    // Another design may need something the last one did not: then what is missing opens
-    const { template: before, open } = draftNow();
-    saveDraft({ template: slug, ...(before && before !== slug && open === "none" ? { open: "" } : null) });
+    const chosen = templateOf(slug);
+    if (chosen && !lost) takeDesign(chosen);
   }, [slug, lost]);
 
   // A new step starts at its top, with the keyboard and screen readers on its heading
@@ -66,11 +72,20 @@ function Studio() {
     if (shown.current === screen) return;
     shown.current = screen;
     scrollTo({ top: 0, behavior: "instant" });
-    const field = jump.current && box.current?.querySelector<HTMLElement>(jump.current === "photos" ? ".niche-open" : `[name="${jump.current}"]:not([type="radio"]:not(:checked))`);
+    const spot = jump.current;
     jump.current = null;
+    // On a touch screen a field would open the keyboard, so there the name of the event gets the focus
+    const what = !spot
+      ? ""
+      : typeof spot === "object"
+        ? `[data-event="${spot.event}"] ${matchMedia(TOUCH).matches ? "h3" : `[name="${spot.field ?? "date"}"]`}`
+        : spot === "photos"
+          ? ".niche-open"
+          : `[name="${spot}"]:not([type="radio"]:not(:checked)), [name="${spot === "from" ? "alone" : spot}"]:checked`;
+    const field = what && box.current?.querySelector<HTMLElement>(what);
     if (field) {
       field.focus({ preventScroll: true });
-      field.scrollIntoView({ block: "center", behavior: "instant" });
+      (field.closest(".event") ?? field).scrollIntoView({ block: typeof spot === "object" ? "start" : "center", behavior: "instant" });
     } else box.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   }, [screen]);
 
@@ -92,7 +107,7 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
 
   /** The customer has pressed "Continue to preview", so every empty field may now be pointed out. */
   const [tried, setTried] = useState(false);
-  const wrong = step === "details" && tried ? problemsIn(template, draft.details).length : 0;
+  const wrong = step === "details" && tried ? problemsIn(template, draft) : 0;
 
   const chapters = useChapters(template, draft);
   const { list, open, after } = chapters;
@@ -101,6 +116,13 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
   useEffect(() => {
     if (stay) saveDraft({ open: stay });
   }, [stay]);
+  // And so does the card of an event
+  const cards = useEvents(draft);
+  const eventsOpen = step === "details" && open?.id === "events";
+  const keep = eventsOpen && draft.card !== "none" && draft.card !== cards.open?.id ? cards.open?.id : undefined;
+  useEffect(() => {
+    if (keep) saveDraft({ card: keep });
+  }, [keep]);
   /** The chapter that "Next" has just finished. */
   const [fresh, setFresh] = useState<string | null>(null);
   /** What gets the focus when the next chapter opens. */
@@ -110,28 +132,56 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
 
   const finish = () => {
     setTried(true);
+    sortEvents();
     const chapter = list.find((c) => c.wrong);
-    const field = chapter?.fields.find((f) => problemWith(f, draft.details[f.id]))?.id;
     if (!chapter) {
-      saveDraft({ open: "none", seen: list.map((c) => c.id) });
-      go("preview");
+      saveDraft({ open: "none", card: "", seen: list.map((c) => c.id) });
+      return go("preview");
+    }
+    const id = chapter.fields.find((f) => problemWith(f, draft.details[f.id]))?.id;
+    let what = `[name="${id}"]`;
+    if (chapter.id === "events") {
+      const event = draft.events.find((e) => problemsOf(e).length);
+      // More events than the design has room for: the designs that fit are shown under the pictures
+      const crowded = overBy(template, draft) > 0;
+      what = crowded ? ".fits .btn, .tile" : event ? `[data-event="${event.id}"] [name="${problemsOf(event)[0].id}"]` : ".tile";
+      if (event && !crowded && cards.open !== event && chapter === open) {
+        aim.current = { field: `[name="${problemsOf(event)[0].id}"]` };
+        return cards.turnTo(event.id);
+      }
+      if (chapter !== open) {
+        aim.current = { field: what };
+        chapters.turnTo(chapter.id);
+        return saveDraft({ card: crowded ? "none" : (event?.id ?? "") });
+      }
     } else if (chapter !== open) {
-      aim.current = { field };
-      chapters.turnTo(chapter.id);
-    } else document.querySelector<HTMLElement>(`.chapter-page [name="${field}"]`)?.focus();
+      aim.current = { field: what };
+      return chapters.turnTo(chapter.id);
+    }
+    const field = document.querySelector<HTMLElement>(`.chapter[data-open] :is(${what})`);
+    field?.focus({ preventScroll: true });
+    if (field) bringIn(field.closest(".fits, .entry, .scribe, .tiles") ?? field);
   };
   const onward = () => {
-    setFresh(open && !open.wrong && !open.done ? open.id : null);
     aim.current = { next: true };
+    // From one event to the next, and after the last one to the next chapter
+    if (eventsOpen && cards.after) return cards.turnTo(cards.after.id);
+    setFresh(open && !open.wrong && !open.done ? open.id : null);
     chapters.turnTo(after?.id ?? null);
   };
   const bare = open?.id === "names" && template.photos.length > 0 && !photosIn(template, draft).length;
-  const label = bare ? "Continue without photos" : after ? `Next: ${after.title.join(" ").replace(/^(The|Your|A) /, (w) => w.toLowerCase())}` : "Done";
+  const label = bare
+    ? "Continue without photos"
+    : eventsOpen && cards.after
+      ? `Next: ${callEvent(cards.after)}`
+      : after
+        ? `Next: ${after.title.join(" ").replace(/^(The|Your|A) /, (w) => w.toLowerCase())}`
+        : "Done";
 
   /** What is highlighted on the card: the field with the cursor in it, or else what the open chapter is about. */
-  const about = open?.fields.filter((f) => !f.optional).map((f) => f.id) ?? [];
+  const about = eventsOpen ? ["date", "venue"] : (open?.fields.map((f) => f.id) ?? []);
   // The names are lit only while one of them is being written, together with that person's portrait
-  const lit = step !== "details" || !open ? [] : at.length ? at : open.id === "names" ? [] : about.length ? about : open.fields.map((f) => f.id);
+  const lit = step !== "details" || !open ? [] : at.length ? at : open.id === "names" || (eventsOpen && !cards.open) ? [] : about;
   /** The frames wait for their photos on the card too, until the customer has gone on without them. */
   const posing = step === "details" && open?.id === "names" && (!draft.seen.includes("names") || photosIn(template, draft).length > 0);
 
@@ -139,12 +189,13 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
   const [picked, setPicked] = useState<{ step: Step; view: View } | null>(null);
   const view: View = picked?.step === step ? picked.view : "card";
 
+  const [scene, setScene] = useScene(step, draft, open?.id, cards.open, at.join(" "));
   const [peek, setPeek] = useState(false);
   const next: Next =
     step === "details" ? { label: "Continue to preview", go: finish, quiet: !chapters.done && !phone } : step === "preview" ? { label: "Continue to review", go: () => go("review") } : null;
-  const stage: StageProps = { template, step, draft, language, view, setView: (v) => setPicked({ step, view: v }), next, wrong, lit, posing };
+  const stage: StageProps = { template, step, draft, language, view, setView: (v) => setPicked({ step, view: v }), next, wrong, lit, posing, scene, setScene };
   // On phones the bar turns the chapters, and goes on after the last one
-  const turn: Next = phone && step === "details" && open && after ? { label: "Next", short: "Next", go: onward } : next;
+  const turn: Next = phone && step === "details" && open && (after || (eventsOpen && cards.after)) ? { label: "Next", short: "Next", go: onward } : next;
 
   const [removed, setRemoved] = useState(0);
   const forgotten = () => {
@@ -163,7 +214,7 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
           {step === "details" && (
             <DetailsStep
               key={removed}
-              {...{ template, draft, language, chapters, fresh, tried, lost, aim }}
+              {...{ template, draft, language, chapters, cards, fresh, tried, lost, aim }}
               removed={removed > 0 && !list.some((c) => c.said)}
               next={{ label, go: onward }}
               onAt={setAt}
@@ -179,7 +230,8 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
       </div>
       <Dock
         template={template}
-        name={step === "details" ? "Your card" : template.name}
+        name={step === "details" ? (isStory(template, draft) ? "Your story" : "Your card") : template.name}
+        story={isStory(template, draft)}
         note={wrong > 0 ? `${wrong} to check` : step === "details" ? "Tap to preview" : `In ${languageOf(language).name}`}
         onLook={() => setPeek(true)}
         next={turn}

@@ -1,5 +1,6 @@
 /**
- * Six scenes, one for each leaf of the folding invitation.
+ * The scenes of the folding invitation: the four events, and "Coming soon" behind its veil. "Others" is only
+ * for the sample invitation in Create, for an event with a name of its own.
  *
  * Every scene is 720 wide and 500 tall. The middle 140 shows when a leaf is
  * folded and most of the width when it is open, so the subject stands in the
@@ -14,6 +15,9 @@ import { Bloom, Both, Diya, Drop, Flame, Fringe, Ground, Leaf, line, thin } from
 
 const wineDeep = "#7a2f41";
 const red = "#b3304f";
+/** Haldi: the paste in the bowl, and the warm wall behind it. */
+const paste = "#efa92b";
+const butterDeep = "#fde3a4";
 
 const Pot = () => (
   <g>
@@ -155,32 +159,305 @@ export const Engagements = () => (
   </>
 );
 
-/* Pennants along a curve */
-function Bunting({ x1, y1, x2, y2, sag, n, from = 0 }: { x1: number; y1: number; x2: number; y2: number; sag: number; n: number; from?: number }) {
-  const at = hang(x1, y1, x2, y2, sag, n + 1);
-  const fills = [c.paper, c.gold, c.soft, c.wine];
+/* A bowl of haldi paste on its low seat, with a garland of marigolds that settles over it */
+export function Haldi() {
+  const strings = [
+    [282, 108, 5],
+    [310, 122, 3],
+    [410, 122, 3],
+    [438, 108, 5],
+  ] as const;
   return (
     <>
-      {at.slice(0, -1).map(([x, y], i) => {
-        const [nx, ny] = at[i + 1];
-        const [a, b] = [x + (nx - x) * 0.1, y + (ny - y) * 0.1];
-        const [d, e] = [x + (nx - x) * 0.9, y + (ny - y) * 0.9];
-        const [mx, my] = [(x + nx) / 2 - (ny - y) * 1.15, (y + ny) / 2 + (nx - x) * 1.15];
-        return <path key={i} d={`M${f1(a)} ${f1(b)}L${f1(d)} ${f1(e)}L${f1(mx)} ${f1(my)}Z`} fill={fills[(i + from) % 4]} {...line} strokeWidth="1.4" />;
-      })}
-      <path d={`M${at.map(([x, y]) => `${f1(x)} ${f1(y)}`).join("L")}`} {...line} />
+      <Ground fill={butterDeep} />
+      {/* Drapes at both sides, tied back */}
+      <Both>
+        <path d="M-300 0H126C120 96 92 164 34 214C70 268 84 350 88 440H-300Z" fill={c.rose} {...line} />
+        <path
+          d="M96 20C88 110 62 168 16 208M56 20C48 104 30 160 -8 200M14 20C8 96 -8 150 -36 190M24 226C52 288 62 360 66 436M-4 232C20 300 30 370 34 436M-40 236C-22 300 -12 370 -8 436"
+          {...thin}
+          opacity=".55"
+        />
+        <path d="M44 206C14 224 -20 232 -300 236V214C-30 210 8 204 38 190Z" fill={c.wine} {...line} />
+        <Bloom x={38} y={206} r={17} fill={c.deep} />
+      </Both>
+      {/* The arch */}
+      <path d="M186 430V232A174 174 0 0 1 534 232V430Z" fill={c.deep} {...line} />
+      <path d="M197 430V232A163 163 0 0 1 523 232V430" stroke={c.wine} strokeWidth="1.2" />
+      <path d={`${foil(222, 88, 276, 342, 9)}Z`} fill={c.paper} stroke={c.gold} strokeWidth="5" />
+      <Both>
+        {[286, 340, 394].map((y) => (
+          <path key={y} d={`M209 ${y - 15}q7 9 0 19q-7 -10 0 -19ZM209 ${y + 4}v11`} fill={c.gold} {...thin} />
+        ))}
+      </Both>
+      {strings.map(([x, y, n]) => (
+        <Drop key={x} x={x} y={y} n={n} r={5.6} />
+      ))}
+      <Ground y={430} fill={c.turmeric} edge />
+      {/* Pots of petals */}
+      <Both>
+        <g className="far" transform="translate(148 446)">
+          <Pot />
+        </g>
+      </Both>
+      {/* The petals drawn on the floor, under the seat */}
+      <g transform="translate(360 455) scale(1.5 .3)">
+        <circle r="96" fill={c.rose} {...line} strokeWidth="1.4" />
+        {Array.from({ length: 16 }, (_, i) => (
+          <path key={i} transform={`rotate(${i * 22.5})`} d="M0 -64C-13 -74 -12 -86 0 -95C12 -86 13 -74 0 -64Z" fill={i % 2 ? c.wine : c.paper} />
+        ))}
+      </g>
+      {/* The seat: turned legs, a carved front, and a cushion */}
+      <Both>
+        <path d="M282 398H304L300 414Q308 424 300 436L303 452H283L286 436Q278 424 286 414Z" fill={c.gold} {...line} />
+        <path d="M284 425H302" {...thin} />
+      </Both>
+      <path d="M268 368H452V402Q440 414 429 402Q417 414 406 402Q394 414 383 402Q371 414 360 402Q349 414 337 402Q326 414 314 402Q303 414 291 402Q280 414 268 402Z" fill={c.wine} {...line} />
+      {[291, 325.5, 360, 394.5, 429].map((x) => (
+        <path key={x} d={`M${x} 376Q${x + 7} 385 ${x} 396Q${x - 7} 385 ${x} 376Z`} fill={c.gold} />
+      ))}
+      <path d="M258 354H462V370H258Z" fill={c.deep} {...line} />
+      <path d="M264 362H456" stroke={c.gold} strokeWidth="2.4" strokeDasharray="1 9" strokeLinecap="round" />
+      <path d="M274 354C266 344 270 334 284 333H436C450 334 454 344 446 354Z" fill={c.soft} {...line} />
+      <path d="M284 340Q360 346 436 340" {...thin} opacity=".5" />
+      {/* Mango leaves behind the bowl */}
+      <Both>
+        <Leaf x={318} y={322} l={48} a={-66} />
+        <Leaf x={320} y={312} l={50} a={-38} />
+        <Leaf x={328} y={300} l={44} a={-14} />
+      </Both>
+      {/* The brass bowl, and the paste in it */}
+      <path d="M296 276C298 312 324 330 360 330C396 330 422 312 424 276Z" fill={c.gold} {...line} />
+      <path d="M311 297Q360 311 409 297" stroke={c.wine} strokeWidth="2.6" />
+      <path d="M318 307Q360 319 402 307" {...thin} opacity=".6" />
+      <path d="M307 286C309 298 315 308 324 316" stroke={c.butter} strokeWidth="4" strokeLinecap="round" />
+      <path d="M334 328H386L394 336H326Z" fill={c.gold} {...line} />
+      <path d="M306 274C310 250 330 254 340 244C350 232 372 230 382 243C394 252 412 252 414 274Z" fill={paste} {...line} />
+      <path d="M330 264C344 252 376 252 382 262C386 270 360 272 354 264" {...thin} strokeWidth="1.5" />
+      <path d="M288 270Q288 266 294 266H426Q432 266 432 270Q432 280 422 280H298Q288 280 288 270Z" fill={c.gold} {...line} />
+      <path d="M297 271.5H404" stroke={c.butter} strokeWidth="2.2" strokeLinecap="round" />
+      <Bloom x={288} y={346} r={14} fill={c.deep} />
+      <Bloom x={434} y={347} r={13} fill={c.paper} inner={c.rose} turn={20} />
+      <g className="do-drape">
+        <Marigolds r={7.4} at={hang(170, 34, 360, 60, 58, 24)} />
+        <Marigolds r={7.4} at={hang(360, 60, 550, 34, 58, 24).slice(1)} />
+        <Both>
+          <Drop x={170} y={44} n={6} r={7.4} />
+          <Marigolds r={7.4} at={hang(-60, 30, 170, 34, 46, 20).slice(0, -1)} />
+        </Both>
+        <Leaf x={360} y={68} l={28} a={-62} />
+        <Leaf x={360} y={68} l={28} a={62} />
+        <Drop x={360} y={86} n={3} r={7.4} />
+        <Bloom x={360} y={64} r={21} fill={c.wine} />
+      </g>
+      <Fringe x={-300} y={-20} w={1320} h={44} n={33} d={13} fill={c.deep} />
     </>
   );
 }
 
-const Balloon = ({ x, y, fill, to }: { x: number; y: number; fill: string; to: [number, number] }) => (
-  <>
-    <path d={`M${x} ${y + 42}Q${x + 8} ${(y + to[1]) / 2 + 20} ${to[0]} ${to[1]}`} {...thin} />
-    <path d={`M${x} ${y + 36}l-5 8h10Z`} fill={fill} {...thin} />
-    <path d={`M${x} ${y - 38}C${x + 40} ${y - 38} ${x + 36} ${y + 14} ${x} ${y + 37}C${x - 36} ${y + 14} ${x - 40} ${y - 38} ${x} ${y - 38}Z`} fill={fill} {...line} />
-    <path d={`M${x - 17} ${y - 8}Q${x - 17} ${y - 24} ${x - 5} ${y - 27}`} stroke={c.paper} strokeWidth="3" strokeLinecap="round" opacity=".8" />
-  </>
+/* A string of bulbs, off or on. `glow` is the light around them, see Glow */
+function Lights({
+  x1,
+  y1,
+  x2,
+  y2,
+  sag,
+  n,
+  i0 = 0,
+  glow,
+  wire = c.rose,
+  off = c.dusk,
+}: {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  sag: number;
+  n: number;
+  i0?: number;
+  glow: string;
+  wire?: string;
+  off?: string;
+}) {
+  const at = hang(x1, y1, x2, y2, sag, n * 2 + 1);
+  const bulbs = at.filter((_, i) => i % 2);
+  return (
+    <>
+      <path d={`M${at.map(([x, y]) => `${f1(x)} ${f1(y)}`).join("L")}`} stroke={wire} strokeWidth="1.3" />
+      {bulbs.map(([x, y], i) => (
+        <g key={i} transform={`translate(${f1(x)} ${f1(y)})`}>
+          <path d="M0 7C8 11 9 23 0 28C-9 23 -8 11 0 7Z" fill={off} stroke={c.line} strokeWidth="1" />
+          <g className="do-lamp" style={{ transitionDelay: `calc(var(--on) * ${180 + (i + i0) * 22}ms)` }}>
+            <circle cy="18" r="25" fill={`url(#${glow})`} />
+            <path d="M0 7C8 11 9 23 0 28C-9 23 -8 11 0 7Z" fill={c.butter} />
+          </g>
+          <path d="M-3.6 0H3.6V9H-3.6Z" fill={c.gold} />
+        </g>
+      ))}
+    </>
+  );
+}
+
+const Glow = ({ id }: { id: string }) => (
+  <defs>
+    <radialGradient id={id}>
+      <stop offset=".2" stopColor={c.butter} stopOpacity=".6" />
+      <stop offset="1" stopColor={c.butter} stopOpacity="0" />
+    </radialGradient>
+  </defs>
 );
+
+/* A chair for one of the two, standing on 0, 0 */
+const Throne = ({ fill, seat }: { fill: string; seat: string }) => (
+  <g>
+    <path d="M-34 -36C-40 -22 -32 -14 -38 0H-27C-24 -14 -22 -22 -20 -36ZM34 -36C40 -22 32 -14 38 0H27C24 -14 22 -22 20 -36Z" fill={c.gold} {...line} />
+    <path d="M-34 -50V-120C-36 -146 -22 -146 -14 -156C-8 -166 8 -166 14 -156C22 -146 36 -146 34 -120V-50Z" fill={c.gold} {...line} />
+    <path d="M-25 -52V-118C-26 -136 -15 -136 -8 -146C-4 -152 4 -152 8 -146C15 -136 26 -136 25 -118V-52Z" fill={fill} {...thin} />
+    <path d="M-25 -116L0 -92L25 -116M-25 -88L0 -64L25 -88M-14 -137L25 -100M14 -137L-25 -100M-25 -72L-8 -56M25 -72L8 -56" {...thin} opacity=".45" />
+    {[
+      [0, -120],
+      [-13, -105],
+      [13, -105],
+      [0, -92],
+      [-13, -77],
+      [13, -77],
+    ].map(([x, y]) => (
+      <circle key={`${x} ${y}`} cx={x} cy={y} r="2.4" fill={c.gold} {...thin} strokeWidth="0.8" />
+    ))}
+    <path d="M-30 -56C-33 -64 -26 -68 -18 -67H18C26 -68 33 -64 30 -56V-48H-30Z" fill={seat} {...line} />
+    <path d="M-40 -50H40V-36H-40Z" fill={c.gold} {...line} />
+    <path d="M-33 -43H33" stroke={c.wine} strokeWidth="2.2" strokeDasharray="1 7" strokeLinecap="round" />
+    <path d="M-34 -84C-46 -88 -50 -78 -42 -74C-38 -72 -41 -60 -40 -50H-32C-32 -62 -32 -70 -34 -76ZM34 -84C46 -88 50 -78 42 -74C38 -72 41 -60 40 -50H32C32 -62 32 -70 34 -76Z" fill={c.gold} {...line} />
+    <path d="M0 -176Q8 -167 0 -157Q-8 -167 0 -176Z" fill={c.deep} {...thin} />
+  </g>
+);
+
+/* A tall gold stand with a cloud of flowers on it, standing on 0, 0 */
+const Flowers = () => (
+  <g>
+    <path d="M-20 0C-20 -10 -8 -10 -6 -18L-4 -92H4L6 -18C8 -10 20 -10 20 0Z" fill={c.gold} {...line} />
+    <path d="M-26 -104H26C24 -92 14 -86 0 -86C-14 -86 -24 -92 -26 -104Z" fill={c.gold} {...line} />
+    {[
+      [-34, -118, -84],
+      [34, -118, 84],
+      [-30, -146, -48],
+      [30, -146, 48],
+      [-10, -166, -14],
+      [12, -166, 16],
+      [-20, -102, -128],
+      [20, -102, 128],
+    ].map(([x, y, a]) => (
+      <Leaf key={`${x} ${y}`} x={x} y={y} l={25} a={a} />
+    ))}
+    <Bloom x={0} y={-156} r={21} fill={c.soft} inner={c.deep} />
+    <Bloom x={-27} y={-134} r={21} fill={c.deep} turn={15} />
+    <Bloom x={28} y={-134} r={20} fill={c.paper} inner={c.rose} turn={30} />
+    <Bloom x={-22} y={-106} r={17} fill={c.paper} inner={c.rose} turn={10} />
+    <Bloom x={23} y={-105} r={18} fill={c.deep} turn={44} />
+    <Bloom x={0} y={-122} r={22} fill={c.rose} inner={c.wine} turn={22} />
+  </g>
+);
+
+/* The stage of the evening: two chairs under the lights */
+export function Receptions() {
+  /** Strings of small lamps behind the chairs. */
+  const rain = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i) => ({ x: 360 + i * 32, y: 82 + i * i * 5.4, n: Math.round((250 - i * i * 4.6) / 21), i: Math.abs(i) }));
+  return (
+    <>
+      <Glow id="occ-lamp-r" />
+      <Ground fill={c.night} />
+      <path d="M150 424V238A210 210 0 0 1 570 238V424Z" fill={c.wine} {...line} />
+      <path d="M161 424V238A199 199 0 0 1 559 238V424" stroke={c.gold} strokeWidth="1.8" />
+      <path d={`${foil(186, 62, 348, 362, 9)}Z`} fill={wineDeep} stroke={c.gold} strokeWidth="5" />
+      {rain.map(({ x, y, n, i }) => (
+        <g key={x}>
+          <path d={`M${x} ${y}V${y + n * 21}`} stroke={c.rose} strokeWidth="1" opacity=".5" />
+          {Array.from({ length: n }, (_, j) => (
+            <circle key={j} cx={x} cy={y + 14 + j * 21} r="2.9" fill={c.dusk} />
+          ))}
+          <g className="do-lamp" style={{ transitionDelay: `calc(var(--on) * ${240 + i * 55}ms)` }}>
+            {Array.from({ length: n }, (_, j) => (
+              <g key={j}>
+                <circle cx={x} cy={y + 14 + j * 21} r="9" fill="url(#occ-lamp-r)" />
+                <circle cx={x} cy={y + 14 + j * 21} r="3.1" fill={c.butter} />
+              </g>
+            ))}
+          </g>
+        </g>
+      ))}
+      {/* The drapes, gathered at both sides */}
+      <Both>
+        <path d="M-300 0H168C160 90 138 150 92 196C128 262 134 340 138 436H-300Z" fill={c.wine} {...line} />
+        <path
+          d="M138 20C132 100 108 154 74 190M100 20C94 96 76 148 50 184M60 20C56 90 42 140 22 180M18 20C14 86 2 136 -12 176M84 208C104 270 108 350 110 432M62 212C78 276 80 350 82 432M34 214C46 276 48 350 50 432M2 214C10 276 12 350 12 432"
+          {...thin}
+          stroke={c.night}
+          opacity=".8"
+        />
+        <path d="M168 20C160 90 138 150 92 196" stroke={c.gold} strokeWidth="2.4" />
+        <path d="M98 186C66 206 20 212 -300 214V192C10 192 56 188 90 168Z" fill={c.deep} {...line} />
+        <Bloom x={90} y={184} r={19} fill={c.paper} inner={c.rose} />
+      </Both>
+      {/* The stage */}
+      <Ground y={436} fill={c.night} />
+      <path d="M96 408H624V424H96Z" fill={c.gold} {...line} />
+      <path d="M72 424H648V452H72Z" fill={c.wine} {...line} />
+      <path d="M72 438H648" stroke={c.gold} strokeWidth="2" strokeDasharray="1 11" strokeLinecap="round" />
+      <path d="M-300 452H1020" stroke={c.gold} strokeWidth="2.2" />
+      <Both>
+        <g className="far" transform="translate(176 410)">
+          <Flowers />
+        </g>
+      </Both>
+      <g transform="translate(313 410) scale(1.02)">
+        <Throne fill={c.deep} seat={c.soft} />
+      </g>
+      <g transform="translate(407 410) scale(1.02)">
+        <Throne fill={c.soft} seat={c.deep} />
+      </g>
+      {/* Flowers along the foot of the stage */}
+      {[-250, -196, -142, -72, 0, 72, 142, 196, 250].map((x, i) => (
+        <g key={x}>
+          <Leaf x={360 + x} y={456} l={26} a={-70} />
+          <Leaf x={360 + x} y={456} l={26} a={70} />
+          <Bloom x={360 + x} y={452} r={i % 2 ? 13 : 16} fill={[c.deep, c.paper, c.rose][i % 3]} inner={i % 3 === 1 ? c.rose : c.soft} turn={i * 21} />
+        </g>
+      ))}
+      {/* The chandelier */}
+      <path d="M360 20V96" stroke={c.gold} strokeWidth="2.6" />
+      <path
+        d="M306 128C306 150 330 152 344 138Q352 130 360 130Q368 130 376 138C390 152 414 150 414 128M330 126C330 140 344 142 352 130M390 126C390 140 376 142 368 130"
+        stroke={c.line}
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M306 128C306 150 330 152 344 138Q352 130 360 130Q368 130 376 138C390 152 414 150 414 128M330 126C330 140 344 142 352 130M390 126C390 140 376 142 368 130"
+        stroke={c.gold}
+        strokeWidth="4"
+        strokeLinecap="round"
+      />
+      <path d="M360 84C374 94 372 108 366 116C378 124 374 144 360 154C346 144 342 124 354 116C348 108 346 94 360 84Z" fill={c.gold} {...line} />
+      <path d="M360 156q-6 8 0 17q6 -9 0 -17Z" fill={c.soft} {...thin} />
+      {[306, 330, 360, 390, 414].map((x, i) => {
+        const y = [122, 120, 80, 120, 122][i];
+        return i === 2 ? null : (
+          <g key={x}>
+            <path d={`M${x - 6} ${y}H${x + 6}V${y + 6}H${x - 6}Z`} fill={c.gold} {...thin} />
+            <path d={`M${x - 3} ${y - 14}H${x + 3}V${y}H${x - 3}Z`} fill={c.paper} {...thin} />
+            <g className="do-lamp" style={{ transitionDelay: "calc(var(--on) * 180ms)" }}>
+              <circle cx={x} cy={y - 22} r="24" fill="url(#occ-lamp-r)" />
+              <Flame x={x} y={y - 14} h={16} />
+            </g>
+          </g>
+        );
+      })}
+      <Lights x1={-110} y1={24} x2={170} y2={24} sag={34} n={7} i0={6} glow="occ-lamp-r" />
+      <Lights x1={550} y1={24} x2={830} y2={24} sag={34} n={7} i0={6} glow="occ-lamp-r" />
+      <Fringe x={-300} y={-20} w={1320} h={44} n={33} d={13} fill={c.deep} />
+    </>
+  );
+}
 
 /* A tier of cake with icing running down it */
 function Tier({ x, y, w, h, fill, icing, drips }: { x: number; y: number; w: number; h: number; fill: string; icing: string; drips: number[] }) {
@@ -195,334 +472,87 @@ function Tier({ x, y, w, h, fill, icing, drips }: { x: number; y: number; w: num
   );
 }
 
-const Gift = ({ x, y, w, h, fill, ribbon }: { x: number; y: number; w: number; h: number; fill: string; ribbon: string }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <path d={`M${-w / 2 + 3} ${-h}H${w / 2 - 3}V0H${-w / 2 + 3}Z`} fill={fill} {...line} />
-    <path d={`M${-w / 2 - 2} ${-h}H${w / 2 + 2}V${-h + 13}H${-w / 2 - 2}Z`} fill={fill} {...line} />
-    <path d={`M-6 ${-h}H6V0H-6Z`} fill={ribbon} {...thin} />
-    <path
-      d={`M0 ${-h}C-8 ${-h - 20} -28 ${-h - 18} -24 ${-h - 5}C-20 ${-h + 2} -8 ${-h + 1} 0 ${-h}C8 ${-h - 20} 28 ${-h - 18} 24 ${-h - 5}C20 ${-h + 2} 8 ${-h + 1} 0 ${-h}Z`}
-      fill={ribbon}
-      {...line}
-      strokeWidth="1.4"
-    />
-  </g>
-);
+/* What comes later: a small cake and a string of lights, behind a veil that opens only a little */
+export function Soon() {
+  // The lower edge of the veil, in soft folds
+  const hem = "q-10.5 9 -21 4t-21 -4".repeat(15);
+  const veil = (
+    <>
+      <path d={`M-300 -20H356C350 120 330 280 337 478${hem}V-20Z`} fill="#f8c6c4" opacity=".8" />
+      <path d={`M356 -20C350 120 330 280 337 478${hem}`} stroke={c.deep} strokeWidth="1.5" opacity=".7" />
+      <path d="M335.6 456H-300" stroke={c.gold} strokeWidth="2.4" />
+      <path
+        d="M312 -20C306 130 290 290 295 476M262 -20C258 130 246 290 247 476M206 -20C204 130 196 290 199 476M146 -20C146 130 144 290 144 476M84 -20C86 130 88 290 89 476M20 -20C24 130 30 290 34 476M-46 -20C-40 130 -26 290 -21 476"
+        stroke={c.deep}
+        strokeWidth="1.1"
+        opacity=".3"
+        strokeLinecap="round"
+      />
+    </>
+  );
+  return (
+    <>
+      <Glow id="occ-lamp-s" />
+      <Ground fill={c.blush} />
+      <Lights x1={-60} y1={34} x2={230} y2={34} sag={44} n={7} glow="occ-lamp-s" wire={c.wine} off={c.peach} />
+      <Lights x1={490} y1={34} x2={780} y2={34} sag={44} n={7} glow="occ-lamp-s" wire={c.wine} off={c.peach} />
+      <Lights x1={230} y1={34} x2={490} y2={34} sag={52} n={6} glow="occ-lamp-s" wire={c.wine} off={c.peach} />
+      <Ground y={416} fill="#fbdcd8" edge />
+      <Fringe x={-300} y={416} w={1320} h={16} n={44} d={9} fill={c.paper} />
+      <path d="M346 384H374L382 414H338Z" fill={c.gold} {...line} />
+      <path d="M322 412H398V421H322Z" fill={c.gold} {...line} />
+      <path d="M294 374H426Q423 388 408 388H312Q297 388 294 374Z" fill={c.gold} {...line} />
+      <Tier x={304} y={312} w={112} h={62} fill={c.soft} icing={c.paper} drips={[26, 20, 32, 22, 28]} />
+      <Tier x={322} y={260} w={76} h={52} fill={c.paper} icing={c.deep} drips={[20, 30, 22]} />
+      <Bloom x={326} y={312} r={12} fill={c.deep} />
+      <path d="M356.4 224H363.6V260H356.4Z" fill={c.paper} {...thin} />
+      <path d="M356.4 238l7.2 -6M356.4 250l7.2 -6" stroke={c.deep} strokeWidth="2.2" />
+      <Flame x={360} y={223} h={22} />
+      <g className="do-part">{veil}</g>
+      <g transform="translate(720 0) scale(-1 1)">
+        <g className="do-part">{veil}</g>
+      </g>
+      <Fringe x={-300} y={-20} w={1320} h={40} n={33} d={12} fill={c.rose} />
+    </>
+  );
+}
 
-/* A tall cake on a dressed table */
-export const Birthdays = () => (
+/* For the sample invitation only: an event with a name of its own, under strings of flowers */
+export const Others = () => (
   <>
     <Ground fill={c.deep} />
-    <circle cx="360" cy="250" r="184" fill={c.rose} />
-    <Bunting x1={-90} y1={8} x2={190} y2={8} sag={34} n={8} from={1} />
-    <Bunting x1={530} y1={8} x2={810} y2={8} sag={34} n={8} />
-    <Bunting x1={190} y1={8} x2={530} y2={8} sag={44} n={9} from={2} />
-    <g className="far">
-      <Balloon x={108} y={170} fill={c.soft} to={[138, 404]} />
-      <Balloon x={176} y={206} fill={c.gold} to={[142, 404]} />
-      <Balloon x={614} y={180} fill={c.paper} to={[590, 404]} />
-    </g>
-    <Ground y={404} fill={c.paper} edge />
-    <Fringe x={-300} y={404} w={1320} h={16} n={44} d={9} fill={c.soft} />
-    <Gift x={212} y={408} w={74} h={58} fill={c.wine} ribbon={c.gold} />
-    <Gift x={538} y={408} w={88} h={76} fill={c.soft} ribbon={c.wine} />
-    <Gift x={470} y={408} w={46} h={36} fill={c.gold} ribbon={c.deep} />
-    {/* The stand */}
-    <path d="M346 372H374L382 402H338Z" fill={c.gold} {...line} />
-    <path d="M318 400H402V410H318Z" fill={c.gold} {...line} />
-    <path d="M286 362H434Q431 376 414 376H306Q289 376 286 362Z" fill={c.gold} {...line} />
-    <Tier x={294} y={288} w={132} h={74} fill={c.soft} icing={c.paper} drips={[30, 22, 38, 24, 32]} />
-    <Tier x={308} y={222} w={104} h={66} fill={c.paper} icing={c.deep} drips={[24, 36, 22, 32]} />
-    <Tier x={322} y={166} w={76} h={56} fill={c.wine} icing={c.soft} drips={[22, 32, 24]} />
-    <Bloom x={311} y={288} r={14} fill={c.deep} />
-    <Bloom x={404} y={223} r={13} fill={c.rose} inner={c.deep} turn={20} />
-    {[334, 347, 360, 373, 386].map((x, i) => {
-      const y = i % 2 ? 134 : 126;
-      return (
-        <g key={x}>
-          <path d={`M${x - 3.6} ${y}H${x + 3.6}V166H${x - 3.6}Z`} fill={c.paper} {...thin} />
-          <path d={`M${x - 3.6} ${y + 14}l7.2 -6M${x - 3.6} ${y + 26}l7.2 -6`} stroke={c.deep} strokeWidth="2.2" />
-          <g className="do-light" style={{ transitionDelay: `calc(var(--on) * ${200 + i * 35}ms)`, transformOrigin: `${x}px ${y}px` }}>
-            <Flame x={x} y={y - 1} h={21} />
-          </g>
-        </g>
-      );
-    })}
+    <path d={`${foil(170, 40, 380, 390, 9)}Z`} fill={c.wine} {...line} />
+    <path d={`${foil(186, 58, 348, 372, 9)}Z`} fill={c.paper} stroke={c.gold} strokeWidth="5" />
+    {(
+      [
+        [232, 118, 9],
+        [274, 84, 6],
+        [317, 66, 10],
+        [360, 60, 7],
+        [403, 66, 10],
+        [446, 84, 6],
+        [488, 118, 9],
+      ] as const
+    ).map(([x, y, n]) => (
+      <Drop key={x} x={x} y={y} n={n} r={7} />
+    ))}
+    <Both>
+      <g className="far" transform="translate(120 446)">
+        <Pot />
+      </g>
+    </Both>
+    <Ground y={430} fill={red} edge />
+    <path d="M276 426H444Q440 448 414 448H306Q280 448 276 426Z" fill={c.gold} {...line} />
+    <path d="M290 434H430" stroke={c.butter} strokeWidth="2.4" strokeLinecap="round" />
+    <Both>
+      <Leaf x={308} y={414} l={44} a={-72} />
+      <Leaf x={316} y={398} l={44} a={-36} />
+      <Diya x={226} y={470} s={1.2} />
+      <Diya x={160} y={482} />
+    </Both>
+    <Bloom x={318} y={404} r={27} fill={c.soft} inner={c.deep} turn={10} />
+    <Bloom x={402} y={404} r={27} fill={c.deep} turn={24} />
+    <Bloom x={360} y={384} r={33} fill={c.paper} inner={c.rose} />
+    <Fringe x={-300} y={-20} w={1320} h={44} n={33} d={13} fill={c.wine} />
   </>
 );
-
-/* A string of bulbs, off or on */
-function Lights({ x1, y1, x2, y2, sag, n, i0 = 0 }: { x1: number; y1: number; x2: number; y2: number; sag: number; n: number; i0?: number }) {
-  const at = hang(x1, y1, x2, y2, sag, n * 2 + 1);
-  const bulbs = at.filter((_, i) => i % 2);
-  return (
-    <>
-      <path d={`M${at.map(([x, y]) => `${f1(x)} ${f1(y)}`).join("L")}`} stroke={c.rose} strokeWidth="1.3" />
-      {bulbs.map(([x, y], i) => (
-        <g key={i} transform={`translate(${f1(x)} ${f1(y)})`}>
-          <path d="M0 7C8 11 9 23 0 28C-9 23 -8 11 0 7Z" fill={c.dusk} stroke={c.line} strokeWidth="1" />
-          <g className="do-lamp" style={{ transitionDelay: `calc(var(--on) * ${180 + (i + i0) * 22}ms)` }}>
-            <circle cy="18" r="25" fill="url(#occ-lamp)" />
-            <path d="M0 7C8 11 9 23 0 28C-9 23 -8 11 0 7Z" fill={c.butter} />
-          </g>
-          <path d="M-3.6 0H3.6V9H-3.6Z" fill={c.gold} />
-        </g>
-      ))}
-    </>
-  );
-}
-
-/* A round cushion: plump, with gathered ends */
-const Bolster = ({ x, y, w, fill }: { x: number; y: number; w: number; fill: string }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <path
-      d={`M${-w / 2} -28C${-w / 2 + 14} -42 ${w / 2 - 14} -42 ${w / 2} -28Q${w / 2 + 6} -19 ${w / 2} -9C${w / 2 - 14} 3 ${-w / 2 + 14} 3 ${-w / 2} -9Q${-w / 2 - 6} -19 ${-w / 2} -28Z`}
-      fill={fill}
-      {...line}
-    />
-    <path d={`M${-w / 2 + 17} -36Q${-w / 2 + 11} -19 ${-w / 2 + 17} -1M${w / 2 - 17} -36Q${w / 2 - 11} -19 ${w / 2 - 17} -1`} stroke={c.gold} strokeWidth="3.4" />
-    <circle cx={-w / 2 - 3} cy="-18.5" r="6" fill={c.gold} {...thin} />
-    <circle cx={w / 2 + 3} cy="-18.5" r="6" fill={c.gold} {...thin} />
-  </g>
-);
-
-/* A dhol in a courtyard at night */
-export function Parties() {
-  // Rope laced from rim to rim, drawn in pairs by a ring below the top rim
-  const at = (u: number, y: number, belly: number) => [f1(360 + u * (55 + belly)), f1(y + Math.sqrt(1 - u * u) * 13)];
-  const laces = [-0.8, -0.4, 0, 0.4, 0.8].map((u) => {
-    const [l1, l2, r1, r2] = [at(u - 0.17, 284, 0), at(u - 0.2, 408, 0), at(u + 0.17, 284, 0), at(u + 0.2, 408, 0)];
-    const ring = at(u, 318, 9);
-    return { ring, d: `M${l1}L${ring}L${r1}M${l2}Q${at(u - 0.16, 360, 17)} ${ring}Q${at(u + 0.16, 360, 17)} ${r2}` };
-  });
-  return (
-    <>
-      <defs>
-        <radialGradient id="occ-lamp">
-          <stop offset=".2" stopColor={c.butter} stopOpacity=".6" />
-          <stop offset="1" stopColor={c.butter} stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <Ground fill={c.line} />
-      <path transform="translate(-60 14)" d="M556 60A25 25 0 1 0 580 96A20 20 0 1 1 556 60Z" fill={c.butter} />
-      <Ground y={190} fill={c.wine} />
-      <path d="M-300 190H1020M-300 204H1020" stroke={c.gold} strokeWidth="2.2" />
-      {[
-        [-140, 150],
-        [70, 150],
-        [265, 190],
-        [500, 150],
-        [710, 150],
-      ].map(([x, w]) => (
-        <g key={x}>
-          <path d={`${foil(x - 9, 219, w + 18, 220, 7)}Z`} fill={c.deep} {...line} />
-          <path d={`${foil(x, 228, w, 210, 7)}Z`} fill={c.line} stroke={c.gold} strokeWidth="2.6" />
-        </g>
-      ))}
-      {[145, 575].map((x) => (
-        <g key={x} className="far" transform={`translate(${x} 262)`}>
-          <path d="M0 -28V6" stroke={c.gold} strokeWidth="1.6" />
-          <circle className="do-lamp" cy="32" r="46" fill="url(#occ-lamp)" style={{ transitionDelay: "calc(var(--on) * 420ms)" }} />
-          <path d="M-12 14Q0 -2 12 14ZM-14 14H14V20H-14ZM-10 20H10L13 46H-13ZM-15 46H15V52H-15Z" fill={c.gold} {...thin} />
-          <path d="M-6 24H-1V42H-8ZM6 24H1V42H8Z" fill={c.butter} />
-        </g>
-      ))}
-      <Ground y={424} fill={c.line} />
-      <path d="M-300 424H1020" stroke={c.gold} strokeWidth="2.2" />
-      <Lights x1={-90} y1={10} x2={180} y2={10} sag={50} n={7} />
-      <Lights x1={540} y1={10} x2={810} y2={10} sag={50} n={7} i0={4} />
-      <Lights x1={180} y1={10} x2={540} y2={10} sag={62} n={9} i0={2} />
-      <Lights x1={-60} y1={96} x2={780} y2={96} sag={62} n={20} />
-      {/* The rug */}
-      <ellipse cx="360" cy="452" rx="262" ry="33" fill={c.deep} stroke={c.gold} strokeWidth="2.4" />
-      <ellipse cx="360" cy="451" rx="240" ry="25" stroke={c.butter} strokeWidth="2" strokeDasharray="1 9" strokeLinecap="round" />
-      <Bolster x={208} y={458} w={112} fill={c.soft} />
-      <Bolster x={512} y={458} w={112} fill={c.rose} />
-      {/* The dhol */}
-      <g transform="translate(36 43.4) scale(.9)">
-        <path d="M304 292C286 330 286 376 304 414V420A56 14 0 0 0 416 420V414C434 376 434 330 416 292Z" fill={c.deep} {...line} />
-        {laces.map(({ d, ring }, i) => (
-          <g key={i}>
-            <path d={d} stroke={c.line} strokeWidth="4.6" strokeLinecap="round" />
-            <path d={d} stroke={c.paper} strokeWidth="2.6" strokeLinecap="round" />
-            <ellipse cx={ring[0]} cy={ring[1]} rx={i % 4 ? 5.4 : 3.6} ry="6" fill={c.gold} {...thin} />
-          </g>
-        ))}
-        <path d="M303 414A57 14 0 0 0 417 414V428A57 14 0 0 1 303 428Z" fill={c.gold} {...line} />
-        <path d="M303 278V292A57 14 0 0 0 417 292V278Z" fill={c.gold} {...line} />
-        <ellipse cx="360" cy="278" rx="57" ry="14" fill={c.gold} {...line} />
-        <ellipse cx="360" cy="278" rx="48" ry="10.4" fill={c.paper} {...thin} />
-        {[
-          [305, 296],
-          [415, 296],
-        ].map(([x, y], i) => (
-          <g key={x} transform={`translate(${x} ${y}) rotate(${i ? -9 : 9})`}>
-            <path d="M0 0V22" stroke={c.gold} strokeWidth="3" />
-            <path d="M-6 26L-8 56H8L6 26Z" fill={c.coral} {...thin} />
-            <path d="M-3 32L-4 55M3 32L4 55" {...thin} strokeWidth="0.8" />
-            <circle cy="23" r="6" fill={c.gold} {...thin} />
-          </g>
-        ))}
-        <path d="M322 268L396 283" stroke={c.line} strokeWidth="7.6" strokeLinecap="round" />
-        <path d="M322 268L396 283" stroke={c.gold} strokeWidth="4.8" strokeLinecap="round" />
-        <path d="M404 262Q360 268 330 284Q320 290 318 282" stroke={c.line} strokeWidth="7.6" strokeLinecap="round" />
-        <path d="M404 262Q360 268 330 284Q320 290 318 282" stroke={c.peach} strokeWidth="4.8" strokeLinecap="round" />
-      </g>
-    </>
-  );
-}
-
-/* A front door with lamps and a rangoli */
-export function Housewarmings() {
-  const door = (
-    <>
-      <path d="M288 178H360V424H288Z" fill={c.wine} {...line} />
-      <path d="M298 190H350V256H298ZM298 268H350V334H298ZM298 346H350V412H298Z" fill={wineDeep} stroke={c.rose} strokeWidth="1.6" />
-      {[223, 301, 379].map((y) => (
-        <path key={y} d={`M324 ${y - 20}Q331 ${y} 324 ${y + 20}Q317 ${y} 324 ${y - 20}ZM306 ${y}Q324 ${y - 7} 342 ${y}Q324 ${y + 7} 306 ${y}Z`} fill={c.rose} />
-      ))}
-      <circle cx="353" cy="301" r="4" fill={c.gold} {...thin} />
-    </>
-  );
-  return (
-    <>
-      <defs>
-        <linearGradient id="occ-glow" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={c.gold} />
-          <stop offset="1" stopColor={c.butter} />
-        </linearGradient>
-      </defs>
-      <Ground fill={c.soft} />
-      <Fringe x={-300} y={-20} w={1320} h={36} n={33} d={11} fill={c.wine} />
-      {/* Windows */}
-      <Both>
-        <g className="far" transform="translate(20 0)">
-          <path d={`${foil(72, 176, 92, 132, 7)}Z`} fill={c.deep} {...line} />
-          <path d={`${foil(81, 187, 74, 113, 7)}Z`} fill={c.wine} stroke={c.gold} strokeWidth="2.4" />
-          <path d="M118 188V300M81 246H155" stroke={c.gold} strokeWidth="2" />
-          <path d="M64 306H172V320H64Z" fill={c.gold} {...line} />
-        </g>
-      </Both>
-      {/* The doorway */}
-      <path d="M252 172A108 108 0 0 1 468 172Z" fill={c.deep} {...line} />
-      <path d="M266 172A94 94 0 0 1 454 172Z" fill={c.paper} stroke={c.gold} strokeWidth="2.6" />
-      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-        <path key={i} transform={`rotate(${-77 + i * 25.7} 360 170)`} d="M360 166C346 138 348 106 360 86C372 106 374 138 360 166Z" fill={i % 2 ? c.soft : c.rose} {...thin} />
-      ))}
-      <path d="M334 172A26 26 0 0 1 386 172Z" fill={c.gold} {...line} />
-      <path d="M262 164H458V430H432V184H288V430H262Z" fill={c.deep} {...line} />
-      <path d="M250 158H470V178H250Z" fill={c.gold} {...line} />
-      <path d="M260 168H460" stroke={c.wine} strokeWidth="2.4" strokeDasharray="1 9" strokeLinecap="round" />
-      <path d="M288 178H432V424H288Z" fill="url(#occ-glow)" {...line} />
-      <path d={foil(306, 214, 108, 210, 7)} fill={c.butter} stroke={c.gold} strokeWidth="2.4" />
-      <Both>
-        <g className="do-door">{door}</g>
-        {[214, 262, 310, 358, 406].map((y) => (
-          <path key={y} d={`M275 ${y - 13}Q282 ${y} 275 ${y + 13}Q268 ${y} 275 ${y - 13}Z`} fill={c.gold} />
-        ))}
-      </Both>
-      <Ground y={430} fill={red} edge />
-      <path d="M240 424H480V438H240Z" fill={c.paper} {...line} />
-      {/* The toran */}
-      {Array.from({ length: 9 }, (_, i) => (
-        <Leaf key={i} x={272 + i * 22} y={180} l={i % 2 ? 22 : 28} a={180} />
-      ))}
-      <Marigolds r={7} at={Array.from({ length: 17 }, (_, i) => [264 + i * 12, 178])} />
-      <Both>
-        <Drop x={256} y={184} n={6} r={7} />
-        <path d="M184 384H232L226 430H190Z" fill={c.deep} {...line} />
-        <path d="M187 398H229" stroke={c.gold} strokeWidth="2.6" />
-        <Leaf x={208} y={384} l={52} a={-34} />
-        <Leaf x={208} y={384} l={52} a={34} />
-        <Leaf x={208} y={384} l={60} a={0} />
-        <Bloom x={194} y={346} r={13} fill={c.paper} inner={c.rose} />
-        <Bloom x={222} y={350} r={13} fill={c.deep} turn={20} />
-        <Diya x={158} y={456} />
-        <Diya x={222} y={474} s={1.1} />
-      </Both>
-      {/* The rangoli, lying on the floor */}
-      <g transform="translate(360 463) scale(.92 .23)">
-        <circle r="100" fill={c.deep} stroke={c.butter} strokeWidth="3" />
-        {Array.from({ length: 12 }, (_, i) => (
-          <path key={i} transform={`rotate(${i * 30})`} d="M0 -46C-20 -62 -18 -84 0 -98C18 -84 20 -62 0 -46Z" fill={i % 2 ? c.gold : c.paper} />
-        ))}
-        <circle r="50" fill={c.soft} />
-        {Array.from({ length: 8 }, (_, i) => (
-          <path key={i} transform={`rotate(${i * 45})`} d="M0 0C-16 -16 -13 -36 0 -46C13 -36 16 -16 0 0Z" fill={i % 2 ? c.deep : c.wine} />
-        ))}
-        <circle r="12" fill={c.gold} />
-      </g>
-    </>
-  );
-}
-
-/* A swing for two in a garden arch */
-export function Anniversaries() {
-  const over = Array.from({ length: 11 }, (_, i) => {
-    const a = Math.PI - (Math.PI * i) / 10;
-    return [f1(360 + 153 * Math.cos(a)), f1(206 - 153 * Math.sin(a))];
-  });
-  const bush = (x: number, y: number, s: number, fill: string) => (
-    <path
-      transform={`translate(${x} ${y}) scale(${s})`}
-      d="M-92 40C-104 10 -84 -12 -62 -10C-58 -38 -22 -46 -6 -28C14 -50 52 -38 54 -12C82 -14 100 12 90 40Z"
-      fill={fill}
-      {...line}
-      strokeWidth={1.7 / s}
-    />
-  );
-  return (
-    <>
-      <Ground fill={c.rose} />
-      <circle cx="360" cy="210" r="205" fill={c.soft} />
-      {bush(96, 392, 1.25, c.deep)}
-      {bush(624, 392, 1.25, c.deep)}
-      {bush(-60, 380, 1.4, c.wine)}
-      {bush(780, 380, 1.4, c.wine)}
-      {bush(208, 408, 0.8, c.wine)}
-      {bush(514, 408, 0.8, c.wine)}
-      <Both>
-        {[
-          [58, 392],
-          [112, 366],
-          [148, 404],
-          [84, 424],
-        ].map(([x, y], i) => (
-          <Bloom key={i} x={x} y={y} r={13} fill={i % 2 ? c.soft : c.paper} inner={c.deep} turn={i * 25} />
-        ))}
-      </Both>
-      <Ground y={436} fill={c.blush} edge />
-      {/* The arch */}
-      <path d="M196 444V206A164 164 0 0 1 524 206V444H502V206A142 142 0 0 0 218 206V444Z" fill={c.paper} {...line} />
-      <path d="M207 444V206A153 153 0 0 1 513 206V444" stroke={c.gold} strokeWidth="2" />
-      <path d="M190 432H224V448H190ZM496 432H530V448H496Z" fill={c.gold} {...line} />
-      <Both>
-        {[252, 300, 348, 396].map((y, i) => (
-          <Leaf key={y} x={207} y={y} l={22} a={i % 2 ? 58 : -58} />
-        ))}
-      </Both>
-      {over.map(([x, y], i) => (
-        <g key={i}>
-          <Leaf x={x} y={y} l={27} a={-90 + i * 18 - 48} />
-          <Leaf x={x} y={y} l={27} a={-90 + i * 18 + 48} />
-        </g>
-      ))}
-      {over.map(([x, y], i) => (
-        <Bloom key={i} x={x} y={y} r={i % 2 ? 15 : 20} fill={[c.deep, c.paper, c.wine, c.soft][i % 4]} inner={i % 4 === 1 || i % 4 === 3 ? c.deep : c.soft} turn={i * 17} />
-      ))}
-      <g className="do-swing">
-        <path d="M304 66V366M416 66V366" {...line} strokeWidth="2.4" />
-        <Marigolds r={6.6} at={Array.from({ length: 22 }, (_, i) => [304, 78 + i * 11.8])} />
-        <Marigolds r={6.6} at={Array.from({ length: 22 }, (_, i) => [416, 78 + i * 11.8])} />
-        <path d="M312 366V290Q312 276 326 276Q336 258 360 258Q384 258 394 276Q408 276 408 290V366Z" fill={c.wine} {...line} />
-        <path d="M320 366V292Q320 284 331 284Q340 267 360 267Q380 267 389 284Q400 284 400 292V366" stroke={c.gold} strokeWidth="2.2" />
-        <path d="M360 274Q367 284 360 294Q353 284 360 274Z" fill={c.gold} />
-        <path d="M322 310Q341 304 358 310Q363 336 358 364H322Q317 336 322 310Z" fill={c.soft} {...line} />
-        <path d="M362 310Q379 304 398 310Q403 336 398 364H362Q357 336 362 310Z" fill={c.deep} {...line} />
-        <path d="M340 324Q346 336 340 348Q334 336 340 324ZM380 324Q386 336 380 348Q374 336 380 324Z" fill={c.gold} />
-        <path d="M292 364H428V380H292Z" fill={c.gold} {...line} />
-        <Fringe x={296} y={380} w={128} h={6} n={8} d={8} fill={c.wine} />
-      </g>
-    </>
-  );
-}

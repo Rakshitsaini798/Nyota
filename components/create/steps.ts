@@ -1,4 +1,4 @@
-import type { FieldId } from "@/content/fields";
+import type { EventFieldId, FieldId } from "@/content/fields";
 
 /** The three steps of Create. The template is chosen before them, on the Templates page. */
 export const steps = [
@@ -26,7 +26,12 @@ export const choosing = {
   again: "/templates?to=again",
 } as const;
 
-/** What "Edit" can go straight to. */
-export type Spot = FieldId | "photos" | "language" | "from";
+/** The designs that show several events in one video. */
+export const allEvents = "/templates?events=all";
+/** "Change design" shows the designs that fit first: those for several events once there is more than one. */
+export const changeFor = (events: number) => (events > 1 ? `${choosing.change}&events=all` : choosing.change);
+
+/** What "Edit" can go straight to: a field, or one of the events. */
+export type Spot = FieldId | "photos" | "language" | "from" | { event: string; field?: EventFieldId };
 /** Opens a step, and the field to go straight to after "Edit". */
 export type Go = (step: Step, field?: Spot) => void;

@@ -1,13 +1,15 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Detail } from "@/components/Detail";
-import { choosing } from "@/components/create/steps";
+import { allEvents, choosing } from "@/components/create/steps";
 import { languageNames, languages } from "./languages";
 import { priceOf, templates } from "./templates";
 
 /** `id` is the question's own address: /faq#preview. Please keep it once people have the link. */
 type Question = { id: string; q: string; a: ReactNode };
 
+/** The most events in one video, over all designs. */
+const most = Math.max(...templates.map((t) => t.events));
 const priced = templates.some(priceOf);
 
 /** The questions, in their four groups. What depends on your own details is read from details.ts. */
@@ -26,9 +28,19 @@ export const faq: { name: string; questions: Question[] }[] = [
         ),
       },
       {
+        id: "several-events",
+        q: "Can one video invite guests to several events?",
+        a: (
+          <>
+            Yes. Choose a design made for <Link href={allEvents}>all events in one video</Link>. It has room for up to {most} events, such as the haldi, the engagement, the wedding and the reception,
+            and each one gets its own scene. You add your names and photos only once.
+          </>
+        ),
+      },
+      {
         id: "preview",
         q: "Can I see my details before I order?",
-        a: "Yes. While you type, your words appear on a sample invitation for your occasion. It shows the layout and the language. It is not the final video.",
+        a: "Yes. While you type, your words appear on a sample invitation, with a scene for each event if you have several. It shows the layout and the language. It is not the final video.",
       },
       {
         id: "sharing",
@@ -55,8 +67,8 @@ export const faq: { name: string; questions: Question[] }[] = [
         q: "What do I need to have ready?",
         a: (
           <>
-            The names, the date, the start time and the venue. A wedding also has a place for both families, and an anniversary for the years together.{" "}
-            <Link href="/how-it-works#guide">See the list for your occasion</Link>
+            The names, and for each event the day and the venue. The start time, both families, a note and your own photos are there if you like.{" "}
+            <Link href="/how-it-works#guide">See the whole list</Link>
           </>
         ),
       },

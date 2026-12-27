@@ -82,7 +82,7 @@ textarea.fill { field-sizing: content; min-height: 88px; resize: vertical; }
 .calendar-week { padding-block: 4px 6px; color: var(--color-slate); font-size: 14px; }
 .calendar-days { min-height: 264px; align-content: start; font-size: 16.5px; font-variant-numeric: tabular-nums; }
 .calendar-days button { display: grid; height: 44px; place-items: center; border-radius: 50%; font-weight: 500; transition: background-color 140ms ease; }
-.calendar-days button:disabled { color: #7d6a72; font-weight: 400; }
+.calendar-days button[data-past]:not([aria-pressed="true"]) { color: #7d6a72; font-weight: 400; }
 .calendar-days button[data-today] { text-decoration: underline; text-decoration-color: var(--color-festive); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .calendar-days button[aria-pressed="true"] { background: var(--color-wine); box-shadow: 0 0 0 1.5px var(--color-blush), 0 0 0 3px var(--color-gold); color: #fff; text-decoration: none; }
 .clock { display: flex; align-items: center; gap: 8px; }
@@ -94,6 +94,9 @@ textarea.fill { field-sizing: content; min-height: 88px; resize: vertical; }
 .halves button { min-width: 46px; min-height: 46px; border-radius: 99px; color: var(--color-slate); font-size: 16px; font-weight: 600; transition: background-color 180ms ease, color 180ms ease; }
 .halves button[aria-pressed="true"] { background: var(--color-glide); color: var(--color-ink); }
 .day-own { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
+/* On two short lines in both, or "optional" would push one field down */
+.day-own label { white-space: nowrap; }
+.day-own label span { font-size: 0; }
 /* The device's own picker lies, unseen, over a field that looks like the others */
 .own-picker { position: relative; overflow: hidden; font-weight: 500; white-space: nowrap; }
 .own-picker[data-empty] { color: var(--example); font-weight: 400; }
@@ -104,10 +107,15 @@ textarea.fill { field-sizing: content; min-height: 88px; resize: vertical; }
   .day:not([data-touch]) .calendar { padding-inline: 8px; }
 }
 /* Beside a small calendar, am and pm go under the hour and the minute */
-@container (560px <= width < 760px) {
+@container (560px <= width < 730px) {
   .clock { display: grid; grid-template-columns: auto auto auto; justify-content: start; }
   .clock select { min-width: 66px; padding-left: 14px; }
   .halves { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
+}
+@container (730px <= width < 760px) {
+  .clock { gap: 6px; }
+  .clock select { min-width: 66px; padding-right: 27px; padding-left: 13px; background-position-x: right 11px; }
+  .halves { margin-left: 2px; }
 }
 @container (width >= 640px) {
   .day:not([data-touch]) { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(26px, 5cqw, 44px); }
@@ -121,7 +129,7 @@ textarea.fill { field-sizing: content; min-height: 88px; resize: vertical; }
 .starts li button { position: relative; min-height: 44px; border-radius: 10px; padding: 8px 14px; margin-left: -14px; color: var(--color-wine); font-family: var(--font-newsreader), "Tiro Devanagari Hindi", serif; font-size: 20px; line-height: 1.4; text-align: left; text-decoration: underline; text-decoration-color: var(--color-rim); text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
 .starts li button:lang(en) { font-style: italic; }
 .starts li button[aria-pressed="true"] { background: var(--color-glide); color: var(--color-ink); text-decoration: none; }
-.starts .draft-tag { width: fit-content; margin-top: 12px; border-radius: 8px; padding: 5px 11px; background: #fdebc4; color: #5c3d06; font-size: 14px; font-weight: 500; }
+.starts .draft-tag { margin-top: 12px; }
 
 /* ---- One chapter at a time, on phones ---- */
 .marks { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; margin: 22px -6px 0; }
@@ -137,7 +145,7 @@ textarea.fill { field-sizing: content; min-height: 88px; resize: vertical; }
   .tongues label:not(:has(:checked), :has(:disabled)):hover { background: #fff; }
   .row:hover { background: rgb(244 205 202 / 0.34); }
   .fill:hover:not(:focus-visible, :focus-within) { border-color: var(--color-wine); }
-  .calendar-top button:not(:disabled):hover, .calendar-days button:not(:disabled, [aria-pressed="true"]):hover { background: var(--color-glide); }
+  .calendar-top button:not(:disabled):hover, .calendar-days button:not([aria-pressed="true"]):hover { background: var(--color-glide); }
   .halves button:not([aria-pressed="true"]):hover { color: var(--color-red); }
   .starts li button:not([aria-pressed="true"]):hover { color: var(--color-red); text-decoration-color: var(--color-rose); }
 }

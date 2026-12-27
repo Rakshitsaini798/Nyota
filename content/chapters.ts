@@ -1,44 +1,16 @@
-import type { OccasionSlug } from "./occasions";
-
 /**
  * The chapters of the "Details" step in Create, in order. Which questions stand in a chapter is said
- * by each field (`group` in content/fields.ts). The names stand under the photos, in one scene.
+ * by each field (`group` in content/fields.ts). The names stand under the photos, in one scene, and
+ * the events are one card each.
  *
  * `title` has its red word second, `line` is the friendly line under it, and `short` is its name
  * on phones, where all of them share one line. The line of the names is followed by a word about photos.
  */
-export type ChapterId = "names" | "day" | "place" | "note";
+export type ChapterId = "names" | "events" | "note";
 export type Chapter = { id: ChapterId; title: [string, string]; line: string; short: string };
 
-const usual: Record<ChapterId, Omit<Chapter, "id">> = {
-  names: { title: ["The", "two of you"], line: "Add your names.", short: "Names" },
-  day: { title: ["The", "day"], line: "When should your guests arrive?", short: "Day" },
-  place: { title: ["The", "place"], line: "Where will everyone gather?", short: "Place" },
-  note: { title: ["A personal", "note"], line: "A few words from you, if you like.", short: "Note" },
-};
-
-const own: Record<OccasionSlug, Partial<Record<ChapterId, Partial<Omit<Chapter, "id">>>>> = {
-  weddings: {},
-  engagements: {},
-  birthdays: {
-    names: { title: ["The birthday", "star"], line: "Whose birthday is it?", short: "Name" },
-    day: { line: "When does the party start?" },
-    place: { line: "Where is the party?" },
-  },
-  parties: {
-    names: { title: ["The", "party"], line: "What is it called, and who is hosting?", short: "Party" },
-    day: { line: "When does it start?" },
-    place: { line: "Where is it?" },
-  },
-  housewarmings: {
-    names: { title: ["Your", "family"], line: "Whose new home is it?", short: "Family" },
-    place: { title: ["The new", "home"], line: "Where will your guests find you?", short: "Home" },
-  },
-  anniversaries: {
-    names: { title: ["The happy", "couple"], line: "Add the names, and the years they have shared.", short: "Couple" },
-  },
-};
-
-const order: ChapterId[] = ["names", "day", "place", "note"];
-
-export const chaptersFor = (occasion: OccasionSlug): Chapter[] => order.map((id) => ({ id, ...usual[id], ...own[occasion][id] }));
+export const chapters: Chapter[] = [
+  { id: "names", title: ["The", "two of you"], line: "Add your names.", short: "Names" },
+  { id: "events", title: ["Your", "events"], line: "Which events are you inviting them to?", short: "Events" },
+  { id: "note", title: ["A personal", "note"], line: "A few words from you, if you like.", short: "Note" },
+];

@@ -5,8 +5,9 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { showDialog } from "@/components/showDialog";
 import { languageNames, languages, languageOf } from "@/content/languages";
+import { allEvents } from "@/components/create/steps";
 import { occasionOf, occasions, type OccasionSlug } from "@/content/occasions";
-import { styles, type Template, templates } from "@/content/templates";
+import { isSeveral, styles, type Template, templates } from "@/content/templates";
 import { Gallery } from "./Gallery";
 import { Top } from "./Top";
 
@@ -20,12 +21,13 @@ const filters: Filter[] = [
 ];
 
 const words = (t: Template) => {
-  const o = occasionOf(t.occasion);
-  return [t.name, o.name, o.one, o.line, languageNames(t.languages), ...t.languages.map((l) => languageOf(l).own), t.style].join(" ").toLowerCase();
+  // A design for several events is found with the name of any of them
+  const events = (t.occasion === "all" ? [...occasions] : [occasionOf(t.occasion)]).flatMap((o) => [o.name, o.one, o.line]);
+  return [t.name, ...events, languageNames(t.languages), ...t.languages.map((l) => languageOf(l).own), t.style].join(" ").toLowerCase();
 };
 
 /** The web address holds the filters, so the back button, a refresh and a shared link all bring them back. */
-function go(changes: Partial<Record<Key | "q", string>>, how: "pushState" | "replaceState" = "pushState") {
+function go(changes: Partial<Record<Key | "q" | "events", string>>, how: "pushState" | "replaceState" = "pushState") {
   const params = new URLSearchParams(location.search);
   for (const [key, value] of Object.entries(changes)) {
     if (value) params.set(key, value);
@@ -35,19 +37,14 @@ function go(changes: Partial<Record<Key | "q", string>>, how: "pushState" | "rep
   if (next !== location.search) history[how](null, "", next || location.pathname);
 }
 
-const everything = (
-  <span>
-    See all <em>{templates.length} templates</em>
-  </span>
-);
 const count = (n: number) => `${n} ${n === 1 ? "template" : "templates"}`;
 
-/** The templates of one occasion (`only`), or all of them with their heading, search and every filter. */
+/** The templates of one occasion (`only`), or the whole page: its heading, the choice between one event and several, search and filters. */
 export function Browse({ only }: { only?: OccasionSlug }) {
   const params = useSearchParams();
   return (
     <>
-      {!only && <Top to={params.get("to")} />}
+      {!only && <Top to={params.get("to")} several={params.get("events") === "all"} />}
       <List only={only} search={params.toString()} />
     </>
   );
@@ -60,10 +57,12 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
   const drawer = useRef<HTMLDialogElement>(null);
   const typing = useRef(0);
 
-  const all = only ? templates.filter((t) => t.occasion === only) : templates;
   const params = new URLSearchParams(search);
+  const several = !only && params.get("events") === "all";
+  const all = templates.filter((t) => (only ? t.occasion === only : isSeveral(t) === several));
+  const most = Math.max(...all.map((t) => t.events));
   const q = only ? "" : (params.get("q") ?? "").trim();
-  const shown = filters.filter((f) => !only || f.key === "language" || f.key === "style").map((f) => ({ ...f, value: f.options.find(([v]) => v === params.get(f.key))?.[0] ?? "" }));
+  const shown = filters.filter((f) => f.key !== "occasion" || !(only || several)).map((f) => ({ ...f, value: f.options.find(([v]) => v === params.get(f.key))?.[0] ?? "" }));
   const on = shown.filter((f) => f.value);
   const list = all.filter(
     (t) =>
@@ -106,6 +105,19 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
 
   return (
     <>
+      {!only && (
+        <div className="events-choice">
+          <div role="group" aria-label="How many events should the video show?">
+            <button type="button" aria-pressed={!several} onClick={() => go({ events: "" })}>
+              One event
+            </button>
+            <button type="button" aria-pressed={several} onClick={() => go({ events: "all", occasion: "" })}>
+              All events in one video
+            </button>
+          </div>
+          <p>{several ? `Up to ${most} events, each with its own scene. You add your names and photos once.` : "Each of these designs is made for one event."}</p>
+        </div>
+      )}
       <div className={`tools ${only ? "tools-few" : ""}`}>
         {!only && (
           <form
@@ -175,13 +187,17 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
           spare={!only}
           end={
             only ? (
-              <Link href="/templates" className="gallery-all display">
-                {everything}
+              <Link href={allEvents} className="gallery-all display">
+                <span>
+                  More than one event? <em>Put them all in one video</em>
+                </span>
               </Link>
             ) : (
               list.length < all.length && (
                 <button type="button" className="gallery-all display" onClick={clear}>
-                  {everything}
+                  <span>
+                    See all <em>{all.length} templates</em>
+                  </span>
                 </button>
               )
             )
@@ -190,9 +206,7 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
       ) : (
         <div className="none">
           <p>
-            {q
-              ? `Check the spelling of “${q}”, ${on.length ? "take a filter away, " : ""}or try an occasion such as “birthday”.`
-              : "No template has all of these together yet. Take one away to see more."}
+            {q ? `Check the spelling of “${q}”, ${on.length ? "take a filter away, " : ""}or try an event such as “haldi”.` : "No template has all of these together yet. Take one away to see more."}
           </p>
           <ul role="list">
             {on.map((f) => (

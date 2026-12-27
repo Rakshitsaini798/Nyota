@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import type { Seat } from "@/content/photos";
 import type { Template } from "@/content/templates";
 import type { Asked } from "../chapters/Entry";
-import { type Draft, photosIn, problemWith, saveDraft, seatsOf, wayOf } from "../draft";
+import { aloneIn, type Draft, mayBeAlone, photosIn, saveDraft, seatsOf, wayOf } from "../draft";
 import { formOf, looksSoft } from "../photos/frames";
 import { PHOTO_TYPES } from "../photos/read";
 import { usePhotos } from "../photos/usePhotos";
-import { Couple, Inviter, Swap } from "./Couple";
-import { Lone } from "./Lone";
+import { Couple, Inviter } from "./Couple";
 import type { FrameWork } from "./Portrait";
 
 type Props = Asked & {
@@ -23,10 +22,10 @@ type Props = Asked & {
   skip: () => void;
 };
 
-/** Names and photos as one scene, laid out for the occasion. */
+/** Names and photos as one scene. */
 export function Portraits({ template, draft, on, lost, skip, ...asked }: Props) {
   const way = wayOf(template, draft);
-  const two = template.fields.some((f) => f.id === "second");
+  const alone = aloneIn(template, draft);
   const photos = photosIn(template, draft);
   const work = usePhotos(template);
 
@@ -105,23 +104,16 @@ export function Portraits({ template, draft, on, lost, skip, ...asked }: Props) 
   };
   const shared = { template, draft, work: frames, ...asked };
 
-  const stamp = template.fields.find((f) => f.id === "years" || f.id === "age");
-  const wrong = stamp && (asked.tried || asked.details[stamp.id]?.trim()) ? problemWith(stamp, asked.details[stamp.id]) : "";
-  const soft = way ? photos.filter(({ photo }) => looksSoft(formOf(template.occasion, way), photo)) : [];
-  const single = way === "each" && photos.length === 1 && adjusting === null;
+  const soft = way ? photos.filter(({ photo }) => looksSoft(formOf(way), photo)) : [];
+  const single = way === "each" && !alone && photos.length === 1 && adjusting === null;
   return (
     <div className="portraits" data-over={over ? "" : undefined}>
       <input ref={files} type="file" accept={PHOTO_TYPES} multiple hidden onChange={chosen} />
       <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={chosen} />
-      {two && template.occasion !== "anniversaries" && <Inviter template={template} draft={draft} />}
-      {two ? <Couple {...shared} /> : <Lone {...shared} />}
+      <Inviter template={template} draft={draft} />
+      <Couple {...shared} />
 
       <div role="status" className="portraits-said">
-        {wrong && (
-          <p id="stamp-problem" className="problem">
-            {wrong}
-          </p>
-        )}
         {lost && !photos.length && way && <p>The photos you added earlier are gone. They are kept on this device for up to 24 hours, so please add them again.</p>}
         {work.said.map((text) => (
           <p key={text} className="problem">
@@ -137,9 +129,9 @@ export function Portraits({ template, draft, on, lost, skip, ...asked }: Props) 
         {single && !work.opening.length && <p>With one portrait, the invitation shows only that one. Add the other, or use one photo of you both.</p>}
       </div>
 
-      {(way || two) && (
+      {(way || mayBeAlone(template, draft)) && (
         <div className="portraits-ways">
-          {template.photos.length > 1 && (
+          {template.photos.length > 1 && !alone && (
             <button
               type="button"
               className="text-link"
@@ -151,7 +143,19 @@ export function Portraits({ template, draft, on, lost, skip, ...asked }: Props) 
               {way === "each" ? "Use one photo together" : "Use two portraits"}
             </button>
           )}
-          {two && template.occasion === "anniversaries" && <Swap turned={draft.turned} />}
+          {mayBeAlone(template, draft) && !alone && (
+            <button
+              type="button"
+              className="text-link"
+              onClick={() => {
+                adjust(null);
+                // The one who has a name or a photo already
+                saveDraft({ alone: !draft.details.first?.trim() && draft.details.second?.trim() ? "second" : "first" });
+              }}
+            >
+              Only for one of you
+            </button>
+          )}
           {way && !photos.length && (
             <button type="button" className="text-link portraits-skip" onClick={skip}>
               Continue without photos

@@ -1,15 +1,15 @@
 import { useRef } from "react";
 import { foil } from "@/components/art";
 import { hindi, marathi } from "@/components/deva";
-import type { FieldId } from "@/content/fields";
-import { and, type Details, seal, withExamples, writeInvitation } from "@/content/invitation";
+import { type Event, eventTypeOf, typeFor } from "@/content/events";
+import type { EventFieldId, FieldId } from "@/content/fields";
+import { and, eventWithExamples, fixed, withExamples, writeEvent, writeInvitation } from "@/content/invitation";
 import { type Language, languageOf } from "@/content/languages";
 import type { Seat } from "@/content/photos";
 import type { Template } from "@/content/templates";
-import { type Draft, lengthOf } from "./draft";
+import { type Draft, fieldsOf, lengthOf } from "./draft";
 import { Faces, facesOf } from "./photos/Faces";
 import { useGlide } from "./photos/useGlide";
-import { Gold } from "./portraits/Stamp";
 import { useFit } from "./useFit";
 
 type Props = {
@@ -22,10 +22,12 @@ type Props = {
   lit?: string[];
   /** Frames that have no photo yet are shown with their figures. */
   posing?: boolean;
+  /** Only the names, the families and the photos: the first scene when there are several events. */
+  opening?: boolean;
 };
 
 /** Without photos the names are the picture: a page with the hero's arch around the words, and the small ornament of its card. */
-const Mehrab = () => (
+export const Mehrab = () => (
   <svg className="mehrab" viewBox="0 0 270 480" fill="none" preserveAspectRatio="none" aria-hidden="true">
     <path d={`M0 0H270V480H0Z${foil(15, 34, 240, 430, 11)}Z`} fillRule="evenodd" className="mehrab-wall" />
     <path d={`${foil(15, 34, 240, 430, 11)}Z`} stroke="#f6b63a" strokeWidth="2.4" strokeLinejoin="round" />
@@ -33,21 +35,26 @@ const Mehrab = () => (
   </svg>
 );
 
-/** The customer's words, with their photos above them or without. A sample layout, not the video. */
-export function InvitationCard({ template, language, draft, filling = false, lit = [], posing = false }: Props) {
+/** Shown while the event of the design has been taken out and no other is chosen yet. */
+const none = (t: Template): Event => ({ id: "", type: t.occasion === "all" ? "wedding" : typeFor(t.occasion), name: "", date: "", time: "", venue: "", city: "" });
+
+/** The customer's words, with their photos above them or without: the whole invitation for one event. A sample layout, not the video. */
+export function InvitationCard({ template, language, draft, filling = false, lit = [], posing = false, opening = false }: Props) {
   const { code } = languageOf(language);
   const { details } = draft;
-  const shown: Details = filling ? withExamples(template.fields, details, code, lit) : details;
-  const w = writeInvitation(template, shown, code, draft.turned);
+  const fields = fieldsOf(template, draft);
+  const w = writeInvitation(fields, filling ? withExamples(fields, details, code, lit) : details, code, draft.turned);
+  const event = draft.events[0] ?? none(template);
+  const e = opening ? null : writeEvent(filling ? eventWithExamples(event, code, lit) : event, code);
   /** Marks a line that is still an example, and the one that is being written. */
-  const line = (id: FieldId) => ({ "data-faint": filling && !details[id]?.trim() ? "" : undefined, "data-lit": lit.includes(id) ? "" : undefined });
+  const mark = (id: string, value = "") => ({ "data-faint": filling && !value.trim() ? "" : undefined, "data-lit": lit.includes(id) ? "" : undefined });
+  const line = (id: FieldId) => mark(id, details[id]);
+  const of = (id: EventFieldId) => mark(id, event[id]);
+  const head = e ? fixed[code].of(e.name) : fixed[code].invited;
 
   const faces = facesOf(template, draft, posing);
   const plain = !faces.length;
   const who = (lit.find((id) => faces.some((f) => f.seat === id)) as Seat | undefined) ?? null;
-  // Beside a photo, the age or the years stand in a gold seal. Without one they are a line
-  const kind = (["age", "years"] as const).find((id) => template.fields.some((f) => f.id === id));
-  const gold = !plain && kind && shown[kind]?.trim() ? seal(kind, shown[kind], code) : null;
 
   const names = w.names.map((n) => n.text);
   const longest = Math.max(1, ...names.map(lengthOf));
@@ -57,40 +64,30 @@ export function InvitationCard({ template, language, draft, filling = false, lit
   // Two names that nearly fit beside each other are made a little smaller, so that they do
   const all = lengthOf(names.join(` ${and[code]} `));
   const card = useRef<HTMLDivElement>(null);
-  useFit(card, JSON.stringify([w, code, faces.length, faces[0]?.form]));
+  useFit(card, JSON.stringify([w, e, code, faces.length, faces[0]?.form]));
   useGlide(card, String(draft.turned));
   return (
     <div
       ref={card}
-      className={`invite tone-${template.occasion} ${code === "mr" ? marathi.variable : hindi.variable}`}
+      className={`invite tone-${opening ? "all" : (eventTypeOf(event.type)?.occasion ?? "other")} ${code === "mr" ? marathi.variable : hindi.variable}`}
       lang={code}
       data-photos={faces.length || undefined}
       data-form={faces[0]?.form}
       data-plain={plain ? "" : undefined}
+      data-opening={opening ? "" : undefined}
     >
       {plain ? (
         <Mehrab />
       ) : (
         <>
-          <p className="invite-head">{w.heading}</p>
+          <p className="invite-head">{head}</p>
           <div className="invite-art">
-            <Faces faces={faces} lit={who}>
-              {gold?.number && (
-                <span className="faces-seal" data-lit={lit.includes(kind!) ? "" : undefined}>
-                  <Gold />
-                  {gold.before && <small>{gold.before}</small>}
-                  <b {...line(kind!)} data-lit={undefined}>
-                    {gold.number}
-                  </b>
-                  {gold.after && <small>{gold.after}</small>}
-                </span>
-              )}
-            </Faces>
+            <Faces faces={faces} lit={who} />
           </div>
         </>
       )}
       <div className="invite-words">
-        {plain && <p className="invite-head">{w.heading}</p>}
+        {plain && <p className="invite-head">{head}</p>}
         <p className="invite-names display" data-size={size} style={{ "--word": word, "--all": names[1] && all <= 20 ? all : 1 } as React.CSSProperties}>
           {names[0] && <span {...line(w.names[0].id)}>{names[0]}</span>}
           {names[1] && (
@@ -103,11 +100,6 @@ export function InvitationCard({ template, language, draft, filling = false, lit
             </>
           )}
         </p>
-        {w.sub && !gold?.number && (
-          <p>
-            <span {...line(kind!)}>{w.sub}</span>
-          </p>
-        )}
         {w.by && (
           <p className="invite-by">
             <small>{w.by.label}</small>
@@ -118,15 +110,19 @@ export function InvitationCard({ template, language, draft, filling = false, lit
             ))}
           </p>
         )}
-        <p className="invite-when">
-          <span {...line("date")}>{w.date}</span>
-          <span {...line("time")}>{w.time}</span>
-        </p>
-        <p className="invite-where">
-          <span {...line("venue")}>{w.venue}</span>
-          {w.place && <span {...line("place")}>{w.place}</span>}
-        </p>
-        {w.note && (
+        {e && (
+          <>
+            <p className="invite-when">
+              {e.date && <span {...of("date")}>{e.date}</span>}
+              {e.time && <span {...of("time")}>{e.time}</span>}
+            </p>
+            <p className="invite-where">
+              {e.venue && <span {...of("venue")}>{e.venue}</span>}
+              {e.city && <span {...of("city")}>{e.city}</span>}
+            </p>
+          </>
+        )}
+        {e && w.note && (
           <p className="invite-note">
             <span {...line("note")}>{w.note}</span>
           </p>

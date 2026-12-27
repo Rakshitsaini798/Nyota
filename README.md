@@ -6,19 +6,21 @@ Run it: `npm run dev`, then open http://localhost:3000
 
 All templates are in `content/templates.ts`. One entry there appears in the gallery, on its occasion's page, on its own page and in Create.
 
-1. Copy an entry and change its `slug` (the web address), `name`, `occasion`, `languages` and `style`.
+1. Copy an entry and change its `slug` (the web address), `name`, `occasion`, `languages` and `style`. For a design that shows several events, set `occasion: "all"`.
+   `events` is the most events the design can show: `ONE` or `SEVERAL`, set at the top of the same file. **To confirm:** 1 and 4 are placeholders.
 2. Every video is upright, for phones: 1080 x 1920 pixels. Put it in `public/videos/` and set `video`, for example `video: "/videos/marigold-morning.mp4"`. Do the same for `poster` (a still image, optional) and `scenes`.
 3. Set `price` in rupees. While it is `null`, no price is shown.
 4. Delete `placeholder: true` once the name and video are final. The "Placeholder" notes on the site then disappear.
 
 The three on the homepage are listed in `featured`, near the bottom of the same file. The first is the largest.
 
-The galleries (Templates and the occasion pages) are in `components/templates/`, and their columns and spaces are under "gallery" in `components/pages.css`. A template without a video shows a flat colour (`colours.ts`) and a small drawing for its occasion (`Drawing.tsx`).
+The galleries (Templates and the occasion pages) are in `components/templates/`, and their columns and spaces are under "gallery" in `components/pages.css`. A template without a video shows a flat colour (`colours.ts`) and a small drawing for its occasion (`Drawing.tsx`). "One event" and "All events in one video" are two views of the Templates page: `/templates` and `/templates?events=all`.
 The homepage's own two videos are in `content/videos.ts`.
 
 ## Change what Create asks for
 
-- `content/fields.ts`: the questions for each occasion, with their examples and character limits.
+- `content/fields.ts`: the questions that are asked once (names, families, note), and the ones that are asked for each event, with their examples and character limits.
+- `content/events.ts`: the four events with their names in English, Hindi and Marathi, and the suggestions for an event with its own name. Set `hi` and `mr` to `true` in `eventNamesChecked` once a native reader has checked them.
 - `content/invitation.ts`: the fixed words on the preview card, in English, Hindi and Marathi.
 - `content/occasions.ts`: the introduction on each occasion's page.
 
@@ -28,13 +30,21 @@ What people type is kept in their browser tab only (`components/create/draft.ts`
 
 ## Change the Details step, the names and the photos
 
-- `content/chapters.ts`: the chapters, with their titles and friendly lines for each occasion.
+- `content/chapters.ts`: the chapters, with their titles and friendly lines.
 - `content/fields.ts`: the questions in them.
 - `content/notes.ts`: the three suggested notes for each occasion and language. Set `hi` and `mr` to `true` in `notesChecked` once a native reader has checked them, and the yellow mark goes away.
-- `components/create/portraits/`: the first chapter, where names and photos are one scene. `Couple.tsx` is for two people, `Lone.tsx` for birthdays, new homes and parties, `Portrait.tsx` is one frame with its editor, and `portraits.css` is how it all looks.
+- `components/create/portraits/`: the first chapter, where names and photos are one scene. `Couple.tsx` is for two people, or for one (a haldi can be for one of them), `Portrait.tsx` is one frame with its editor, and `portraits.css` is how it all looks.
 - `content/templates.ts`, `photos`: how a template uses the customer's photos. `["each", "one"]` starts with two portraits and offers one photo together, `["one"]` is one photo, and `[]` is a design with names only. **To confirm:** the settings are examples for now.
 - `components/create/photos/`: the shape of each frame (`frames.ts`), the figures in the empty ones (`figures.tsx`), reading a photo (`read.ts`, and `heic.ts` for iPhone photos), finding the face in it (`face.ts`), and keeping it on the device for 24 hours (`store.ts`). Photos are never uploaded.
+- `components/create/events/`: the second chapter, "Your events": the four pictures to choose from (`Tiles.tsx`), and a card for each event (`EventCard.tsx`). `events.css` is how it looks.
+- `components/create/story/`: the preview when there are several events: the opening, a scene for each event, and the closing. Its pictures are in `public/event-scenes/`, cut from the homepage artwork.
 - `components/create/details.css`: how the other chapters look.
+
+The events are kept as a list, in the order in which they are held. Each has `id`, `type` (haldi, engagement, wedding, reception or other), `name` (only for its own name), `date` (2027-02-18), `time` (18:30, or empty), `venue` and `city`. The type `Event` in `content/events.ts` is what a video system will read later.
+
+## The occasions
+
+`content/occasions.ts` holds the four occasions, the "Coming soon" wording (`soon`), and the old addresses that now lead to `/occasions` (`gone`, used in `next.config.ts`). The scenes of the folding invitation are in `components/home/occasions/scenes.tsx`. The earlier occasions are saved in git, for example in commit 2ae2caa.
 
 ## Change how the hero moves
 

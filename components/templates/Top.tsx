@@ -12,7 +12,15 @@ const usual = {
       All <em>templates</em>
     </>
   ),
-  line: "Find a design for your occasion, then make it yours with your names, date and venue.",
+  line: "Find a design for your event, then make it yours with your names, date and venue.",
+};
+const together = {
+  title: (
+    <>
+      All your events, <em>one video</em>
+    </>
+  ),
+  line: "The haldi, the engagement, the wedding and the reception, in one invitation. Your guests get a single video.",
 };
 const begin = {
   title: (
@@ -20,7 +28,7 @@ const begin = {
       Choose a design <em>to begin</em>
     </>
   ),
-  line: "Pick the one you like. Your names, date and venue come next.",
+  line: "Pick the one you like. Your names and events come next.",
 };
 const change = {
   title: (
@@ -34,8 +42,8 @@ const change = {
 const headings: Record<string, typeof usual> = { begin, change, again: { ...begin, line: "We could not find the template in that link. Please choose one here." } };
 
 /** The heading of the Templates page. `to` is the part of the address that says why someone came. */
-export const Top = ({ to }: { to: string | null }) => {
-  const { title, line } = headings[to ?? ""] ?? usual;
+export const Top = ({ to, several }: { to: string | null; several?: boolean }) => {
+  const { title, line } = headings[to ?? ""] ?? (several ? together : usual);
   return (
     <div className="top top-all">
       <div>

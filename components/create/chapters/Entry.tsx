@@ -1,16 +1,16 @@
 "use client";
 
 import { type ReactNode, useId, useState } from "react";
-import type { Field, FieldId } from "@/content/fields";
+import type { Field } from "@/content/fields";
 import type { Details } from "@/content/invitation";
 import { type Language, languageOf } from "@/content/languages";
-import { lengthOf, problemWith, saveDetail } from "../draft";
+import { lengthOf, problemWith } from "../draft";
 
 /** What every question needs to know. `tried` is on once the customer has pressed "Continue", so empty fields may be pointed out. */
 export type Asked = { details: Details; language: Language; tried: boolean };
 
 /** A label, the field, and what is wrong with it. The highlight on the invitation finds the field by `data-field`. */
-export function Around({ f, id, problem, count, children }: { f: Field; id: string; problem: string; count?: string; children: ReactNode }) {
+export function Around({ f, id, problem, count, children }: { f: Field<string>; id: string; problem: string; count?: string; children: ReactNode }) {
   return (
     <div className="entry" data-field={f.id} data-kind={f.kind} data-problem={problem ? "" : undefined}>
       <label htmlFor={id}>
@@ -37,18 +37,17 @@ export function Around({ f, id, problem, count, children }: { f: Field; id: stri
   );
 }
 
-/** A question that is answered in words, or with a number. */
-export function Entry({ f, details, language, tried }: Asked & { f: Field }) {
+/** A question that is answered in words. */
+export function Entry({ f, value, language, tried, onSave }: Pick<Asked, "language" | "tried"> & { f: Field<string>; value: string; onSave: (value: string) => void }) {
   const id = useId();
   /** The customer has been here, so a mistake may be pointed out. An empty field only after "Continue". */
   const [left, setLeft] = useState(false);
-  const value = details[f.id] ?? "";
   const wrong = problemWith(f, value);
   const problem = tried || (left && value.trim()) ? wrong : "";
   const { code } = languageOf(language);
   const shared = {
     id,
-    name: f.id as FieldId,
+    name: f.id,
     value,
     lang: code,
     placeholder: f.example?.[code],
@@ -56,23 +55,11 @@ export function Entry({ f, details, language, tried }: Asked & { f: Field }) {
     "aria-invalid": !!problem,
     "aria-describedby": problem ? `${id}-problem` : undefined,
     onBlur: () => setLeft(true),
-    onChange: (e: { target: { value: string } }) => saveDetail(f.id, e.target.value),
+    onChange: (e: { target: { value: string } }) => onSave(e.target.value),
   };
   return (
     <Around f={f} id={id} problem={problem} count={f.kind === "long" ? `${lengthOf(value.trim())} of ${f.max}` : undefined}>
-      {f.kind === "long" ? (
-        <textarea {...shared} rows={2} className="fill" />
-      ) : (
-        <input
-          {...shared}
-          type="text"
-          className="fill"
-          inputMode={f.kind === "number" ? "numeric" : undefined}
-          autoCapitalize={f.kind === "text" ? "words" : undefined}
-          spellCheck={false}
-          enterKeyHint="next"
-        />
-      )}
+      {f.kind === "long" ? <textarea {...shared} rows={2} className="fill" /> : <input {...shared} type="text" className="fill" autoCapitalize="words" spellCheck={false} enterKeyHint="next" />}
     </Around>
   );
 }

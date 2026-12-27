@@ -1,47 +1,57 @@
-import type { ChapterId } from "@/content/chapters";
-import { chaptersFor } from "@/content/chapters";
-import { and, writeInvitation } from "@/content/invitation";
+import type { FieldId } from "@/content/fields";
+import { inOrder } from "@/content/events";
+import { and, writeEvent, writeInvitation } from "@/content/invitation";
 import { type Language, languageOf } from "@/content/languages";
 import type { Template } from "@/content/templates";
-import { type Draft, photosIn } from "./draft";
+import { callEvent, type Draft, fieldsOf, orderOf, photosIn } from "./draft";
 import { Strip } from "./photos/Faces";
-import type { Go } from "./steps";
+import type { Go, Spot } from "./steps";
 
-/** The customer's words the way guests will read them, in large type, beside the card. */
+/** The customer's words the way guests will read them, in large type, beside the sample. Each event has its own part. */
 export function PreviewStep({ template, draft, language, go }: { template: Template; draft: Draft; language: Language; go: Go }) {
   const { code, name } = languageOf(language);
-  const w = writeInvitation(template, draft.details, code, draft.turned);
-  const photos = photosIn(template, draft).length > 0;
-  const parts: Record<ChapterId, string[]> = {
-    names: [w.names.map((n) => n.text).join(` ${and[code]} `), w.sub, ...(!w.by ? [] : w.by.lines.length > 1 ? w.by.lines.map((l) => l.text) : [`${w.by.label}: ${w.by.lines[0].text}`])],
-    day: [w.date, w.time],
-    place: [w.venue, w.place],
-    note: [w.note],
-  };
-  const chapters = chaptersFor(template.occasion).filter((c) => parts[c.id].some(Boolean));
+  const w = writeInvitation(fieldsOf(template, draft), draft.details, code, draft.turned);
+  const by = !w.by ? [] : w.by.lines.length > 1 ? w.by.lines.map((l) => l.text) : [`${w.by.label}: ${w.by.lines[0].text}`];
+  const parts: { key: string; name: string; /** For screen readers, if it says more. */ of?: string; lines: string[]; edit: Spot; photos?: boolean }[] = [
+    { key: "names", name: "Names", lines: [w.names.map((n) => n.text).join(` ${and[code]} `), ...by], edit: orderOf(template, draft)[0] as FieldId, photos: photosIn(template, draft).length > 0 },
+    ...inOrder(draft.events).map((event, i, all) => {
+      const e = writeEvent(event, code);
+      // The name stands in the text itself, in the language of the invitation
+      return {
+        key: event.id,
+        name: all.length > 1 ? `Event ${i + 1}` : "Event",
+        of: callEvent(event),
+        lines: [e.name, [e.date, e.time].filter(Boolean).join(", "), e.venue, e.city],
+        edit: { event: event.id },
+      };
+    }),
+    { key: "note", name: "Note", lines: [w.note], edit: "note" as const },
+  ];
   return (
     <>
       <h1 className="display" tabIndex={-1}>
         Read it <em>once more</em>
       </h1>
-      <p className="lead">These are your details in {name}, as your guests will read them. Check every spelling, the day and the time.</p>
+      <p className="lead">These are your details in {name}, as your guests will read them. Check every spelling, every day and every time.</p>
       <dl className="aloud">
-        {chapters.map((c) => (
-          <div key={c.id}>
-            <dt>{c.short}</dt>
-            <dd lang={code}>
-              {c.id === "names" && photos && <Strip template={template} draft={draft} />}
-              {parts[c.id].filter(Boolean).map((line, i) => (
-                <p key={i}>{line}</p>
-              ))}
-            </dd>
-            <dd>
-              <button type="button" className="text-link" onClick={() => go("details", template.fields.find((f) => f.group === c.id)!.id)}>
-                Edit<span className="sr-only"> {c.short.toLowerCase()}</span>
-              </button>
-            </dd>
-          </div>
-        ))}
+        {parts
+          .filter((p) => p.lines.some(Boolean))
+          .map((p) => (
+            <div key={p.key}>
+              <dt>{p.name}</dt>
+              <dd lang={code}>
+                {p.photos && <Strip template={template} draft={draft} />}
+                {p.lines.filter(Boolean).map((line, i) => (
+                  <p key={i}>{line}</p>
+                ))}
+              </dd>
+              <dd>
+                <button type="button" className="text-link" onClick={() => go("details", p.edit)}>
+                  Edit<span className="sr-only"> {p.of ?? p.name}</span>
+                </button>
+              </dd>
+            </div>
+          ))}
       </dl>
     </>
   );
