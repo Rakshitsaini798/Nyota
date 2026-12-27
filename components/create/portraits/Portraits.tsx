@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { Seat } from "@/content/photos";
 import type { Template } from "@/content/templates";
+import { bringIn } from "../chapters/bringIn";
 import type { Asked } from "../chapters/Entry";
 import { aloneIn, type Draft, mayBeAlone, photosIn, saveDraft, seatsOf, wayOf } from "../draft";
 import { formOf, looksSoft } from "../photos/frames";
 import { PHOTO_TYPES } from "../photos/read";
 import { usePhotos } from "../photos/usePhotos";
+import { PHONE, useMedia } from "../useMedia";
 import { Couple, Inviter } from "./Couple";
 import type { FrameWork } from "./Portrait";
 
@@ -28,6 +30,8 @@ export function Portraits({ template, draft, on, lost, skip, ...asked }: Props) 
   const alone = aloneIn(template, draft);
   const photos = photosIn(template, draft);
   const work = usePhotos(template);
+  // On a phone the names come first, unless the question is whose portrait it is
+  const below = useMedia(PHONE) && !alone;
 
   const [adjusting, adjust] = useState<Seat | null>(null);
   // The chapter always opens with the scene as it is
@@ -104,16 +108,22 @@ export function Portraits({ template, draft, on, lost, skip, ...asked }: Props) 
   };
   const shared = { template, draft, work: frames, ...asked };
 
+  // Why a photo was not taken has to be seen, wherever the page stands
+  const saying = useRef<HTMLDivElement>(null);
+  const refused = work.said.join();
+  useEffect(() => {
+    if (refused) bringIn(saying.current!);
+  }, [refused]);
+
   const soft = way ? photos.filter(({ photo }) => looksSoft(formOf(way), photo)) : [];
   const single = way === "each" && !alone && photos.length === 1 && adjusting === null;
   return (
     <div className="portraits" data-over={over ? "" : undefined}>
       <input ref={files} type="file" accept={PHOTO_TYPES} multiple hidden onChange={chosen} />
       <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={chosen} />
-      <Inviter template={template} draft={draft} />
+      {!below && <Inviter template={template} draft={draft} />}
       <Couple {...shared} />
-
-      <div role="status" className="portraits-said">
+      <div ref={saying} role="status" className="portraits-said">
         {lost && !photos.length && way && <p>The photos you added earlier are gone. They are kept on this device for up to 24 hours, so please add them again.</p>}
         {work.said.map((text) => (
           <p key={text} className="problem">
@@ -128,6 +138,7 @@ export function Portraits({ template, draft, on, lost, skip, ...asked }: Props) 
         )}
         {single && !work.opening.length && <p>With one portrait, the invitation shows only that one. Add the other, or use one photo of you both.</p>}
       </div>
+      {below && <Inviter template={template} draft={draft} />}
 
       {(way || mayBeAlone(template, draft)) && (
         <div className="portraits-ways">

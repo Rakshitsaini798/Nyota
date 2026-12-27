@@ -147,13 +147,22 @@
   .chapter[data-chapter="names"] .row-said { justify-content: start; }
   .portraits { --face: min((100cqw - 74px) / 2, 210px); }
   .portraits-skip { display: inline; }
-  .inviter { font-size: 15.5px; }
-  .inviter label { min-height: 44px; padding-inline: 5px; font-size: 15px; }
+  .inviter label { min-height: 44px; padding-inline: 5px; }
+  .duo ~ .inviter { margin-top: 26px; }
+  .inviter label::before { inset-block: -2px; }
+  .whom-now { min-height: 44px; }
+  .whom-now::before { inset: -6px 0 -2px; }
+  .inviter { row-gap: 16px; }
+  .swap-two::before { inset-block: -14px -12px; }
+  .extra, .niche-menu button, .whom-words button { min-height: 48px; }
+  .extra, .swap-two, .portraits-said, .portraits-tip, .whom-words button, .whom-words small { font-size: 16px; }
+  .portraits-ways { display: grid; justify-items: center; gap: 26px; margin-top: 28px; }
+  .portraits-tip { margin-top: 26px; }
   @container (width < 420px) {
     /* So that both families break in the same way */
     .inviter label:not(:last-child) span { max-width: 4.6em; }
   }
-  .duo { margin-top: 22px; }
+  .duo { margin-top: 18px; }
   .duo-and { width: 36px; }
   .duo-and i { font-size: 50px; }
   .duo-and i:lang(hi) { font-size: 24px; }
@@ -167,7 +176,7 @@
   .duo[data-way="none"] .scribe[data-kind="name"] .scribe-box { --most: 46; --least: 34; }
   .scribe-box { --most: 28; --least: 21; --size: 28px; --tall: 52px; --side: 2px; }
   .scribe[data-kind="line"] .scribe-box { --most: 17; --least: 16; --size: 17px; }
-  .niche-pill { min-height: 32px; padding: 4px 13px; font-size: 14.5px; }
+  .niche-pill { min-height: 34px; padding: 4px 13px; font-size: 16px; }
   /* The menu of a narrow frame is as wide as its words */
   .sitter .niche-menu { width: 142px; }
   .sitter:last-child .whom-words { right: 0; left: auto; translate: 0; }

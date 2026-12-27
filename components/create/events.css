@@ -104,7 +104,9 @@
   .event-said .event-where { display: block; }
 }
 @media (width < 700px) {
-  .chapter[data-chapter="events"] .chapter-page { margin: 26px 0 24px; }
+  .events-room, .advice, .same, .fits small, .agenda-more button, .event-acts, .really .btn, .fits .btn { font-size: 16px; }
+  .same, .really .btn, .fits .btn { min-height: 48px; }
+  .chapter[data-chapter="events"] .chapter-page { margin: 14px 0 24px; }
   .chapter[data-chapter="events"] .chapter-page > h2 { font-size: 34px; }
   .tiles { grid-template-columns: 1fr 1fr; gap: 12px; }
   .tile-pic { aspect-ratio: 1 / 0.76; }

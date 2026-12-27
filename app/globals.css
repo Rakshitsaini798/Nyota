@@ -43,6 +43,7 @@
     }
   }
   html {
+    color-scheme: only light;
     /* The header stays at the top, so anything scrolled to stops below it */
     scroll-padding-top: calc(var(--head) + 20px);
     scrollbar-gutter: stable;
@@ -62,6 +63,8 @@
     --space-meet: 106px;
     --space-head: 62px;
     overflow-x: clip;
+    /* A phone on its side: clear of the camera */
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -81,6 +84,10 @@
   }
   button:not(:disabled) {
     cursor: pointer;
+  }
+  /* A tap answers at once: the browser does not wait to see whether it was a double one */
+  :is(a, button, label, summary, input, select, textarea) {
+    touch-action: manipulation;
   }
   @media (width < 1000px) {
     body {
@@ -285,7 +292,7 @@
 .lost .btn { min-height: 54px; padding-inline: 28px; font-size: 16px; }
 .lost .art { width: 100%; max-width: 400px; justify-self: end; rotate: 4deg; }
 
-.footer { padding: var(--space-out) max(20px, calc(50% - 45.6 * max(var(--k), 0.8vw))) 26px; background: var(--color-ink); color: #fff; font-size: 16px; }
+.footer { padding: var(--space-out) max(20px, calc(50% - 45.6 * max(var(--k), 0.8vw))) calc(26px + env(safe-area-inset-bottom, 0px)); background: var(--color-ink); color: #fff; font-size: 16px; }
 .footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 36px 48px; }
 /* Any logo image turns white here, so the picture can still be swapped in content/brand.ts */
 .footer .logo-bird { filter: brightness(0) invert(1); }
@@ -303,6 +310,10 @@
 @media (width < 700px) {
   .footer-top { flex-direction: column; }
   .footer nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .footer a { min-width: 48px; min-height: 48px; }
+  .footer-top { gap: 26px; }
+  .footer-end { align-items: center; margin-top: 20px; padding-top: 12px; font-size: 16px; }
+  .footer-end ul { gap: 14px; margin-block: 0; }
 }
 @media (width < 1000px) {
   .lost { padding-inline: 40px; }

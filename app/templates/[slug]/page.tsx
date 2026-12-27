@@ -74,9 +74,9 @@ export default async function Page({ params }: Props) {
                   `Up to ${t.events} in one video, each with its own scene: haldi, engagement, wedding, reception, or one of your own`
                 ) : (
                   <>
-                    One, made for {t.occasion === "haldi" ? "a haldi" : madeFor(t).toLowerCase()}.{" "}
-                    <Link href={allEvents} className="text-link">
-                      Designs for more than one
+                    One, made for {t.occasion === "haldi" ? "a haldi" : madeFor(t).toLowerCase()}
+                    <Link href={allEvents} className="text-link film-more">
+                      Have more events? See designs for all of them
                     </Link>
                   </>
                 )}

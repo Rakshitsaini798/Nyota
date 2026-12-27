@@ -45,41 +45,61 @@ export function DetailsStep({ template, draft, language, chapters, cards, fresh,
 
   return (
     <>
-      <h1 className="display" tabIndex={-1}>
+      {/* A phone shows one task at a time. There the chapter has the heading */}
+      <h1 className={phone && open ? "sr-only" : "display"} tabIndex={-1}>
         Make it <em>yours</em>
       </h1>
-      <div className="design">
-        <Reel key={template.slug} template={template} kind="thumb" />
-        <p>
-          <strong className="display">{template.name}</strong>
-          <Link href={changeFor(draft.events.length)} className="text-link">
-            Change design
-          </Link>
-        </p>
-      </div>
-      <fieldset className="tongues">
-        <legend>Written in</legend>
-        <div>
-          {languages.map((l) => (
-            <label key={l.slug}>
-              <input type="radio" name="language" value={l.slug} checked={l.slug === language} disabled={!template.languages.includes(l.slug)} onChange={() => saveDraft({ language: l.slug })} />
-              <span lang={l.code}>{l.own}</span>
-              {l.own !== l.name && <span className="sr-only"> ({l.name})</span>}
-            </label>
+      {phone && open && (
+        <ol className="marks" role="list" aria-label="Your details">
+          {list.map((c) => (
+            <li key={c.id}>
+              <button type="button" aria-current={c === open ? "step" : undefined} data-done={c.done ? "" : undefined} data-wrong={tried && c.wrong ? "" : undefined} onClick={() => turnTo(c.id)}>
+                <span data-fresh={fresh === c.id ? "" : undefined}>
+                  {c.short}
+                  {c.done && c !== open && <Tick />}
+                </span>
+                {c.done && <span className="sr-only">, finished</span>}
+              </button>
+            </li>
           ))}
-        </div>
-        {template.languages.length < languages.length && (
-          <p>
-            This template is not made in{" "}
-            {languages
-              .filter((l) => !template.languages.includes(l.slug))
-              .map((l) => l.name)
-              .join(" or ")}
-            .
-          </p>
-        )}
-        {language !== "english" && <p>Names and places appear just as you type them, so write them in {languageOf(language).name} if you like.</p>}
-      </fieldset>
+        </ol>
+      )}
+      {(!phone || !open || open.id === "names") && (
+        <>
+          <div className="design">
+            <Reel key={template.slug} template={template} kind="thumb" />
+            <p>
+              <strong className="display">{template.name}</strong>
+              <Link href={changeFor(draft.events.length)} className="text-link">
+                Change design
+              </Link>
+            </p>
+          </div>
+          <fieldset className="tongues">
+            <legend>Written in</legend>
+            <div>
+              {languages.map((l) => (
+                <label key={l.slug}>
+                  <input type="radio" name="language" value={l.slug} checked={l.slug === language} disabled={!template.languages.includes(l.slug)} onChange={() => saveDraft({ language: l.slug })} />
+                  <span lang={l.code}>{l.own}</span>
+                  {l.own !== l.name && <span className="sr-only"> ({l.name})</span>}
+                </label>
+              ))}
+            </div>
+            {template.languages.length < languages.length && (
+              <p>
+                This template is not made in{" "}
+                {languages
+                  .filter((l) => !template.languages.includes(l.slug))
+                  .map((l) => l.name)
+                  .join(" or ")}
+                .
+              </p>
+            )}
+            {language !== "english" && <p>Names and places appear just as you type them, so write them in {languageOf(language).name} if you like.</p>}
+          </fieldset>
+        </>
+      )}
       {removed && (
         <p role="status" className="told">
           Everything you added has been removed from this device.
@@ -112,21 +132,6 @@ export function DetailsStep({ template, draft, language, chapters, cards, fresh,
           else next.go();
         }}
       >
-        {phone && open && (
-          <ol className="marks" role="list">
-            {list.map((c) => (
-              <li key={c.id}>
-                <button type="button" aria-current={c === open ? "step" : undefined} data-done={c.done ? "" : undefined} data-wrong={tried && c.wrong ? "" : undefined} onClick={() => turnTo(c.id)}>
-                  <span data-fresh={fresh === c.id ? "" : undefined}>
-                    {c.short}
-                    {c.done && c !== open && <Tick />}
-                  </span>
-                  {c.done && <span className="sr-only">, finished</span>}
-                </button>
-              </li>
-            ))}
-          </ol>
-        )}
         <div ref={box} className="chapters" data-one={open ? "" : undefined}>
           {list.map((c) => (
             <Chapter

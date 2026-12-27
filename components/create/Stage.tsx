@@ -10,8 +10,8 @@ import { isStory } from "./story/scenes";
 import { Story } from "./story/Story";
 
 export type View = "video" | "card";
-/** What the one button of a step does. `quiet` while another button on the page comes first, and `short` is its name in the bar at the bottom. */
-export type Next = { label: string; go: () => void; quiet?: boolean; short?: string } | null;
+/** What the one button of a step does. `quiet` while another button on the page comes first. */
+export type Next = { label: string; go: () => void; quiet?: boolean } | null;
 
 export type StageProps = {
   template: Template;

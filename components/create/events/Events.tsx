@@ -95,7 +95,9 @@ export function Events({ template, draft, language, tried, shown, cards, aim: ai
             ? "Please choose at least one event."
             : template.events === 1
               ? `${template.name} is made for one event. Choose more, and we will show you designs that fit them all.`
-              : `${template.name} has room for up to ${template.events} events in one video.`}
+              : events.length === 1
+                ? "You can add more events to the same video."
+                : `${template.name} has room for up to ${template.events} events in one video.`}
         </p>
       )}
       <ol ref={list} className="agenda" role="list" data-empty={events.length ? undefined : ""}>

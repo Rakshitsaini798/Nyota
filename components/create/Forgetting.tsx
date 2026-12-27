@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { bringIn } from "./chapters/bringIn";
 import { clearDraft } from "./draft";
 import { forgetAllPhotos } from "./photos/store";
 
@@ -9,9 +10,12 @@ export function Forgetting({ onRemoved }: { onRemoved: () => void }) {
   const [asking, setAsking] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const was = useRef(asking);
-  // The focus goes with the question, and back again
+  // The focus goes with the question, and back again. All of the question is seen, also above the bar of a phone
   useEffect(() => {
-    if (was.current !== asking) box.current?.querySelector<HTMLElement>("p, button")?.focus();
+    if (was.current !== asking) {
+      box.current?.querySelector<HTMLElement>("p, button")?.focus({ preventScroll: true });
+      if (asking) bringIn(box.current!);
+    }
     was.current = asking;
   }, [asking]);
   return (

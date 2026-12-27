@@ -2,15 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { moveTo } from "@/components/useOver";
 import { languageOf } from "@/content/languages";
 import { templateOf } from "@/content/templates";
-import { bringIn } from "./chapters/bringIn";
-import { useChapters } from "./chapters/useChapters";
+import { eventBegun } from "@/content/events";
+import { bringIn, bringUp } from "./chapters/bringIn";
+import { type Chapters, useChapters } from "./chapters/useChapters";
 import type { Aim } from "./chapters/useUnfold";
 import { DetailsStep } from "./DetailsStep";
 import { Dock } from "./Dock";
 import { callEvent, languageFor, overBy, photosIn, problemsIn, problemsOf, problemWith, saveDraft, sortEvents, takeDesign, useDraftRead } from "./draft";
-import { useEvents } from "./events/useEvents";
+import { type Cards, useEvents } from "./events/useEvents";
 import { GoOn } from "./GoOn";
 import { Peek } from "./Peek";
 import { useKeeping } from "./photos/useKeeping";
@@ -22,6 +24,7 @@ import { addressOf, choosing, type Go, type Spot, type Step } from "./steps";
 import { isStory } from "./story/scenes";
 import { useKeyboard } from "./useKeyboard";
 import { PHONE, TOUCH, useMedia } from "./useMedia";
+import { useTurns } from "./useTurns";
 import { Wait } from "./Wait";
 import { useWhere } from "./where";
 
@@ -52,7 +55,7 @@ function Studio() {
       const chapter = field === "photos" || field === "from" ? "names" : template.fields.find((f) => f.id === field)?.group;
       if (chapter) saveDraft({ open: chapter });
     }
-    history.pushState(null, "", addressOf(template.slug, next));
+    moveTo(addressOf(template.slug, next));
   };
 
   // An address for a step that cannot be shown yet becomes the address of the one that is
@@ -71,6 +74,8 @@ function Studio() {
   useEffect(() => {
     if (shown.current === screen) return;
     shown.current = screen;
+    // Every step after the first one fades in (Wait.tsx)
+    document.documentElement.removeAttribute("data-waited");
     scrollTo({ top: 0, behavior: "instant" });
     const spot = jump.current;
     jump.current = null;
@@ -106,10 +111,24 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
   useKeyboard();
 
   /** The customer has pressed "Continue to preview", so every empty field may now be pointed out. */
-  const [tried, setTried] = useState(false);
+  const [asked, setAsked] = useState(false);
+  /** "Next" was pressed before any event was chosen. The first event chosen answers it, and nothing of it is marked as missing yet. */
+  const [noEvent, setNoEvent] = useState(false);
+  const tried = asked || (noEvent && !draft.events.length);
   const wrong = step === "details" && tried ? problemsIn(template, draft) : 0;
 
-  const chapters = useChapters(template, draft);
+  /** What gets the focus when the next chapter opens. */
+  const aim = useRef<Aim>(null);
+  /** The event whose card the customer has been led to. A card that opens under the pictures may still be out of sight on a phone. */
+  const [met, setMet] = useState("");
+  // On phones the back button turns back through the chapters and the events
+  const { turn, leaving } = useTurns(phone, { open: draft.open, card: draft.card }, (card) => {
+    aim.current = { next: true };
+    setMet(card);
+  });
+
+  const { turnTo, ...read } = useChapters(template, draft);
+  const chapters: Chapters = { ...read, turnTo: (id) => turn(() => turnTo(id)) };
   const { list, open, after } = chapters;
   // The first chapter opens by itself, and stays open when nothing is missing in it any more
   const stay = step === "details" && draft.open !== "none" && draft.open !== open?.id ? open?.id : undefined;
@@ -117,7 +136,15 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
     if (stay) saveDraft({ open: stay });
   }, [stay]);
   // And so does the card of an event
-  const cards = useEvents(draft);
+  const { turnTo: openCard, ...rest } = useEvents(draft);
+  const cards: Cards = {
+    ...rest,
+    turnTo: (id) => {
+      setMet(id ?? "");
+      if (id) turn(() => openCard(id));
+      else openCard(id);
+    },
+  };
   const eventsOpen = step === "details" && open?.id === "events";
   const keep = eventsOpen && draft.card !== "none" && draft.card !== cards.open?.id ? cards.open?.id : undefined;
   useEffect(() => {
@@ -125,16 +152,16 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
   }, [keep]);
   /** The chapter that "Next" has just finished. */
   const [fresh, setFresh] = useState<string | null>(null);
-  /** What gets the focus when the next chapter opens. */
-  const aim = useRef<Aim>(null);
   /** The field the customer is in, and the person it belongs to. */
   const [at, setAt] = useState<string[]>([]);
 
   const finish = () => {
-    setTried(true);
+    setAsked(true);
     sortEvents();
     const chapter = list.find((c) => c.wrong);
     if (!chapter) {
+      // "Back" from the preview leads to the chapter that was open
+      leaving();
       saveDraft({ open: "none", card: "", seen: list.map((c) => c.id) });
       return go("preview");
     }
@@ -162,7 +189,17 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
     field?.focus({ preventScroll: true });
     if (field) bringIn(field.closest(".fits, .entry, .scribe, .tiles") ?? field);
   };
+  /** On a phone: the card that has just been chosen comes first, before "Next" leads past it. */
+  const first = phone && eventsOpen && cards.open && !eventBegun(cards.open) && met !== cards.open.id ? cards.open : undefined;
   const onward = () => {
+    if (first) {
+      setMet(first.id);
+      return bringUp(first.id);
+    }
+    if (phone && eventsOpen && !draft.events.length) {
+      setNoEvent(true);
+      return void requestAnimationFrame(() => bringIn(document.querySelector(".events-room")!));
+    }
     aim.current = { next: true };
     // From one event to the next, and after the last one to the next chapter
     if (eventsOpen && cards.after) return cards.turnTo(cards.after.id);
@@ -194,12 +231,14 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
   const next: Next =
     step === "details" ? { label: "Continue to preview", go: finish, quiet: !chapters.done && !phone } : step === "preview" ? { label: "Continue to review", go: () => go("review") } : null;
   const stage: StageProps = { template, step, draft, language, view, setView: (v) => setPicked({ step, view: v }), next, wrong, lit, posing, scene, setScene };
-  // On phones the bar turns the chapters, and goes on after the last one
-  const turn: Next = phone && step === "details" && open && (after || (eventsOpen && cards.after)) ? { label: "Next", short: "Next", go: onward } : next;
+  // On phones the bar turns the chapters and the events, says which one is next, and goes on after the last one
+  const following = step === "details" && open ? (first ? callEvent(first) : eventsOpen && cards.after ? callEvent(cards.after) : after?.short) : undefined;
+  const way: Next = phone && following ? { label: `Next: ${following}`, go: onward } : next;
 
   const [removed, setRemoved] = useState(0);
   const forgotten = () => {
-    setTried(false);
+    setAsked(false);
+    setNoEvent(false);
     setFresh(null);
     setAt([]);
     setRemoved(removed + 1);
@@ -230,11 +269,13 @@ function Filling({ box, template, step, draft, go, lost }: Pick<StageProps, "tem
       </div>
       <Dock
         template={template}
-        name={step === "details" ? (isStory(template, draft) ? "Your story" : "Your card") : template.name}
+        step={step}
+        name={phone ? "Preview" : step === "details" ? (isStory(template, draft) ? "Your story" : "Your card") : template.name}
         story={isStory(template, draft)}
-        note={wrong > 0 ? `${wrong} to check` : step === "details" ? "Tap to preview" : `In ${languageOf(language).name}`}
+        note={wrong > 0 ? `${wrong} to check` : phone ? "" : step === "details" ? "Tap to preview" : `In ${languageOf(language).name}`}
         onLook={() => setPeek(true)}
-        next={turn}
+        next={way}
+        long={phone && (!!following || step !== "details")}
       />
       <Peek {...stage} open={peek} onClose={() => setPeek(false)} />
     </>

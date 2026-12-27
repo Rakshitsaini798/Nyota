@@ -54,7 +54,6 @@ const Garlands = () => (
 export function Hero() {
   return (
     <section className="hero">
-      <i className="h-disc" />
       <div className="h-words">
         <h1 className="display h-title">
           <span>Your invitation,</span> <em>made into a film</em>
@@ -68,78 +67,83 @@ export function Hero() {
             </Link>
           </OwnButton>
           <Link href="/templates" className="link">
-            Browse templates
+            <b>
+              Browse<span> templates</span>
+            </b>
           </Link>
         </div>
       </div>
-      <div className="h-paper">
-        <div aria-hidden="true" className="h-l h-card">
-          <Art box="0 0 230 420">
-            <path d="M3 3H227V417H3Z" fill={c.paper} {...pen} strokeWidth="1.6" />
-            <path d="M13 13H217V407H13Z" fill="none" stroke={c.gold} strokeWidth="2.6" />
-            <path d="M19 19H211V401H19Z" fill="none" stroke={c.deep} strokeWidth="1" />
-            <path d="M115 28C107 34 107 42 115 50C123 42 123 34 115 28ZM86 40H102M128 40H144" fill={c.deep} stroke={c.deep} strokeWidth="1.4" />
-          </Art>
-        </div>
-        {/* The two doors stand apart from the card: closed, they lie over everything printed on it */}
-        {["l", "r"].map((s) => (
-          <div key={s} aria-hidden="true" className={`h-l h-card h-door-${s}`}>
-            <span className={`h-flap h-flap-${s}`}>
-              <Art box="0 0 115 420">
-                <path d="M2 2H113V418H2Z" fill={c.deep} {...pen} strokeWidth="1.6" />
-                <path d="M11 11H113V409H11Z" fill="none" stroke={c.gold} strokeWidth="2.6" />
-                <path d="M113 128A82 82 0 0 0 113 292" fill={c.wine} stroke={c.gold} strokeWidth="2.6" />
-                {[60, 360].map((y) => (
-                  <path key={y} d={`M56 ${y - 20}Q70 ${y} 56 ${y + 20}Q42 ${y} 56 ${y - 20}ZM36 ${y}Q56 ${y - 14} 76 ${y}Q56 ${y + 14} 36 ${y}Z`} fill={c.gold} />
-                ))}
-              </Art>
-            </span>
+      <div className="h-scene">
+        <i className="h-disc" />
+        <div className="h-paper">
+          <div aria-hidden="true" className="h-l h-card">
+            <Art box="0 0 230 420">
+              <path d="M3 3H227V417H3Z" fill={c.paper} {...pen} strokeWidth="1.6" />
+              <path d="M13 13H217V407H13Z" fill="none" stroke={c.gold} strokeWidth="2.6" />
+              <path d="M19 19H211V401H19Z" fill="none" stroke={c.deep} strokeWidth="1" />
+              <path d="M115 28C107 34 107 42 115 50C123 42 123 34 115 28ZM86 40H102M128 40H144" fill={c.deep} stroke={c.deep} strokeWidth="1.4" />
+            </Art>
           </div>
-        ))}
-        <div aria-hidden="true" className="h-l h-arch">
-          <Arch />
-          <Art box="0 0 440 600" className="h-flower">
-            <Flower />
-          </Art>
-        </div>
-        <div aria-hidden="true" className="h-l h-garland">
-          <Garlands />
-        </div>
-        <div aria-hidden="true" className="h-l h-couple">
-          <Art box="0 -30 370 534">
-            <Bride />
-            <g transform="translate(170 0)">
-              <Groom feather={false} />
-            </g>
-          </Art>
-          <Art box="0 -30 370 534" className="h-feather">
-            <g transform="translate(170 0)">
-              <Feather />
-            </g>
-          </Art>
-        </div>
-        <p className="h-l h-names display">
-          {sample.names[0]} <i>&</i> {sample.names[1]}
-        </p>
-        <p className="h-l h-date">{`${sample.day}, ${sample.date}`}</p>
-        <p className="h-l h-venue">{`${sample.venue}, ${sample.city}`}</p>
-        <p className="h-l h-label">Sample details</p>
-      </div>
-      <div className="h-film">
-        <div className="h-l h-frame">
-          <div className="h-float">
-            <div className="h-slot">
-              <VideoSlot video={videos.hero} label="Hero video" />
-            </div>
-            <div aria-hidden="true" className="h-player">
-              <Play />
-              <span>
-                <i className="h-run" />
-                {[22, 50, 78].map((x) => (
-                  <b key={x} style={{ left: `${x}%` }} />
-                ))}
-                <i className="h-dot" />
+          {/* The two doors stand apart from the card: closed, they lie over everything printed on it */}
+          {["l", "r"].map((s) => (
+            <div key={s} aria-hidden="true" className={`h-l h-card h-door-${s}`}>
+              <span className={`h-flap h-flap-${s}`}>
+                <Art box="0 0 115 420">
+                  <path d="M2 2H113V418H2Z" fill={c.deep} {...pen} strokeWidth="1.6" />
+                  <path d="M11 11H113V409H11Z" fill="none" stroke={c.gold} strokeWidth="2.6" />
+                  <path d="M113 128A82 82 0 0 0 113 292" fill={c.wine} stroke={c.gold} strokeWidth="2.6" />
+                  {[60, 360].map((y) => (
+                    <path key={y} d={`M56 ${y - 20}Q70 ${y} 56 ${y + 20}Q42 ${y} 56 ${y - 20}ZM36 ${y}Q56 ${y - 14} 76 ${y}Q56 ${y + 14} 36 ${y}Z`} fill={c.gold} />
+                  ))}
+                </Art>
               </span>
+            </div>
+          ))}
+          <div aria-hidden="true" className="h-l h-arch">
+            <Arch />
+            <Art box="0 0 440 600" className="h-flower">
+              <Flower />
+            </Art>
+          </div>
+          <div aria-hidden="true" className="h-l h-garland">
+            <Garlands />
+          </div>
+          <div aria-hidden="true" className="h-l h-couple">
+            <Art box="0 -30 370 534">
+              <Bride />
+              <g transform="translate(170 0)">
+                <Groom feather={false} />
+              </g>
+            </Art>
+            <Art box="0 -30 370 534" className="h-feather">
+              <g transform="translate(170 0)">
+                <Feather />
+              </g>
+            </Art>
+          </div>
+          <p className="h-l h-names display">
+            {sample.names[0]} <i>&</i> {sample.names[1]}
+          </p>
+          <p className="h-l h-date">{`${sample.day}, ${sample.date}`}</p>
+          <p className="h-l h-venue">{`${sample.venue}, ${sample.city}`}</p>
+          <p className="h-l h-label">Sample details</p>
+        </div>
+        <div className="h-film">
+          <div className="h-l h-frame">
+            <div className="h-float">
+              <div className="h-slot">
+                <VideoSlot video={videos.hero} label="Hero video" />
+              </div>
+              <div aria-hidden="true" className="h-player">
+                <Play />
+                <span>
+                  <i className="h-run" />
+                  {[22, 50, 78].map((x) => (
+                    <b key={x} style={{ left: `${x}%` }} />
+                  ))}
+                  <i className="h-dot" />
+                </span>
+              </div>
             </div>
           </div>
         </div>

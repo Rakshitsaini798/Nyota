@@ -40,7 +40,8 @@ export function writeTime(value: string, code: LanguageCode) {
   const [h, m] = value.split(":").map(Number);
   if (!Number.isInteger(h) || !Number.isInteger(m)) return "";
   const clock = `${h % 12 || 12}:${String(m).padStart(2, "0")}`;
-  if (code === "en") return `${clock} ${h < 12 ? "am" : "pm"}`;
+  // The two parts never stand on different lines
+  if (code === "en") return `${clock}\u00a0${h < 12 ? "am" : "pm"}`;
   const i = h < 4 ? 3 : h < 12 ? 0 : h < 16 ? 1 : h < 20 ? 2 : 3;
   return code === "hi" ? `${["सुबह", "दोपहर", "शाम", "रात"][i]} ${clock} बजे` : `${["सकाळी", "दुपारी", "संध्याकाळी", "रात्री"][i]} ${deva(clock)} वाजता`;
 }

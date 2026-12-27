@@ -1,5 +1,6 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
 import { PHONE, TOUCH } from "../useMedia";
+import { bringIn } from "./bringIn";
 
 /** After "Next" the new chapter, or the new card of an event, starts at the top of a phone. A `field` gets the focus. Otherwise it is the first one, or on a touch screen the title. */
 export type Aim = { next?: true; field?: string } | null;
@@ -54,7 +55,6 @@ export function useUnfold(list: RefObject<HTMLElement | null>, open: string | un
     const chapter = box.querySelector<HTMLElement>(".chapter[data-open]");
     const target = aimRef.current;
     aimRef.current = null;
-    const head = headOf();
 
     if (chapter) {
       const field = target?.field && chapter.querySelector<HTMLElement>(target.field);
@@ -63,9 +63,10 @@ export function useUnfold(list: RefObject<HTMLElement | null>, open: string | un
       (field || first || chapter.querySelector<HTMLElement>(".chapter-page h2"))?.focus({ preventScroll: true });
     }
     if (matchMedia(PHONE).matches) {
-      // One chapter at a time, under the line with their names
-      const top = (box.previousElementSibling ?? box).getBoundingClientRect().top;
-      if (target?.next || top < head || top > innerHeight / 2) scrollTo({ top: scrollY + top - head - 6, behavior: "instant" });
+      // One chapter at a time, from its top, or with the field that needs another look in sight
+      scrollTo({ top: 0, behavior: "instant" });
+      const wrong = target?.field && chapter?.querySelector(target.field);
+      if (wrong) requestAnimationFrame(() => bringIn(wrong.closest(".fits, .entry, .scribe, .tiles") ?? wrong));
       return;
     }
     if (!chapter) return;

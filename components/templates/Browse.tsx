@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { showDialog } from "@/components/showDialog";
+import { isOver, useOver } from "@/components/useOver";
 import { languageNames, languages, languageOf } from "@/content/languages";
 import { allEvents } from "@/components/create/steps";
 import { occasionOf, occasions, type OccasionSlug } from "@/content/occasions";
 import { isSeveral, styles, type Template, templates } from "@/content/templates";
 import { Gallery } from "./Gallery";
-import { Top } from "./Top";
 
 type Key = "occasion" | "language" | "style";
 type Filter = { key: Key; name: string; any: string; options: [value: string, name: string][]; has: (t: Template, value: string) => boolean };
@@ -34,27 +33,25 @@ function go(changes: Partial<Record<Key | "q" | "events", string>>, how: "pushSt
     else params.delete(key);
   }
   const next = params.size ? `?${params}` : "";
-  if (next !== location.search) history[how](null, "", next || location.pathname);
+  if (next === location.search) return;
+  // The filters on phones are in a drawer, which has an entry in the history already
+  if (isOver()) history.replaceState({ over: true }, "", next || location.pathname);
+  else history[how](null, "", next || location.pathname);
 }
 
 const count = (n: number) => `${n} ${n === 1 ? "template" : "templates"}`;
 
-/** The templates of one occasion (`only`), or the whole page: its heading, the choice between one event and several, search and filters. */
+/** The templates of one occasion (`only`), or all of them: the choice between one event and several, search and filters. */
 export function Browse({ only }: { only?: OccasionSlug }) {
   const params = useSearchParams();
-  return (
-    <>
-      {!only && <Top to={params.get("to")} several={params.get("events") === "all"} />}
-      <List only={only} search={params.toString()} />
-    </>
-  );
+  return <List only={only} search={params.toString()} />;
 }
 
 /** `search` is the part of the address after "?". The page is made in advance without one. */
 export function List({ only, search }: { only?: OccasionSlug; search: string }) {
   const [first] = useState(search);
   const box = useRef<HTMLInputElement>(null);
-  const drawer = useRef<HTMLDialogElement>(null);
+  const { dialog: drawer, open: openDrawer } = useOver();
   const typing = useRef(0);
 
   const params = new URLSearchParams(search);
@@ -96,7 +93,7 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
       clearTimeout(typing.current);
       el?.close();
     };
-  }, []);
+  }, [drawer]);
 
   const type = (value: string) => {
     clearTimeout(typing.current);
@@ -115,7 +112,7 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
               All events in one video
             </button>
           </div>
-          <p>{several ? `Up to ${most} events, each with its own scene. You add your names and photos once.` : "Each of these designs is made for one event."}</p>
+          <p data-one={several ? undefined : ""}>{several ? `Up to ${most} events, each with its own scene. You add your names and photos once.` : "Each of these designs is made for one event."}</p>
         </div>
       )}
       <div className={`tools ${only ? "tools-few" : ""}`}>
@@ -158,7 +155,7 @@ export function List({ only, search }: { only?: OccasionSlug; search: string }) 
           ))}
         </div>
         {!only && (
-          <button type="button" className="tools-input tools-open press" aria-haspopup="dialog" data-on={on.length ? "" : undefined} onClick={() => showDialog(drawer.current)}>
+          <button type="button" className="tools-input tools-open press" aria-haspopup="dialog" data-on={on.length ? "" : undefined} onClick={openDrawer}>
             Filters{on.length > 0 && ` (${on.length})`}
           </button>
         )}

@@ -44,6 +44,8 @@
 .h-frame { --x: 34.97; --y: 27.46; --s: 0.8406; --hide: -21.2; z-index: 8; width: calc(25 * var(--k)); }
 
 /* Words */
+.h-scene { display: contents; }
+.h-buttons .link b { font-weight: inherit; }
 .h-words { position: absolute; left: calc(50% - 45.6 * var(--k)); top: calc(7.6 * var(--k)); z-index: 9; }
 .h-title { font-size: calc(6 * var(--k)); line-height: 0.98; }
 .h-title span, .h-title em { display: block; width: max-content; }
@@ -103,10 +105,10 @@
   .h-words { left: 20px; right: 20px; top: 24px; }
   .h-title { font-size: min(12.4vw, 6.2svh); }
   .h-lead { width: auto; min-width: 0; max-width: 32em; margin-top: 16px; font-size: 16px; line-height: 1.5; }
-  .h-buttons { max-width: none; flex-wrap: nowrap; gap: 11px; margin-top: 18px; }
-  .h-buttons .btn-play { min-height: 52px; gap: 8px; padding: 0 13px 0 7px; font-size: 15px; }
-  .h-buttons .btn-play .play { width: 38px; }
-  .h-buttons .link { font-size: 15px; }
+  .h-buttons { max-width: none; flex-wrap: nowrap; gap: 13px; margin-top: 18px; }
+  .h-buttons .btn-play { min-height: 52px; gap: 8px; padding: 0 14px 0 7px; font-size: 16px; }
+  .h-buttons .btn-play .play { width: 36px; }
+  .h-buttons .link { font-size: 16px; }
 
   .h-l { --t: 20deg; }
   .h-disc { --x: 9; --y: 55.6; }
@@ -130,8 +132,21 @@
   .h-buttons .btn-play { padding: 0 22px; font-size: 16px; }
   .h-buttons .link { font-size: 16px; }
 }
-@media (width < 370px) {
+/* Most phones: both ways on one line, so that more of the invitation is on the first screen */
+@media (width < 410px) {
+  .h-buttons { gap: 24px; }
+  .h-buttons .link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+/* Phones: the scene follows the words, however large the letters of the phone are set. Its first 41 units would be empty */
+@media (width < 700px) and (max-aspect-ratio: 1 / 1) {
+  .hero { height: auto; padding-top: 24px; }
+  .h-words { position: relative; top: 0; right: auto; left: auto; margin-inline: 20px; }
+  .h-title span, .h-title em { width: auto; }
+  /* Only with the letters of the phone set very large */
   .h-buttons { flex-wrap: wrap; }
+  .h-scene { position: relative; display: block; height: calc(37.8 * var(--k)); margin-top: 32px; }
+  .h-scene > * { translate: 0 calc(-41 * var(--k)); }
+  .h-label, .h-slot p { font-size: 16px; }
 }
 
 /* ---- The hero's movement: the only place on the website where something keeps moving ----
@@ -169,6 +184,10 @@
     .h-run { animation: h-fill 8s infinite; }
   }
   .hero[data-rest] * { animation-play-state: paused !important; }
+}
+/* Phones: only the film floats, with its gold dot, and the ends of the garland swing */
+@media screen and (width < 700px) {
+  html[data-seen] .hero :is(.h-strings, .h-flower, .h-feather) { animation: none; }
 }
 @keyframes h-door-l { from { transform: perspective(var(--deep-door)) rotateY(0deg) scaleX(1.02); } }
 @keyframes h-door-r { from { transform: perspective(var(--deep-door)) rotateY(0deg) scaleX(1.02); } }

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect } from "react";
 import { addressOf } from "@/components/create/steps";
-import { showDialog } from "@/components/showDialog";
+import { useOver } from "@/components/useOver";
 import { languageNames } from "@/content/languages";
 import { isSeveral, madeFor, priceOf, roomOf, type Template } from "@/content/templates";
 import { Reel } from "./Reel";
@@ -17,13 +17,18 @@ type Props = {
 
 /** One template's video, large, over the dimmed page, with the button to use it beside it. */
 export function Watch({ template: t, open, onClose }: Props) {
-  const box = useRef<HTMLDialogElement>(null);
+  const { dialog: box, open: show, leave } = useOver();
   useLayoutEffect(() => {
     const el = box.current!;
-    if (open) showDialog(el);
-    // Also when the page is left, for example with the back button
+    if (open) show();
+    // Also when the page is left
     return () => el.close();
-  }, [open]);
+  }, [box, open, show]);
+  /** A link in it leads on: the new page takes the place of this window in the browser's history. */
+  const follow = () => {
+    leave();
+    onClose();
+  };
   return (
     <dialog
       ref={box}
@@ -52,10 +57,10 @@ export function Watch({ template: t, open, onClose }: Props) {
           </p>
           {priceOf(t) && <p>{priceOf(t)}</p>}
           {!t.video && <p className="watch-note">The video for this template is still to come.</p>}
-          <Link href={addressOf(t.slug)} className="btn btn-big" onNavigate={onClose}>
+          <Link href={addressOf(t.slug)} className="btn btn-big" replace onNavigate={follow}>
             Use this template
           </Link>
-          <Link href={`/templates/${t.slug}`} className="text-link" onNavigate={onClose}>
+          <Link href={`/templates/${t.slug}`} className="text-link" replace onNavigate={follow}>
             See all its details
           </Link>
         </div>

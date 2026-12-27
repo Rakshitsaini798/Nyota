@@ -1,18 +1,18 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
-import { showDialog } from "@/components/showDialog";
+import { useLayoutEffect } from "react";
+import { useOver } from "@/components/useOver";
 import { Stage, type StageProps } from "./Stage";
 
 /** Phones and tablets: the large preview in a sheet from the bottom of the screen. */
 export function Peek({ open, onClose, ...stage }: StageProps & { open: boolean; onClose: () => void }) {
-  const sheet = useRef<HTMLDialogElement>(null);
+  const { dialog: sheet, open: show, leave } = useOver();
   useLayoutEffect(() => {
     const el = sheet.current!;
-    if (open) showDialog(el);
+    if (open) show();
     // Closed again whenever the page is left
     return () => el.close();
-  }, [open]);
+  }, [sheet, open, show]);
   const { next } = stage;
   return (
     <dialog
@@ -37,6 +37,8 @@ export function Peek({ open, onClose, ...stage }: StageProps & { open: boolean; 
             next && {
               ...next,
               go: () => {
+                // The next step takes the place of the sheet in the browser's history (moveTo in useOver.ts)
+                leave();
                 onClose();
                 next.go();
               },

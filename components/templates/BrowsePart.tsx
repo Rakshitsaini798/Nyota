@@ -5,20 +5,33 @@ import { Browse, List } from "./Browse";
 import { Top } from "./Top";
 
 /**
- * The page is made in advance with every template on it. When the address has filters in it, or says
- * that someone is on the way to Create, that first version is kept out of sight until this is applied, a moment later.
+ * Which of the two lists the address asks for, before the rest of the page is ready. With filters in the address, or a
+ * design that was chosen earlier in this tab, the list is kept out of sight until they are applied.
  */
+const look = `{const q=new URLSearchParams(location.search);
+document.currentScript.parentElement.dataset.show=(q.get('events')=='all'?'several':'one')+(q.get('to')&&sessionStorage.getItem('nyota-create')||['occasion','language','style','q'].some(k=>q.get(k))?' later':'')}`;
+
+/** The heading, and every template for one event or for all of them, made in advance. */
 export const BrowsePart = ({ only }: { only?: OccasionSlug }) => (
-  <Suspense
-    fallback={
-      <div>
-        <script dangerouslySetInnerHTML={{ __html: "if(location.search.length>1)document.currentScript.parentElement.style.visibility='hidden'" }} />
-        {!only && <Top to={null} />}
-        <List only={only} search="" />
-      </div>
-    }
-  >
-    <Browse only={only} />
-    <Rise />
-  </Suspense>
+  <>
+    {!only && <Top />}
+    <Suspense
+      fallback={
+        <div className="early" data-show="one">
+          <script dangerouslySetInnerHTML={{ __html: look }} />
+          <div data-part="one">
+            <List only={only} search="" />
+          </div>
+          {!only && (
+            <div data-part="several">
+              <List search="events=all" />
+            </div>
+          )}
+        </div>
+      }
+    >
+      <Browse only={only} />
+      <Rise />
+    </Suspense>
+  </>
 );

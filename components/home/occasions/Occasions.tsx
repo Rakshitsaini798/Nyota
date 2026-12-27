@@ -1,11 +1,10 @@
-import Link from "next/link";
-import { allEvents } from "@/components/create/steps";
 import { occasions, soon } from "@/content/occasions";
 import { Fold } from "./Fold";
 import * as scenes from "./scenes";
+import { Strip } from "./Strip";
 import "./occasions.css";
 
-/** One folding invitation: four leaves that are doorways into the four events, and a last one that is still partly closed. */
+/** One folding invitation: four leaves that are doorways into the four events, and a last one that is still partly closed. The strip under it offers all of them in one video. */
 export function Occasions() {
   return (
     <section id="occasions" className="occ" aria-labelledby="occ-h">
@@ -23,12 +22,7 @@ export function Occasions() {
           ]}
         />
       </div>
-      <div className="occ-all" data-rise="">
-        <p className="display">Celebrating more than one event?</p>
-        <Link href={allEvents} className="btn">
-          Put all events in one video
-        </Link>
-      </div>
+      <Strip />
     </section>
   );
 }

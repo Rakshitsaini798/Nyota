@@ -3,6 +3,7 @@
 import { useLayoutEffect } from "react";
 import { addressOf, type Step, steps } from "../create/steps";
 import { useWhere } from "../create/where";
+import { moveTo } from "../useOver";
 import { Pill, pill } from "./Pill";
 import { useGlide } from "./useGlide";
 
@@ -44,7 +45,7 @@ export function CreateSteps({ step, reach, template, on }: StepsState & { on: bo
             return (
               <li key={s.slug} data-option={s.slug} data-state={i < now ? "done" : i === now ? "now" : undefined}>
                 {template && i !== now && i <= reach ? (
-                  <button type="button" onClick={() => history.pushState(null, "", addressOf(template, s.slug))}>
+                  <button type="button" onClick={() => moveTo(addressOf(template, s.slug))}>
                     {inside}
                   </button>
                 ) : (

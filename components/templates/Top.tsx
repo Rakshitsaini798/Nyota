@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useLayoutEffect, useState } from "react";
 import { begun, useDraft } from "@/components/create/draft";
 import { addressOf } from "@/components/create/steps";
+import { useSent } from "@/components/useSent";
 import { templateOf } from "@/content/templates";
 import { Reel } from "./Reel";
 
@@ -38,22 +41,49 @@ const change = {
   ),
   line: "Everything you have filled in is kept.",
 };
-/** What the page says to someone on the way to Create. The addresses are in components/create/steps.ts. */
-const headings: Record<string, typeof usual> = { begin, change, again: { ...begin, line: "We could not find the template in that link. Please choose one here." } };
+/** What the page says, by the reason why someone came. The addresses are in components/create/steps.ts. */
+const headings = { usual, all: together, begin, change, again: { ...begin, line: "We could not find the template in that link. Please choose one here." } };
+type Reason = keyof typeof headings;
+const onTheWay = ["begin", "change", "again"];
 
-/** The heading of the Templates page. `to` is the part of the address that says why someone came. */
-export const Top = ({ to, several }: { to: string | null; several?: boolean }) => {
-  const { title, line } = headings[to ?? ""] ?? (several ? together : usual);
+const look = `{const q=new URLSearchParams(location.search),to=q.get('to');document.currentScript.parentElement.dataset.show=${JSON.stringify(onTheWay)}.includes(to)?to:q.get('events')=='all'?'all':'usual'}`;
+
+/**
+ * The heading of the Templates page. All of them are in the page as it is sent, and the address says at once which one
+ * is seen. That one stays when the rest of the page is ready, and the others are taken out.
+ */
+export function Top() {
+  const sent = useSent();
+  const [reason, setReason] = useState<Reason | null>(null);
   return (
-    <div className="top top-all">
-      <div>
-        <h1 className="display">{title}</h1>
-        <p>{line}</p>
-      </div>
-      {to && to in headings && <Earlier changing={to === "change"} />}
+    <div className="tops" data-show={reason ?? "usual"} suppressHydrationWarning>
+      {sent && <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: look }} />}
+      {(Object.keys(headings) as Reason[])
+        .filter((id) => !reason || id === reason)
+        .map((id) => (
+          <div key={id} className="top top-all" data-part={id}>
+            <div>
+              <h1 className="display">{headings[id].title}</h1>
+              <p>{headings[id].line}</p>
+            </div>
+            {id === reason && onTheWay.includes(id) && <Earlier changing={id === "change"} />}
+          </div>
+        ))}
+      <Suspense>
+        <Asked tell={setReason} />
+      </Suspense>
     </div>
   );
-};
+}
+
+/** Passes on what the address says. */
+function Asked({ tell }: { tell: (reason: Reason) => void }) {
+  const params = useSearchParams();
+  const to = params.get("to") ?? "";
+  const reason = (onTheWay.includes(to) ? to : params.get("events") === "all" ? "all" : "usual") as Reason;
+  useLayoutEffect(() => tell(reason), [tell, reason]);
+  return null;
+}
 
 /** The design chosen earlier in this tab, with the way back to it. */
 function Earlier({ changing }: { changing: boolean }) {

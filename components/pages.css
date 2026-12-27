@@ -55,6 +55,16 @@
 .none p { max-width: 30em; margin-inline: auto; font-size: 18px; line-height: 1.5; overflow-wrap: anywhere; text-wrap: balance; }
 .none ul { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; margin-top: 24px; }
 
+/* The page before it is ready (Top.tsx and BrowsePart.tsx): only the heading and the list that the address asks for */
+:not([data-show~="usual"]) > [data-part="usual"],
+:not([data-show~="all"]) > [data-part="all"],
+:not([data-show~="begin"]) > [data-part="begin"],
+:not([data-show~="change"]) > [data-part="change"],
+:not([data-show~="again"]) > [data-part="again"],
+:not([data-show~="one"]) > [data-part="one"],
+:not([data-show~="several"]) > [data-part="several"] { display: none; }
+.early[data-show~="later"] > [data-part] { visibility: hidden; }
+
 /* The filters on phones: a drawer from the bottom of the screen */
 .drawer { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 88svh; margin: 0; border-radius: 22px 22px 0 0; background: var(--color-paper); color: var(--color-ink); transform: translateY(100%); transition: transform 220ms var(--ease-out), overlay 220ms allow-discrete, display 220ms allow-discrete; }
 .drawer[open] { transform: none; transition-duration: 340ms; transition-timing-function: cubic-bezier(0.32, 0.72, 0, 1); }
@@ -141,7 +151,7 @@
 .watch-words .watch-note { color: var(--color-slate); }
 .watch-words .btn { width: 100%; margin-top: 30px; padding-inline: 20px; }
 .watch-words .text-link { align-self: center; margin-top: 24px; font-size: 16px; }
-.watch-close, .peek-close { position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; }
+.watch-close, .peek-close { position: absolute; top: 14px; right: 14px; z-index: 2; display: grid; width: 48px; height: 48px; place-items: center; border-radius: 50%; }
 @media (hover: hover) and (pointer: fine) {
   .watch-close:hover { background: var(--color-blush); }
 }
@@ -196,6 +206,7 @@
 .film-facts dl > div { display: grid; grid-template-columns: 9.5em 1fr; gap: 4px 20px; border-top: 1.5px solid var(--color-rim); padding-block: clamp(13px, calc(1.3 * var(--u)), 24px); font-size: clamp(16px, calc(1.18 * var(--u)), 20px); line-height: 1.5; }
 .film-facts dt { font-weight: 600; }
 .film-facts dd { max-width: 32em; text-wrap: pretty; }
+.film-more { display: block; width: fit-content; margin-top: 4px; }
 .film-use { margin-top: 18px; }
 .need { margin-top: var(--space-head); border-top: 1.5px solid var(--color-plum); }
 .need li { border-bottom: 1.5px solid var(--color-plum); padding-block: 12px; font-family: var(--font-display); font-size: clamp(20px, calc(1.6 * var(--u)), 28px); letter-spacing: -0.01em; line-height: 1.3; }
@@ -219,6 +230,7 @@
   .tools:not(.tools-few) select { flex: 1; }
 }
 @media (width < 1000px) {
+  .film-facts dl > div { grid-template-columns: 7.4em 1fr; }
   .split, .split-late { display: block; }
   .split > * + * { margin-top: var(--space-head); }
   .split-late { display: grid; grid-template-columns: 1fr; row-gap: var(--space-head); }
@@ -281,36 +293,46 @@
   .band h2.display { font-size: min(42px, 11.4vw); }
   .top p { margin-top: 12px; }
 
-  .events-choice { margin-top: 20px; }
+  /* Everything that is read is at least 16px, and everything that is tapped 48px */
+  .faq-link, .tag, .found p, .card-words, .crumbs { font-size: 16px; }
+  .text-link::before, .faq-link a::before { inset-block: -14px; }
+  .chip { min-height: 48px; }
+
+  .events-choice { margin-top: 18px; gap: 10px; }
   .events-choice > div { width: 100%; }
-  .events-choice button { flex: 1 1 auto; padding-inline: 10px; font-size: 15.5px; }
-  .events-choice p { font-size: 15px; }
-  .tools:not(.tools-few) { flex-wrap: nowrap; margin-top: 20px; }
+  .events-choice button { flex: 1 1 auto; min-height: 48px; padding-inline: 8px; font-size: 16px; letter-spacing: -0.012em; }
+  .tools:not(.tools-few) { flex-wrap: nowrap; margin-top: 16px; }
   .tools:not(.tools-few) form { flex: 1; min-width: 0; }
   .tools:not(.tools-few) .tools-selects { display: none; }
   .tools-open { display: block; }
   .tools-few { margin-top: 16px; }
   .tools-few .tools-selects { width: 100%; }
-  .tools-few select { flex: 1; padding-inline: 16px 34px; background-position: right 15px center; }
-  .found { gap: 0 20px; margin-block: 10px; }
-  .found p { flex-basis: 100%; margin-bottom: 8px; line-height: 1.4; }
-  .found h2 { min-height: 44px; line-height: 44px; }
+  .tools-few select { flex: 1; padding-inline: 13px 28px; background-position: right 13px center; }
+  .found { gap: 0 20px; margin-block: 6px; }
+  .found p { flex-basis: 100%; margin: -4px 0 8px; line-height: 1.4; }
+  .found h2 { min-height: 48px; line-height: 48px; }
 
-  .gallery, .alike .gallery { --between: 16px; row-gap: 38px; margin-top: 14px; }
+  .gallery, .alike .gallery { --between: 16px; row-gap: 34px; margin-top: 12px; }
   .alike .gallery { margin-top: var(--space-head); }
   .card-frame, .card-frame .reel, .card-watch, .gallery-all { border-radius: 13px; }
-  .card-words { margin-top: 13px; font-size: 14.5px; }
+  .events-choice p[data-one] { display: none; }
+  /* The links of a row stand on one line, also when one name is longer */
+  .card { display: flex; flex-direction: column; }
+  .card-words { display: flex; flex: 1; flex-direction: column; align-items: flex-start; margin-top: 12px; line-height: 1.4; }
+  .card-use { margin-top: auto; }
+  .card-words p:not(:has(+ p)) { text-wrap: wrap; }
   .card h3 { font-size: min(21px, 5.4vw); }
   .card h3 + p { margin-top: 5px; }
-  .card-use { font-size: 15px; }
-  .card-watch { --round: 44px; padding: 9px; font-size: 15px; }
+  .card-use { min-height: 48px; letter-spacing: -0.01em; }
+  .card-watch { --round: 48px; padding: 8px; font-size: 16px; }
+  .card:not([data-whole]) h3 a::after { inset: -13px 0; }
 
   .watch { max-width: calc(100vw - 24px); }
   .watch-in { grid-template-columns: 1fr; gap: 0; padding: 12px; }
   .watch .reel { width: min(100vw - 48px, (100svh - 350px) * 9 / 16); margin-inline: auto; }
   .watch-words { position: relative; padding: 20px 8px 8px; }
   .watch-words h2 { padding-right: 44px; font-size: 30px; }
-  .watch-words p, .watch-words h2 + p { margin-top: 8px; font-size: 15.5px; }
+  .watch-words p, .watch-words h2 + p { margin-top: 8px; font-size: 16px; }
   .watch-words .btn { margin-top: 18px; }
   .watch-words .text-link { margin-block: 18px 10px; }
   .watch-close { top: 13px; right: -4px; }
@@ -328,24 +350,28 @@
   .spread-words p { margin-top: 10px; }
 
   .lines a { grid-template-columns: 1fr auto; row-gap: 5px; padding-block: 15px; }
-  .lines a > :nth-child(2) { grid-area: 2 / 1; line-height: 1.4; }
+  .lines a > :nth-child(2) { grid-area: 2 / 1; line-height: 1.4; text-wrap: balance; }
   .lines svg { grid-area: 1 / 2 / 3 / 3; }
   .lines .display { font-size: 29px; }
   .later { margin-top: 16px; }
 
-  .film { grid-template: "crumbs" auto "name" auto "video" auto "facts" auto / 1fr; }
-  .film-video { justify-self: center; width: min(100%, max(380px, 100svh - 340px) * 9 / 16); margin-top: 22px; }
-  .film .tag { margin-top: 12px; }
-  .film-facts dl > div { grid-template-columns: 7.9em 1fr; gap: 4px 12px; }
+  /* The video first, as large as it can be with its name still in sight above the button */
+  .film { grid-template: "video" auto "name" auto "facts" auto / 1fr; padding-top: 12px; }
+  .crumbs { display: none; }
+  .film-video { justify-self: center; width: min(100%, max(360px, 100svh - var(--head) - 200px) * 9 / 16); }
+  .film-name { margin-top: 18px; }
+  .film .tag { margin-top: 10px; }
+  .film-facts { margin-top: 20px; }
+  .film-facts dl > div { grid-template-columns: 7.4em 1fr; gap: 4px 10px; padding-block: 12px; }
   .stills { gap: 10px; }
   .scene-slot { border-radius: 15px; }
-  .scene-slot p { gap: 6px; padding-inline: 12px; font-size: 13px; line-height: 1.35; text-align: center; }
+  .scene-slot p { gap: 6px; padding-inline: 8px; font-size: 16px; line-height: 1.3; text-align: center; }
   .scene-slot svg { width: 30px; height: 30px; }
 
   /* The button stays within reach of the thumb. The footer makes room for it */
   .film-use { position: fixed; inset: auto 0 0; z-index: 10; margin: 0; border-top: 1px solid var(--color-rim); padding: 10px 20px max(10px, env(safe-area-inset-bottom)); background: var(--color-paper); }
   .film-use .btn { width: 100%; min-height: 54px; }
-  .detail + .footer { padding-bottom: 100px; }
+  .detail + .footer { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* ---- Coming into view ----
@@ -358,4 +384,10 @@
 @media (prefers-reduced-motion: reduce) {
   .card .card-frame, .lines svg { transform: none !important; }
   .drawer, .drawer::backdrop, .watch, .watch[open], .watch::backdrop, .card-watch > span:first-child { transition: none; }
+}
+
+/* Two lines on phones, or the link would run off the screen */
+@media (width < 700px) {
+  .gallery-all { max-width: 100%; white-space: normal; }
+  .gallery-all em { display: block; }
 }
