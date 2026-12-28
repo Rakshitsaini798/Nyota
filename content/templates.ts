@@ -53,7 +53,7 @@ const one = { events: ONE, video: "", poster: "", scenes: ["", "", ""], fields: 
 const several = { ...one, occasion: "all" as const, events: SEVERAL };
 
 export const templates: Template[] = [
-  { ...one, slug: "marigold-morning", name: "Marigold Morning", occasion: "weddings", languages: ["english", "hindi", "marathi"], style: "Floral" },
+  { ...one, slug: "marigold-morning", name: "Marigold Morning", occasion: "weddings", languages: ["english", "hindi", "marathi"], style: "Floral", video: "/videos/marigold-morning.mp4" },
   { ...one, slug: "palace-courtyard", name: "Palace Courtyard", occasion: "weddings", languages: ["english", "hindi"], style: "Traditional" },
   { ...one, slug: "two-rings", name: "Two Rings", occasion: "engagements", languages: ["english", "hindi"], style: "Elegant" },
   { ...one, slug: "rose-letter", name: "Rose Letter", occasion: "engagements", languages: ["english", "marathi"], style: "Floral" },
