@@ -356,21 +356,3 @@
 @media (prefers-reduced-motion: reduce) {
   .stage-face, .stage-face[data-on] { transition: none; }
 }
-
-/* ---- Large preview modal ---- */
-.stage-expand { display: block; margin: 8px auto 0; font-size: 14px; }
-.peek .stage-expand { display: none; }
-.stage-modal { margin: auto; padding: 0; border: 0; background: transparent; max-width: min(96vw, 560px); max-height: 96svh; overflow: visible; color: var(--color-ink); }
-.stage-modal::backdrop { background: rgb(25 10 18 / 0.72); backdrop-filter: blur(6px); }
-.stage-modal-in { display: grid; gap: 14px; justify-items: center; padding: 14px 16px 18px; border-radius: 22px; background: var(--color-blush); box-shadow: 0 30px 70px -20px rgb(0 0 0 / 0.55); }
-.stage-modal-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; width: 100%; }
-.stage-modal-toggle { min-height: 36px; padding-inline: 14px; border-radius: 99px; border: 1px solid var(--color-rim); background: var(--color-glide); color: var(--color-ink); font-size: 13.5px; font-weight: 600; }
-.stage-modal-toggle[aria-pressed="true"] { border-color: var(--color-wine-deep); }
-.stage-modal-close { margin-left: auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 99px; border: 1px solid var(--color-rim); background: var(--color-glide); color: var(--color-ink); font-size: 22px; line-height: 1; }
-.stage-modal-frame { --w: min(84vw, (86svh - 110px) * 9 / 16); }
-.stage-modal-frame .stage-face { position: relative; }
-.stage-overlay { position: absolute; inset: auto 14px 66px; z-index: 3; display: grid; gap: 4px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgb(246 182 58 / 0.55); background: rgb(32 10 21 / 0.8); backdrop-filter: blur(6px); color: #fff7eb; text-align: center; pointer-events: none; }
-.stage-overlay-names { font-size: clamp(18px, 5.2cqw, 26px); line-height: 1.2; color: #ffd98a; }
-.stage-overlay-by { font-size: clamp(11px, 3cqw, 13.5px); opacity: 0.92; }
-.stage-overlay-event { font-size: clamp(11.5px, 3.1cqw, 14px); line-height: 1.35; }
-.stage-overlay-note { margin-top: 2px; font-size: clamp(11px, 2.9cqw, 13px); font-style: italic; opacity: 0.9; }

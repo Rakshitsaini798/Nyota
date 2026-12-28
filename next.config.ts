@@ -13,9 +13,6 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ownAddresses,
   cacheComponents: true,
   partialPrefetching: true,
-  experimental: {
-    turbopackPluginRuntimeStrategy: "forceWorkerThreads",
-  },
   // Not for ever: they may come back at their old addresses
   redirects: async () => [
     { source: `/occasions/:slug(${gone.occasions.join("|")})`, destination: "/occasions", permanent: false },
