@@ -4,7 +4,6 @@ import { Closing } from "@/components/home/Closing";
 import { How } from "@/components/home/How";
 import { Occasions } from "@/components/home/occasions/Occasions";
 import { Personal } from "@/components/home/Personal";
-import { Templates } from "@/components/home/Templates";
 import { Rise } from "@/components/Rise";
 import { SiteFooter } from "@/components/SiteFooter";
 import "@/components/home/home.css";
@@ -17,7 +16,6 @@ export default function Page() {
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <Occasions />
-        <Templates />
         <How />
         <Personal />
         <Closing />
